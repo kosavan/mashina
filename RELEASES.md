@@ -1,6 +1,6 @@
 # MASHINA 1.18.0
 
-- **Offline vehicle catalogue.** Choose from 63 makes and 630 models, including 37 Chrysler models. Add your own make, model or engine at any time. Chrysler model names were checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/chrysler?format=json). Engine suggestions are curated across model years and markets. [#54](https://github.com/kosavan/mashina/issues/54)
+- **Offline vehicle catalogue.** Choose from 63 makes and 630 models, including 37 Chrysler models. Add your own make, model or engine at any time. Chrysler model names were checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/chrysler?format=json). Engine suggestions cover 26 Chrysler models and draw on [EPA/DOE listings](https://www.fueleconomy.gov/feg/download.shtml) and manufacturer specifications. [#54](https://github.com/kosavan/mashina/issues/54)
 - **Vehicle sale PDF.** See the purchase odometer and recent work up front. Mark work against components such as engine oil, brakes or the gearbox for the component summary. Specify item quantities, units, manufacturers and approvals. Choose whether to show workshop names, attachment indicators, sale comments or the last six VIN characters. [#53](https://github.com/kosavan/mashina/issues/53)
 - **Server version.** Open Settings to check the release running on your server.
 

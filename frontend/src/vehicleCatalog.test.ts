@@ -40,11 +40,10 @@ describe("offline vehicle suggestions", () => {
     expect(vehicleSuggestions("engine", "Chrysler", "Pacifica", [])).toContain(
       "3.6 Plug-in Hybrid",
     );
-    expect(vehicleSuggestions("model", "Chrysler", "", [])).toContain(
-      "Fifth Avenue",
-    );
+    expect(vehicleSuggestions("model", "Chrysler", "", [])).toContain("Salon");
     expect(
       vehicleSuggestions("engine", "Chrysler", "Fifth Avenue", []),
-    ).toEqual([]);
+    ).toContain("5.2 V8");
+    expect(vehicleSuggestions("engine", "Chrysler", "Salon", [])).toEqual([]);
   });
 });

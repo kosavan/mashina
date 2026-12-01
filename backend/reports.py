@@ -432,16 +432,18 @@ def render_report(snapshot: ReportSnapshot):
     distance = (
         number(snapshot.mileage, snapshot.locale) if snapshot.mileage is not None else t("Нет данных")
     )
+    mileage_labels = [t("ПОСЛЕДНИЙ ИЗВЕСТНЫЙ ПРОБЕГ"), t("ПРОБЕГ ЗА ПЕРИОД ВЛАДЕНИЯ")]
+    mileage_values = [current + dist_suffix, distance + (dist_suffix if snapshot.mileage is not None else "")]
+    if snapshot.vehicle.get("purchase_odometer") or snapshot.vehicle.get("purchase_date"):
+        mileage_labels.insert(0, t("Пробег при покупке").upper())
+        mileage_values.insert(0, number(snapshot.vehicle["purchase_odometer"], snapshot.locale) + dist_suffix)
     story.append(
         table(
             [
-                [p(t("ПОСЛЕДНИЙ ИЗВЕСТНЫЙ ПРОБЕГ"), "small"), p(t("ПРОБЕГ ЗА ПЕРИОД ВЛАДЕНИЯ"), "small")],
-                [
-                    p(current + dist_suffix, "number"),
-                    p(distance + (dist_suffix if snapshot.mileage is not None else ""), "number"),
-                ],
+                [p(label, "small") for label in mileage_labels],
+                [p(value, "number") for value in mileage_values],
             ],
-            [width / 2, width / 2],
+            [width / len(mileage_values)] * len(mileage_values),
         )
     )
     story.append(
@@ -491,12 +493,6 @@ def render_report(snapshot: ReportSnapshot):
             t("Начало владения"),
             date_value(snapshot.vehicle.get("purchase_date"))
             if snapshot.vehicle.get("purchase_date")
-            else None,
-        ),
-        (
-            t("Пробег при покупке"),
-            number(snapshot.vehicle["purchase_odometer"], snapshot.locale) + dist_suffix
-            if snapshot.vehicle.get("purchase_odometer") or snapshot.vehicle.get("purchase_date")
             else None,
         ),
     ]

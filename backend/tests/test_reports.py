@@ -175,7 +175,7 @@ def test_sale_report_selected_details_and_latest_confirmed_group(client):
     first_page = reader.pages[0].extract_text()
     assert "Последние работы по узлам" in first_page
     assert "02.03.2026" in first_page and "Моторное масло" in first_page
-    assert "Пробег при покупке" in first_page and "100 000" in first_page
+    assert "ПРОБЕГ ПРИ ПОКУПКЕ" in first_page and "100 000" in first_page
     for visible in ("456789", "СТО На проверке", "Годится для поездки", "Есть вложение",
                     "DOT 4", "Демо бренд", "2 л"):
         assert visible in text

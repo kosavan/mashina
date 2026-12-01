@@ -623,6 +623,9 @@ test("global currency and unit settings support UK miles with litres and vehicle
     .locator(".sidebar")
     .getByRole("button", { name: "Настройки", exact: true })
     .click();
+  const { version } = await (await page.request.get("/api/v1/health")).json();
+  await expect(page.getByText("Версия сервера", { exact: true })).toBeVisible();
+  await expect(page.getByText(`v${version}`, { exact: true })).toBeVisible();
   await page
     .getByLabel("Валюта по умолчанию", { exact: true })
     .selectOption("GBP");

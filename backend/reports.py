@@ -26,12 +26,11 @@ from reportlab.platypus import (
     Image,
     Table,
     TableStyle,
-    PageBreak,
     CondPageBreak,
 )
 
 from backend.access import vehicle_access
-from backend.domain import analytics
+from backend.domain import MAINTENANCE_GROUPS, analytics
 from backend.storage import row_data
 from backend.output_locale import translate, user_locale, user_units, number
 
@@ -55,6 +54,10 @@ class ReportOptions(BaseModel):
     include_costs: bool = False
     include_identifiers: bool = False
     include_descriptions: bool = False
+    include_vin_suffix: bool = False
+    include_workshops: bool = False
+    include_document_markers: bool = False
+    include_report_comments: bool = False
 
     @model_validator(mode="after")
     def valid_period(self):
@@ -183,9 +186,21 @@ def report_snapshot(store, actor: str, vehicle_id: str, options: ReportOptions, 
         public["current_odometer"] = max(car.get("purchase_odometer", 0), maximum or 0)
         if options.include_identifiers:
             public.update({key: car.get(key) for key in ("vin", "plate")})
+        elif options.include_vin_suffix:
+            vin = car.get("vin", "").strip()
+            if len(vin) == 17 and vin.isascii() and vin.isalnum():
+                public["vin_suffix"] = vin[-6:]
+        documented = set()
+        if options.include_document_markers and works:
+            work_ids = [work["id"] for work in works]
+            placeholders = ",".join("?" for _ in work_ids)
+            documented = set(c.exec_driver_sql(
+                f"SELECT DISTINCT event_id FROM attachments WHERE vehicle_id=? AND event_id IN ({placeholders})",
+                (vehicle_id, *work_ids),
+            ).scalars())
         safe_works = []
         for work in works:
-            entry = {key: work.get(key) for key in ("occurred_at", "odometer")}
+            entry = {key: work.get(key) for key in ("occurred_at", "odometer", "maintenance_groups")}
             entry["items"] = [
                 {
                     key: item.get(key)
@@ -193,6 +208,9 @@ def report_snapshot(store, actor: str, vehicle_id: str, options: ReportOptions, 
                         "name",
                         "part_number",
                         "quantity",
+                        "unit",
+                        "brand",
+                        "specification",
                         *(("amount_minor",) if options.include_costs else ()),
                     )
                 }
@@ -200,6 +218,12 @@ def report_snapshot(store, actor: str, vehicle_id: str, options: ReportOptions, 
             ]
             if options.include_descriptions:
                 entry["description"] = work.get("description")
+            if options.include_workshops and work.get("vendor"):
+                entry["workshop"] = work["vendor"]
+            if options.include_report_comments and work.get("report_comment"):
+                entry["report_comment"] = work["report_comment"]
+            if work["id"] in documented:
+                entry["documented"] = True
             if options.include_costs:
                 entry.update(amount_minor=work["amount_minor"], currency=work["currency"])
             safe_works.append(entry)
@@ -331,6 +355,12 @@ def render_report(snapshot: ReportSnapshot):
     def p(value, style="body"):
         return Paragraph(escape(str(value or "")).replace("\n", "<br/>"), styles[style])
 
+    def work_stamp(work):
+        stamp = date_value(work["occurred_at"])
+        if work.get("odometer") is not None:
+            stamp += " · " + number(work["odometer"], snapshot.locale) + dist_suffix
+        return stamp
+
     def table(rows, widths, header=False, split_rows=False, compact=False):
         item = Table(
             rows,
@@ -402,16 +432,18 @@ def render_report(snapshot: ReportSnapshot):
     distance = (
         number(snapshot.mileage, snapshot.locale) if snapshot.mileage is not None else t("Нет данных")
     )
+    mileage_labels = [t("ПОСЛЕДНИЙ ИЗВЕСТНЫЙ ПРОБЕГ"), t("ПРОБЕГ ЗА ПЕРИОД ВЛАДЕНИЯ")]
+    mileage_values = [current + dist_suffix, distance + (dist_suffix if snapshot.mileage is not None else "")]
+    if snapshot.vehicle.get("purchase_odometer") or snapshot.vehicle.get("purchase_date"):
+        mileage_labels.insert(0, t("Пробег при покупке").upper())
+        mileage_values.insert(0, number(snapshot.vehicle["purchase_odometer"], snapshot.locale) + dist_suffix)
     story.append(
         table(
             [
-                [p(t("ПОСЛЕДНИЙ ИЗВЕСТНЫЙ ПРОБЕГ"), "small"), p(t("ПРОБЕГ ЗА ПЕРИОД ВЛАДЕНИЯ"), "small")],
-                [
-                    p(current + dist_suffix, "number"),
-                    p(distance + (dist_suffix if snapshot.mileage is not None else ""), "number"),
-                ],
+                [p(label, "small") for label in mileage_labels],
+                [p(value, "number") for value in mileage_values],
             ],
-            [width / 2, width / 2],
+            [width / len(mileage_values)] * len(mileage_values),
         )
     )
     story.append(
@@ -420,6 +452,25 @@ def render_report(snapshot: ReportSnapshot):
             "small",
         )
     )
+    if snapshot.works:
+        latest = {
+            group: work for work in snapshot.works
+            for group in work.get("maintenance_groups") or []
+        }
+        rows = [
+            [p(work_stamp(latest[group]), "small"), p(t(label), "small")]
+            for group, label in MAINTENANCE_GROUPS.items() if group in latest
+        ]
+        story.append(p(t("Последние работы по узлам" if rows else "Последние работы за период"), "heading"))
+        if not rows:
+            for work in reversed(snapshot.works[-4:]):
+                item_names = [item["name"] for item in work["items"][:2] if item.get("name")]
+                label = " · ".join(item_names) or work.get("description") or t("Обслуживание / ремонт")
+                label = " ".join(label.split())
+                if len(label) > 110:
+                    label = label[:110] + "…"
+                rows.append([p(work_stamp(work), "small"), p(label, "small")])
+        story.append(table(rows, [width * 0.36, width * 0.64], compact=True))
     story.append(p(t("Автомобиль в деталях"), "heading"))
     fields = [
         (
@@ -450,12 +501,14 @@ def render_report(snapshot: ReportSnapshot):
             ("VIN", snapshot.vehicle.get("vin")),
             (t("Государственный номер"), snapshot.vehicle.get("plate")),
         ]
+    elif snapshot.vehicle.get("vin_suffix"):
+        fields.append((t("VIN · последние 6 знаков"), snapshot.vehicle["vin_suffix"]))
     details = [[p(label, "small"), p(value)] for label, value in fields if value]
     if details:
         story.append(table(details, [width * 0.38, width * 0.62], compact=True))
     else:
         story.append(p(t("Характеристики пока не заполнены."), "small"))
-    story.append(PageBreak())
+    story.append(Spacer(1, 16))
     period = (
         (date_value(snapshot.options.start) if snapshot.options.start else t("Начало истории"))
         + " - "
@@ -519,27 +572,37 @@ def render_report(snapshot: ReportSnapshot):
             )
         )
         story.append(Spacer(1, 20))
+    story.append(CondPageBreak(175 if snapshot.works else 75))
     story.append(p(t("История обслуживания"), "heading"))
     if not snapshot.works:
         story.append(p(t("Работы за этот период не записаны.")))
     for work in snapshot.works:
-        story.append(CondPageBreak(85))
-        stamp = date_value(work["occurred_at"])
-        if work.get("odometer") is not None:
-            stamp += " · " + number(work["odometer"], snapshot.locale) + dist_suffix
+        story.append(CondPageBreak(135 if work["items"] else 85))
         story.extend(
             [
                 Spacer(1, 14),
-                p(stamp, "small"),
+                p(work_stamp(work), "small"),
                 p(work.get("description") or t("Обслуживание / ремонт")),
             ]
         )
+        if work.get("workshop"):
+            story.append(p(t("Сервис: ") + work["workshop"], "small"))
+        if work.get("documented"):
+            story.append(p(t("Есть вложение к записи"), "small"))
+        if work.get("report_comment"):
+            story.append(p(work["report_comment"]))
         rows = []
         for item in work.get("items", []):
             label = str(item.get("name") or t("Запчасть / работа"))
             if item.get("part_number"):
                 label += t("\nАртикул: ") + str(item["part_number"])
-            row = [p(label, "small"), p(str(item.get("quantity") or "1") + t(" шт."), "right")]
+            details = " · ".join(item[key] for key in ("brand", "specification") if item.get(key))
+            if details:
+                label += "\n" + details
+            quantity = str(item.get("quantity") or "1")
+            if item.get("unit"):
+                quantity += " " + item["unit"]
+            row = [p(label, "small"), p(quantity, "right")]
             if snapshot.options.include_costs:
                 row.append(p(money_label(item.get("amount_minor") or 0, work["currency"]), "right"))
             rows.append(row)

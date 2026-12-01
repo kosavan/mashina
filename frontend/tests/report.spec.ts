@@ -10,12 +10,17 @@ test("mobile sale report keeps disclosure explicit and downloads a real PDF", as
   await page.getByRole("heading", { name: "Volvo XC60", exact: true }).click();
   await page.getByRole("button", { name: "Отчёт для продажи" }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByRole("checkbox")).toHaveCount(4);
+  await expect(sheet.getByRole("checkbox")).toHaveCount(8);
   for (const checkbox of await sheet.getByRole("checkbox").all()) {
     await expect(checkbox).not.toBeChecked();
   }
   await sheet.getByRole("checkbox", { name: /^Обложка автомобиля/ }).check();
   await sheet.getByRole("checkbox", { name: /^Финансовые суммы/ }).check();
+  const fullVin = sheet.getByRole("checkbox", { name: /^VIN и государственный номер/ });
+  await fullVin.check();
+  await sheet.getByRole("checkbox", { name: /^Последние 6 знаков VIN/ }).check();
+  await expect(fullVin).not.toBeChecked();
+  await sheet.getByRole("checkbox", { name: /^Отметки о вложениях/ }).check();
   await sheet.evaluate(element => element.scrollTop = 0);
   await page.screenshot({ path: "../.cache/screenshots/report-options-mobile.png", fullPage: false });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

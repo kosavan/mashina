@@ -234,5 +234,45 @@
   "Пробег": {
     "en": "Odometer",
     "de": "Kilometerstand"
+  },
+  "Последние работы за период": {
+    "en": "Latest work in this period",
+    "de": "Letzte Arbeiten in diesem Zeitraum"
+  },
+  "Последние работы по узлам": {
+    "en": "Latest work by component",
+    "de": "Letzte Arbeiten nach Baugruppe"
+  },
+  "Пробег при покупке": {
+    "en": "Odometer at purchase",
+    "de": "Kilometerstand beim Kauf"
+  },
+  "VIN · последние 6 знаков": {
+    "en": "VIN · last 6 characters",
+    "de": "FIN · letzte 6 Zeichen"
+  },
+  "Сервис: ": {
+    "en": "Workshop: ",
+    "de": "Werkstatt: "
+  },
+  "Есть вложение к записи": {
+    "en": "Record has an attachment",
+    "de": "Eintrag hat einen Anhang"
+  },
+  "Моторное масло": {
+    "en": "Engine oil",
+    "de": "Motoröl"
+  },
+  "Тормоза": {
+    "en": "Brakes",
+    "de": "Bremsen"
+  },
+  "Свечи зажигания": {
+    "en": "Spark plugs",
+    "de": "Zündkerzen"
+  },
+  "ГРМ": {
+    "en": "Timing drive",
+    "de": "Steuertrieb"
   }
 }

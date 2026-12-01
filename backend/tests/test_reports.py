@@ -150,6 +150,42 @@ def test_pdf_period_deleted_rows_and_empty_history(client):
     assert "Масляный фильтр" not in text
 
 
+def test_sale_report_selected_details_and_latest_confirmed_group(client):
+    car, old = report_car(client)
+    mutate(client, "vehicle", {"vin": "WVWZZZ1JZXW456789"}, action="update",
+           id=car["id"], expected_version=1).raise_for_status()
+    mutate(client, "event", {"maintenance_groups": ["engine_oil"]}, action="update",
+           id=old["id"], expected_version=1).raise_for_status()
+    record = mutate(client, "event", {
+        "vehicle_id": car["id"], "kind": "maintenance", "occurred_at": "2026-03-02",
+        "odometer": 102000, "maintenance_groups": ["brakes", "engine_oil"],
+        "report_comment": "Годится для поездки", "vendor": "СТО На проверке",
+        "items": [{"name": "Тормозная жидкость", "quantity": "2", "unit": "л",
+                   "brand": "Демо бренд", "specification": "DOT 4", "unit_price": "17.01"}],
+    }).json()["record"]
+    assert record["amount_minor"] == 3402
+    client.post("/api/v1/attachments", data={"vehicle_id": car["id"], "event_id": record["id"],
+                "title": "PRIVATEATTACHMENT"},
+                files={"file": ("private-attachment.txt", b"private content", "text/plain")}).raise_for_status()
+    endpoint = f"/api/v1/vehicles/{car['id']}/sale-report"
+    text, reader = pdf_text(client.post(endpoint, json={
+        "include_document_markers": True, "include_vin_suffix": True,
+        "include_workshops": True, "include_report_comments": True,
+    }))
+    first_page = reader.pages[0].extract_text()
+    assert "Последние работы по узлам" in first_page
+    assert "02.03.2026" in first_page and "Моторное масло" in first_page
+    assert "ПРОБЕГ ПРИ ПОКУПКЕ" in first_page and "100 000" in first_page
+    for visible in ("456789", "СТО На проверке", "Годится для поездки", "Есть вложение",
+                    "DOT 4", "Демо бренд", "2 л"):
+        assert visible in text
+    for hidden in ("WVWZZZ1JZXW", "А777АА", "PRIVATEATTACHMENT", "private-attachment", "34,02"):
+        assert hidden not in text
+    text, _ = pdf_text(client.post(endpoint, json={}))
+    for hidden in ("456789", "СТО На проверке", "Годится для поездки", "Есть вложение"):
+        assert hidden not in text
+
+
 def test_pdf_long_history_budget_and_hard_limit(client):
     from backend.reports import report_snapshot, render_report, ReportOptions
 

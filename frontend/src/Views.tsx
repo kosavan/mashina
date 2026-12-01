@@ -883,7 +883,14 @@ export function EventRow({ entry }: { entry: Entry }) {
                   <span>
                     {i.name}
                     <small>
-                      {i.part_number} · {i.quantity} {tr(" шт.")}
+                      {[
+                        i.part_number,
+                        i.brand,
+                        i.specification,
+                        [i.quantity, i.unit].filter(Boolean).join(" "),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </small>
                   </span>
                   <strong>{money(i.amount_minor || 0, entry.currency)}</strong>
@@ -2000,6 +2007,14 @@ export function Documents() {
 
 export function SettingsPage() {
   const { session, state, save, open, notify, logout, resetDemo } = useApp();
+  const server = useQuery({
+    queryKey: ["server-health"],
+    queryFn: ({ signal }) =>
+      api<{ version?: string }>("/health", { signal, cache: "no-store" }),
+    networkMode: "always",
+    gcTime: 0,
+    retry: false,
+  });
   const [busy, setBusy] = useState(false);
   const [install, setInstall] = useState(false);
   const cur = defaultCurrency(state);
@@ -2125,6 +2140,16 @@ export function SettingsPage() {
                 {session.demo
                   ? tr("Изолированный демогараж")
                   : tr("Личный гараж")}
+              </dd>
+            </div>
+            <div>
+              <dt>{tr("Версия сервера")}</dt>
+              <dd aria-live="polite">
+                {server.isPending
+                  ? tr("Проверяем версию…")
+                  : server.isError || !server.data.version
+                    ? tr("Версия недоступна")
+                    : `v${server.data.version}`}
               </dd>
             </div>
             <div>

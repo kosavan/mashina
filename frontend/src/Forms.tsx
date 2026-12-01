@@ -185,9 +185,8 @@ export function RecordForm({
     setBusy(true);
     setError("");
     try {
-      const data: Record<string, any> = Object.fromEntries(
-        new FormData(e.currentTarget),
-      );
+      const fields = new FormData(e.currentTarget);
+      const data: Record<string, any> = Object.fromEntries(fields);
       delete data.file;
       for (const key of ["full", "gap", "odometer_confirmed", "enabled"])
         if (form.current?.elements.namedItem(key))
@@ -213,6 +212,7 @@ export function RecordForm({
           data.kind = type;
           data.items = items;
           if (type === "maintenance") {
+            data.maintenance_groups = fields.getAll("maintenance_groups");
             const concernIds =
               serviceVisitDraft?.concernIds ??
               record?.service_visit?.concern_ids ??
@@ -1070,6 +1070,26 @@ export function RecordForm({
                           }
                         />
                       </label>
+                      <div className="field-grid">
+                        {(
+                          [
+                            ["brand", "Производитель позиции", 100],
+                            ["specification", "Допуск или спецификация", 150],
+                            ["unit", "Единица количества", 24],
+                          ] as const
+                        ).map(([key, label, maxLength]) => (
+                          <label key={key}>
+                            {tr(label)}
+                            <input
+                              maxLength={maxLength}
+                              value={item[key] ?? ""}
+                              onChange={(e) =>
+                                updateItem(index, key, e.target.value)
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
                       <div className="field-grid three">
                         {(
                           [
@@ -1182,6 +1202,42 @@ export function RecordForm({
                   list="currency-options"
                 />
               </div>
+              {type === "maintenance" && (
+                <>
+                  <label>
+                    {tr("Комментарий для отчёта о продаже")}
+                    <textarea
+                      name="report_comment"
+                      maxLength={300}
+                      defaultValue={record?.report_comment ?? ""}
+                    />
+                  </label>
+                  <fieldset>
+                    <legend>{tr("Узлы для сводки в PDF")}</legend>
+                    {(
+                      [
+                        ["engine_oil", "Моторное масло"],
+                        ["gearbox", "Коробка передач"],
+                        ["brakes", "Тормоза"],
+                        ["spark_plugs", "Свечи зажигания"],
+                        ["timing", "ГРМ"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <label key={key} className="check-field">
+                        <input
+                          type="checkbox"
+                          name="maintenance_groups"
+                          value={key}
+                          defaultChecked={record?.maintenance_groups?.includes(
+                            key,
+                          )}
+                        />
+                        {tr(label)}
+                      </label>
+                    ))}
+                  </fieldset>
+                </>
+              )}
               <p className="field-help">
                 {tr(
                   "Адрес хранится локально. Координаты необязательны: добавьте их парой для просмотра карты. Геокодирование не выполняется.",

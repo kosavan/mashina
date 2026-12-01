@@ -20,6 +20,13 @@ CATEGORIES = [
     "Прочее",
 ]
 KINDS = {"expense", "fuel", "maintenance", "odometer", "note"}
+MAINTENANCE_GROUPS = {
+    "engine_oil": "Моторное масло",
+    "gearbox": "Коробка передач",
+    "brakes": "Тормоза",
+    "spark_plugs": "Свечи зажигания",
+    "timing": "ГРМ",
+}
 CURRENCIES = (
     "RUB",
     "USD",
@@ -167,6 +174,19 @@ def normalize_event(data):
     r["currency"] = currency(r.get("currency"))
     for key in ("description", "vendor", "payment", "tags", "station", "fuel", "category"):
         r[key] = text(r.get(key), maximum=4000 if key == "description" else 300)
+    if r["kind"] == "maintenance" and "report_comment" in r:
+        r["report_comment"] = text(r["report_comment"], maximum=300)
+    else:
+        r.pop("report_comment", None)
+    if r["kind"] == "maintenance" and "maintenance_groups" in r:
+        groups = r["maintenance_groups"]
+        if not isinstance(groups, list) or len(groups) > len(MAINTENANCE_GROUPS) or any(
+            not isinstance(group, str) or group not in MAINTENANCE_GROUPS for group in groups
+        ):
+            raise ValueError("Неизвестный узел обслуживания")
+        r["maintenance_groups"] = list(dict.fromkeys(groups))
+    else:
+        r.pop("maintenance_groups", None)
     renewal = r.pop("renewal", None)
     if renewal is not None:
         r["renewal"] = _normalize_renewal(renewal, r["kind"], r["occurred_at"][:10])
@@ -208,6 +228,11 @@ def normalize_event(data):
                 "unit_price": str(price),
                 "discount": str(discount),
                 "amount_minor": minor(qty * price - discount),
+                **{
+                    key: text(item[key], maximum=maximum)
+                    for key, maximum in (("unit", 24), ("brand", 100), ("specification", 150))
+                    if key in item
+                },
             }
         )
     if len(items) > 100:

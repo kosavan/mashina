@@ -32,4 +32,19 @@ describe("offline vehicle suggestions", () => {
     ).toEqual(["Особый двигатель"]);
     expect(saved[0].engine).toBe("Особый двигатель");
   });
+  it("offers Chrysler engines and accepts models without curated engines", () => {
+    expect(vehicleSuggestions("brand", "", "", [])).toContain("Chrysler");
+    expect(vehicleSuggestions("model", "крайслер", "", [])).toContain(
+      "Pacifica",
+    );
+    expect(vehicleSuggestions("engine", "Chrysler", "Pacifica", [])).toContain(
+      "3.6 Plug-in Hybrid",
+    );
+    expect(vehicleSuggestions("model", "Chrysler", "", [])).toContain(
+      "Fifth Avenue",
+    );
+    expect(
+      vehicleSuggestions("engine", "Chrysler", "Fifth Avenue", []),
+    ).toEqual([]);
+  });
 });

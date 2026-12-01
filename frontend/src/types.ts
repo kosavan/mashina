@@ -52,6 +52,9 @@ export interface Item {
   unit_price: string;
   discount: string;
   amount_minor?: number;
+  unit?: string;
+  brand?: string;
+  specification?: string;
 }
 export interface Reminder extends RecordBase {
   vehicle_id: string;

@@ -31,6 +31,16 @@ below. [Mobile installation and signing](mobile-clients.md)
 For Android servers using a private CA, check that the owner's CA appears in
 the phone's trusted user certificates and verify HTTPS after updating.
 
+## Release 1.18.0
+
+Use `v1.18.0` as `TARGET_TAG`. Synchronize pending entries and keep a verified
+full backup paired with the previous image or standalone package. After updating,
+open Settings and verify **Server version** shows `v1.18.0`. If you are offline,
+check it once connected. The `/api/v1/health` endpoint should report version
+`1.18.0` and schema `007`. Check an existing attachment, the offline vehicle form
+and a sale report. For rollback, use the previous runtime with its matching
+pre-update archive.
+
 ## Release 1.17.0
 
 Use `v1.17.0` as `TARGET_TAG`. Schema remains 007. Synchronize pending entries

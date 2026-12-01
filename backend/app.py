@@ -14,6 +14,7 @@ from pathlib import Path
 import secrets
 import tempfile
 import time
+import tomllib
 import uuid
 from urllib.parse import quote
 from typing import Literal
@@ -112,9 +113,9 @@ def create_app(data_path=None, bootstrap_token=None):
                 item["temp"].cleanup()
             store.close()
 
-    app = FastAPI(
-        title="MASHINA", version="1.17.0", lifespan=lifespan, docs_url=None, redoc_url=None
-    )
+    with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as manifest:
+        version = tomllib.load(manifest)["project"]["version"]
+    app = FastAPI(title="MASHINA", version=version, lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.store = store
     cookie_name = (
         "__Host-mashina" if os.getenv("MASHINA_SECURE_COOKIES") == "1" else "mashina_session"

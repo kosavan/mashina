@@ -94,6 +94,8 @@ def seed(store):
                         "name": "Моторное масло",
                         "part_number": "DEMO-5W30",
                         "quantity": "6",
+                        "unit": "L",
+                        "specification": "5W-30",
                         "unit_price": "1800",
                     },
                     {"name": "Масляный фильтр", "part_number": "DEMO-FILTER", "unit_price": "2400"},
@@ -102,6 +104,8 @@ def seed(store):
                 if month % 3 == 0
                 else [],
             }
+            if data["kind"] == "maintenance":
+                data["maintenance_groups"] = ["engine_oil"]
             store.mutate(
                 owner,
                 {

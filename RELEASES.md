@@ -1,3 +1,15 @@
+# MASHINA 1.18.0
+
+- **Offline vehicle catalogue.** Choose from 63 makes and 630 models, including 37 Chrysler models. Add your own make, model or engine at any time. Chrysler model names were checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/chrysler?format=json). Engine suggestions are curated across model years and markets. [#54](https://github.com/kosavan/mashina/issues/54)
+- **Vehicle sale PDF.** See the purchase odometer and recent work up front. Mark work against components such as engine oil, brakes or the gearbox for the component summary. Specify item quantities, units, manufacturers and approvals. Choose whether to show workshop names, attachment indicators, sale comments or the last six VIN characters. [#53](https://github.com/kosavan/mashina/issues/53)
+- **Server version.** Open Settings to check the release running on your server.
+
+Schema remains 007. Synchronize pending entries and keep a verified backup with the previous runtime. [Update and rollback](docs/updating.md#release-1180) · [Обновление и откат](docs/updating.ru.md#релиз-1180)
+
+Vibecoded with love
+
+---
+
 # MASHINA 1.17.0
 
 - **Sign-in and navigation.** Sign-in fits screens from 360 px. Mobile navigation has clearer labels and contrast, supports the keyboard, and restores the garage scroll position when returning from a car profile.

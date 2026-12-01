@@ -1,5 +1,7 @@
 import hashlib
 import io
+from pathlib import Path
+import tomllib
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,7 +15,9 @@ from backend.tests.test_ocr import require_engine
 
 def test_health_identifies_release_without_changing_schema(client):
     result = client.get("/api/v1/health").json()
-    assert result == {"status": "ok", "schema": "007", "version": "1.17.0"}
+    with Path("pyproject.toml").open("rb") as manifest:
+        version = tomllib.load(manifest)["project"]["version"]
+    assert result == {"status": "ok", "schema": "007", "version": version}
 
 
 def upload(client, image):

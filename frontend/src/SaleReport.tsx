@@ -7,6 +7,9 @@ import {
   Receipt,
   Fingerprint,
   Wrench,
+  Paperclip,
+  MessageSquare,
+  MapPin,
 } from "lucide-react";
 import { useApp } from "./context";
 import { Sheet } from "./components/ui/dialog";
@@ -23,6 +26,10 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
     include_costs: false,
     include_identifiers: false,
     include_descriptions: false,
+    include_vin_suffix: false,
+    include_workshops: false,
+    include_document_markers: false,
+    include_report_comments: false,
   });
   const vehicle = state.vehicles.find((v) => v.id === vehicleId);
   const disclosures = [
@@ -57,6 +64,30 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
         "Свободный текст ваших записей. Проверьте, нет ли там личных сведений.",
       ),
       Wrench,
+    ],
+    [
+      "include_vin_suffix",
+      tr("Последние 6 знаков VIN"),
+      tr("Подходит для сверки машины без полного VIN и номера."),
+      Fingerprint,
+    ],
+    [
+      "include_workshops",
+      tr("Названия сервисов"),
+      tr("Включает поле «Сервис / продавец» из записи обслуживания."),
+      MapPin,
+    ],
+    [
+      "include_document_markers",
+      tr("Отметки о вложениях"),
+      tr("Показывает наличие вложения без самого файла и его имени."),
+      Paperclip,
+    ],
+    [
+      "include_report_comments",
+      tr("Комментарии для отчёта"),
+      tr("Включает только комментарии, подготовленные для отчёта о продаже."),
+      MessageSquare,
     ],
   ] as const;
   if (!vehicle || vehicle.can_edit === false) return null;
@@ -93,6 +124,13 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
               const dates = Object.fromEntries(
                 new FormData(event.currentTarget),
               );
+              const {
+                include_vin_suffix,
+                include_workshops,
+                include_document_markers,
+                include_report_comments,
+                ...originalOptions
+              } = options;
               const response = await apiResponse(
                 `/vehicles/${vehicleId}/sale-report`,
                 {
@@ -100,7 +138,13 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
                   body: JSON.stringify({
                     start: dates.start || "",
                     end: dates.end || "",
-                    ...options,
+                    ...originalOptions,
+                    ...(include_vin_suffix && { include_vin_suffix }),
+                    ...(include_workshops && { include_workshops }),
+                    ...(include_document_markers && {
+                      include_document_markers,
+                    }),
+                    ...(include_report_comments && { include_report_comments }),
                   }),
                 },
                 session.csrf,
@@ -183,7 +227,18 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
                   type="checkbox"
                   checked={options[key]}
                   onChange={(e) =>
-                    setOptions({ ...options, [key]: e.target.checked })
+                    setOptions({
+                      ...options,
+                      ...(e.target.checked &&
+                        key === "include_identifiers" && {
+                          include_vin_suffix: false,
+                        }),
+                      ...(e.target.checked &&
+                        key === "include_vin_suffix" && {
+                          include_identifiers: false,
+                        }),
+                      [key]: e.target.checked,
+                    })
                   }
                 />
               </label>
@@ -193,7 +248,7 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
             <ShieldCheck size={17} />
             <div>
               {tr(
-                "В PDF войдут характеристики автомобиля, внесённые показания пробега, даты обслуживания, детали и артикулы. Личные документы, заметки, названия сервисов и аккаунты не включаются. Выбранные выше сведения добавятся отдельно.",
+                "PDF включает характеристики, пробег, сводку работ и сведения о позициях. Личные документы, обычные заметки и данные аккаунта остаются в гараже.",
               )}
             </div>
           </div>

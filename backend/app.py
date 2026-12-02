@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import secrets
 import tempfile
+from threading import RLock
 import time
 import tomllib
 import uuid
@@ -96,7 +97,22 @@ def create_app(data_path=None, bootstrap_token=None):
     store = Store(data_path)
     scheduled_backups = ScheduledBackups(store)
     demos = {}
+    demo_lock = RLock()
     attempts = OrderedDict()
+
+    def dispose_demo(item):
+        item["store"].close()
+        item["temp"].cleanup()
+
+    def retire_demo(digest):
+        with demo_lock:
+            item = demos.pop(digest, None)
+            if item is None:
+                return
+            item["retired"] = True
+            if item["requests"]:
+                return
+        dispose_demo(item)
     dummy_hash = HASHER.hash(secrets.token_urlsafe(32))
 
     @asynccontextmanager
@@ -108,9 +124,8 @@ def create_app(data_path=None, bootstrap_token=None):
         finally:
             stopped.set()
             await backup_worker
-            for item in demos.values():
-                item["store"].close()
-                item["temp"].cleanup()
+            for digest in list(demos):
+                retire_demo(digest)
             store.close()
 
     with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as manifest:
@@ -191,10 +206,13 @@ def create_app(data_path=None, bootstrap_token=None):
     def session(request: Request):
         token = request.cookies.get(cookie_name, "")
         token_hash = hashlib.sha256(token.encode()).hexdigest()
-        demo = demos.get(token_hash)
-        if demo and demo["expires"] > time.time():
-            result = demo
-        else:
+        with demo_lock:
+            demo = demos.get(token_hash)
+            if demo and demo["expires"] > time.time():
+                demo["requests"] += 1
+            else:
+                demo = None
+        if demo is None:
             rows = store.query(
                 "SELECT sessions.*,username,is_admin FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>? AND users.disabled=0",
                 (token_hash, int(time.time())),
@@ -202,26 +220,39 @@ def create_app(data_path=None, bootstrap_token=None):
             if not rows:
                 raise HTTPException(401, "Войдите в MASHINA")
             result = {**rows[0], "store": store, "demo": False}
-        if request.method not in {"GET", "HEAD"} and not secrets.compare_digest(
-            request.headers.get("X-CSRF-Token", ""), result["csrf"]
-        ):
-            raise HTTPException(403, "Сеанс требует обновления. Перезагрузите страницу.")
-        return result
+        else:
+            result = demo
+        try:
+            if request.method not in {"GET", "HEAD"} and not secrets.compare_digest(
+                request.headers.get("X-CSRF-Token", ""), result["csrf"]
+            ):
+                raise HTTPException(403, "Сеанс требует обновления. Перезагрузите страницу.")
+            yield result
+        finally:
+            if demo is not None:
+                with demo_lock:
+                    demo["requests"] -= 1
+                    dispose = demo["retired"] and demo["requests"] == 0
+                if dispose:
+                    dispose_demo(demo)
 
     def login_response(user_id, username, active_store=store, demo=False, temp=None):
         token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         digest = hashlib.sha256(token.encode()).hexdigest()
         expires = int(time.time()) + (7200 if demo else 7 * 86400)
         if demo:
-            demos[digest] = {
-                "user_id": user_id,
-                "username": username,
-                "csrf": csrf,
-                "expires": expires,
-                "store": active_store,
-                "demo": True,
-                "temp": temp,
-            }
+            with demo_lock:
+                demos[digest] = {
+                    "user_id": user_id,
+                    "username": username,
+                    "csrf": csrf,
+                    "expires": expires,
+                    "store": active_store,
+                    "demo": True,
+                    "temp": temp,
+                    "requests": 0,
+                    "retired": False,
+                }
         else:
             with store.transaction() as c:
                 c.exec_driver_sql("DELETE FROM sessions WHERE expires<?", (int(time.time()),))
@@ -302,17 +333,24 @@ def create_app(data_path=None, bootstrap_token=None):
     def demo_login(request: Request):
         throttle(request, "demo", 12)
         prior_demo = hashlib.sha256(request.cookies.get(cookie_name, "").encode()).hexdigest()
-        for key in list(demos):
-            if demos[key]["expires"] <= time.time() or key == prior_demo:
-                demos[key]["store"].close()
-                demos[key]["temp"].cleanup()
-                del demos[key]
-        if len(demos) >= 32:
-            raise HTTPException(429, "Все демо-сеансы заняты; попробуйте позже")
-        temp = tempfile.TemporaryDirectory(prefix="mashina-demo-")
-        demo_store = Store(temp.name)
-        owner = seed(demo_store)
-        return login_response(owner, "Демо-гараж", demo_store, True, temp)
+        with demo_lock:
+            now = time.time()
+            for key, item in list(demos.items()):
+                if item["expires"] <= now or key == prior_demo:
+                    retire_demo(key)
+            if len(demos) >= 32:
+                raise HTTPException(429, "Все демо-сеансы заняты; попробуйте позже")
+            temp = tempfile.TemporaryDirectory(prefix="mashina-demo-")
+            demo_store = None
+            try:
+                demo_store = Store(temp.name)
+                owner = seed(demo_store)
+            except Exception:
+                if demo_store is not None:
+                    demo_store.close()
+                temp.cleanup()
+                raise
+            return login_response(owner, "Демо-гараж", demo_store, True, temp)
 
     @app.get(PREFIX + "/session")
     def get_session(s=Depends(session)):
@@ -328,9 +366,7 @@ def create_app(data_path=None, bootstrap_token=None):
     def logout(request: Request, body: LogoutInput | None = None, s=Depends(session)):
         digest = hashlib.sha256(request.cookies.get(cookie_name, "").encode()).hexdigest()
         if s["demo"]:
-            s["store"].close()
-            s["temp"].cleanup()
-            demos.pop(digest, None)
+            retire_demo(digest)
         else:
             with store.transaction() as c:
                 if body and body.push_endpoint:

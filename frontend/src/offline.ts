@@ -9,6 +9,17 @@ import { permissionError, scopeKey } from "./permissions";
 import { api, APIError } from "./api";
 
 export { api, APIError };
+const entityTables = {
+  vehicle: "vehicles",
+  event: "events",
+  category: "categories",
+  reminder: "reminders",
+  tire_set: "tire_sets",
+  budget: "budgets",
+  recurring_cost: "recurring_costs",
+  body_damage: "body_damages",
+} as const;
+
 let database: Promise<IDBDatabase> | undefined;
 function db() {
   return (database ??= new Promise<IDBDatabase>((resolve, reject) => {
@@ -104,7 +115,7 @@ async function commit(
     tx.objectStore("cache").put({ session, state }, session.id);
     if (operation) {
       const outbox = tx.objectStore("outbox");
-      const prior = outbox.get(operation.operation_id);
+      const prior = outbox.get(remove ?? operation.operation_id);
       prior.onsuccess = () =>
         outbox.put({
           ...operation,
@@ -139,23 +150,11 @@ function project(state: State, operation: Mutation): State {
   if (operation.status === 403 || permissionError(state, operation))
     return state;
   const result = structuredClone(state);
-  const table = (
-    {
-      vehicle: "vehicles",
-      event: "events",
-      category: "categories",
-      reminder: "reminders",
-      tire_set: "tire_sets",
-      budget: "budgets",
-      recurring_cost: "recurring_costs",
-      body_damage: "body_damages",
-    } as const
-  )[operation.entity as "vehicle"];
   if (operation.entity === "settings") {
     result.settings = { ...result.settings, ...operation.data };
     return result;
   }
-  const rows = (result[table] ||= []) as any[];
+  const rows = (result[entityTables[operation.entity]] ||= []) as any[];
   const index = rows.findIndex((r) => r.id === operation.id);
   const prior = index >= 0 ? rows[index] : {};
   let record = {
@@ -250,14 +249,22 @@ function project(state: State, operation: Mutation): State {
   }
   return result;
 }
+async function fetchState(session: Session, prior?: Cached) {
+  const state = await api<State>("/state");
+  if (prior && scopeKey(prior.state) !== scopeKey(state))
+    await purgeReports(session.id);
+  return state;
+}
+
+function projectQueue(base: State, pending: Mutation[]) {
+  return pending.reduce(project, base);
+}
+
 export async function loadState(session: Session) {
   const prior = await read<Cached>("cache", session.id);
   try {
-    let state = await api<State>("/state");
-    if (prior && scopeKey(prior.state) !== scopeKey(state))
-      await purgeReports(session.id);
-    for (const operation of await queueFor(session.id))
-      state = project(state, operation);
+    const base = await fetchState(session, prior);
+    const state = projectQueue(base, await queueFor(session.id));
     await commit(session, state);
     return state;
   } catch (error) {
@@ -301,11 +308,10 @@ async function synchronizeOnce(
     const run = async () => {
       // Refresh authorization before projecting or sending previously queued drafts.
       const fresh = await loadState(session);
-      onChange(fresh, await queueFor(session.id));
-      let current = fresh;
-      const blocked = new Set<string>();
       const pending = await queueFor(session.id);
-      let syncedAny = false;
+      onChange(fresh, pending);
+      const blocked = new Set<string>();
+      let changed = false;
       for (const operation of pending) {
         const key = operation.entity + operation.id;
         if (operation.error || blocked.has(key)) {
@@ -318,42 +324,29 @@ async function synchronizeOnce(
             { method: "POST", body: JSON.stringify(operation) },
             session.csrf,
           );
-          syncedAny = true;
-          await commit(session, current, undefined, operation.operation_id);
+          await commit(session, fresh, undefined, operation.operation_id);
+          changed = true;
         } catch (error) {
-          if (error instanceof APIError) {
-            blocked.add(key);
-            const base = syncedAny
-              ? await api<State>("/state")
-              : (await read<Cached>("cache", session.id))?.state;
-            syncedAny = false;
-            if (base) {
-              const failed = {
-                ...operation,
-                error: error.message,
-                status: error.status,
-              };
-              await commit(session, base, failed);
-              let projected =
-                error.status === 403 ? await loadState(session) : base;
-              if (error.status !== 403) {
-                for (const o of await queueFor(session.id))
-                  projected = project(projected, o);
-                await commit(session, projected);
-              }
-              current = projected;
-              onChange(projected, await queueFor(session.id));
-            }
-            if (error.status === 401) break;
-          } else break;
+          if (
+            !(error instanceof APIError) ||
+            error.status >= 500 ||
+            error.status === 408 ||
+            error.status === 429
+          )
+            break;
+          blocked.add(key);
+          await commit(session, fresh, {
+            ...operation,
+            error: error.message,
+            status: error.status,
+          });
+          changed = true;
+          if (error.status === 401) break;
         }
       }
-      if (syncedAny) {
-        let state = await api<State>("/state");
+      if (changed) {
         const remaining = await queueFor(session.id);
-        for (const o of remaining) state = project(state, o);
-        await commit(session, state);
-        onChange(state, remaining);
+        onChange(await loadState(session), remaining);
       }
     };
     if (navigator.locks) await navigator.locks.request("mashina-sync", run);
@@ -369,33 +362,35 @@ export async function resolveOperation(
   operation: Mutation,
   retry: boolean,
 ) {
-  let state = await api<State>("/state");
+  const base = await fetchState(session, await read("cache", session.id));
+  const pending = await queueFor(session.id);
+  let replacement: Mutation | undefined;
   if (retry) {
-    const denied = permissionError(state, operation);
+    const denied = permissionError(base, operation);
     if (denied) throw new Error(denied);
-    const table = (
-      {
-        vehicle: "vehicles",
-        event: "events",
-        category: "categories",
-        reminder: "reminders",
-        tire_set: "tire_sets",
-        budget: "budgets",
-        recurring_cost: "recurring_costs",
-        body_damage: "body_damages",
-      } as const
-    )[operation.entity as "vehicle"];
-    const row = (state[table] as any[]).find((r) => r.id === operation.id);
-    const next = {
+    const row =
+      operation.entity === "settings"
+        ? undefined
+        : base[entityTables[operation.entity]]?.find(
+            (r) => r.id === operation.id,
+          );
+    replacement = {
       ...operation,
       operation_id: createUuid(),
       expected_version: row?.version,
     };
-    delete next.error;
-    delete next.status;
-    state = project(state, next);
-    await commit(session, state, next, operation.operation_id);
-  } else await commit(session, state, undefined, operation.operation_id);
+    delete replacement.error;
+    delete replacement.status;
+  }
+  const remaining = pending.flatMap((entry) =>
+    entry.operation_id !== operation.operation_id
+      ? [entry]
+      : replacement
+        ? [replacement]
+        : [],
+  );
+  const state = projectQueue(base, remaining);
+  await commit(session, state, replacement, operation.operation_id);
   return state;
 }
 

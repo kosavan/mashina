@@ -1,3 +1,13 @@
+# MASHINA 1.18.1
+
+- **Offline sync.** Conflicted edits are projected once. Settings drafts can be retried, and temporary server failures preserve their operation IDs.
+- **Backups.** Attachments captured by a snapshot remain available during export. If an attachment is damaged, the scheduled backup preserves the previous verified archive.
+- **Garage and demo.** Odometer calculation handles very long histories. Demo logout invalidates the session immediately and removes temporary files after accepted requests finish.
+
+Schema remains 007. Synchronize pending entries and keep a verified backup with the previous runtime. [Update and rollback](docs/updating.md#release-1181) · [Обновление и откат](docs/updating.ru.md#релиз-1181)
+
+---
+
 # MASHINA 1.18.0
 
 - **Offline vehicle catalogue.** Choose from 63 makes and 630 models, including 37 Chrysler models. Add your own make, model or engine at any time. Chrysler model names were checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/chrysler?format=json). Engine suggestions cover 26 Chrysler models and draw on [EPA/DOE listings](https://www.fueleconomy.gov/feg/download.shtml) and manufacturer specifications. [#54](https://github.com/kosavan/mashina/issues/54)

@@ -31,6 +31,17 @@ below. [Mobile installation and signing](mobile-clients.md)
 For Android servers using a private CA, check that the owner's CA appears in
 the phone's trusted user certificates and verify HTTPS after updating.
 
+## Release 1.18.1
+
+Use `v1.18.1` as `TARGET_TAG`. Synchronize pending entries and save a verified
+full backup with the current Docker image or standalone package. After updating,
+check that `/api/v1/health` reports version `1.18.1` and schema `007`. Verify
+that a manual backup containing attachments restores into a separate test garage.
+If you use scheduled backups, check the last verified run in Settings. A damaged
+attachment causes the new scheduled backup to fail and keeps the previous
+verified archive. For a rollback, use the previous runtime with the matching
+pre-update backup.
+
 ## Release 1.18.0
 
 Use `v1.18.0` as `TARGET_TAG`. Synchronize pending entries and keep a verified

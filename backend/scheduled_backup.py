@@ -117,7 +117,7 @@ class ScheduledBackups:
                 descriptor, temporary = tempfile.mkstemp(prefix=".mashina-auto-", dir=directory)
                 os.close(descriptor)
                 try:
-                    save_backup(self.store, temporary)
+                    save_backup(self.store, temporary, verify_attachments=True)
                     verify_scheduled_archive(temporary)
                     os.replace(temporary, path)
                 finally:

@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
+import io
 import json
 from zipfile import ZipFile
 
 from fastapi.testclient import TestClient
 
 from backend.scheduled_backup import BackupSchedule, ScheduledBackups
+from backend.tests.test_api import mutate
 
 
 def test_daily_schedule_verification_and_retention(client, tmp_path):
@@ -43,7 +45,8 @@ def test_failed_archive_preserves_verified_copy_and_skips_retention(client, tmp_
     first = directory / "mashina-auto-2026-01-02.zip"
     original = first.read_bytes()
 
-    def bad_snapshot(_store, path):
+    def bad_snapshot(_store, path, *, verify_attachments):
+        assert verify_attachments
         with ZipFile(path, "w") as archive:
             archive.writestr("database.sqlite", b"wrong contents")
             archive.writestr("manifest.json", json.dumps({
@@ -57,3 +60,32 @@ def test_failed_archive_preserves_verified_copy_and_skips_retention(client, tmp_
     assert state["last_verified"]["date"] == "2026-01-02"
     assert first.read_bytes() == original
     assert list(directory.iterdir()) == [first]
+
+
+def test_corrupt_attachment_does_not_replace_restorable_daily_backup(client, tmp_path):
+    from PIL import Image
+
+    store = client.app.state.store
+    car = mutate(client, "vehicle", {"name": "Daily snapshot"}).json()["record"]
+    image = io.BytesIO()
+    Image.new("RGB", (8, 8), "red").save(image, "PNG")
+    response = client.post(
+        "/api/v1/attachments",
+        data={"vehicle_id": car["id"]},
+        files={"file": ("sample.png", image.getvalue(), "image/png")},
+    )
+    assert response.status_code == 200
+    filename = store.query("SELECT filename FROM attachments")[0]["filename"]
+    service = ScheduledBackups(store)
+    service.configure(BackupSchedule(enabled=True, hour_utc=0, keep=1))
+    service.tick(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    first = tmp_path / "backups" / "daily" / "mashina-auto-2026-01-02.zip"
+    original = first.read_bytes()
+
+    (store.uploads / filename).write_bytes(b"corrupt on disk")
+    service.tick(datetime(2026, 1, 3, tzinfo=timezone.utc))
+
+    assert service.read()["last_run"]["verified"] is False
+    assert service.read()["last_verified"]["date"] == "2026-01-02"
+    assert first.read_bytes() == original
+    assert list(first.parent.iterdir()) == [first]

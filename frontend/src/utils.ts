@@ -145,12 +145,12 @@ export function sumEvents(events: Entry[], currency = "RUB") {
     .reduce((sum, e) => sum + e.amount_minor, 0);
 }
 export function currentKm(v: Vehicle, entries: Entry[]) {
-  return Math.max(
-    v.purchase_odometer,
-    ...entries
-      .filter((e) => !e.deleted && e.vehicle_id === v.id && e.odometer != null)
-      .map((e) => e.odometer!),
-  );
+  let reading = v.purchase_odometer;
+  for (const entry of entries) {
+    if (!entry.deleted && entry.vehicle_id === v.id && entry.odometer != null)
+      reading = Math.max(reading, entry.odometer);
+  }
+  return reading;
 }
 export function exactMinor(value: string): bigint {
   if (!/^-?\d+(?:[.,]\d{0,2})?$/.test(value))

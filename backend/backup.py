@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
+import shutil
 import sqlite3
 import tempfile
 import time
@@ -22,23 +23,54 @@ def file_hash(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def write_backup(store, output):
+def write_backup(store, output, *, verify_attachments=False):
     """Write format-1 ZIP64 to a path or seekable stream without loading files."""
     with tempfile.TemporaryDirectory(dir=store.path) as work:
-        snapshot = Path(work) / "database.sqlite"
+        stage = Path(work)
+        snapshot = stage / "database.sqlite"
+        uploads = stage / "uploads"
+        uploads.mkdir()
+        content = {"database.sqlite": snapshot}
+        expected_hashes = set()
         with store.lock:
             with store.engine.connect() as connection, closing(sqlite3.connect(snapshot)) as target:
                 connection.connection.driver_connection.backup(target)
-            attachments = [a["filename"] for a in store.query("SELECT filename FROM attachments")]
-        content = {"database.sqlite": snapshot}
-        for filename in attachments:
-            if (PurePosixPath(filename).name != filename or "\\" in filename
-                    or ":" in filename or not filename.endswith(".bin")):
-                raise ValueError("Недопустимое имя вложения")
-            content["uploads/" + filename] = store.uploads / filename
-        if len(content) + 1 > MAX_ENTRIES or sum(p.stat().st_size for p in content.values()) > MAX_ARCHIVE:
-            raise ValueError("Архив превышает лимит 20 ГиБ или 100 000 файлов")
-        manifest = {"format": 1, "files": {name: file_hash(path) for name, path in content.items()}}
+            attachments = store.query(
+                "SELECT DISTINCT filename, "
+                "CASE WHEN json_valid(data) THEN json_extract(data,'$.sha256') END AS sha256 "
+                "FROM attachments"
+                if verify_attachments
+                else "SELECT DISTINCT filename FROM attachments"
+            )
+            size = snapshot.stat().st_size
+            if size > MAX_ARCHIVE:
+                raise ValueError("Архив превышает лимит 20 ГиБ или 100 000 файлов")
+            for attachment in attachments:
+                filename = attachment["filename"]
+                if (PurePosixPath(filename).name != filename or "\\" in filename
+                        or ":" in filename or not filename.endswith(".bin")):
+                    raise ValueError("Недопустимое имя вложения")
+                name = "uploads/" + filename
+                if verify_attachments:
+                    expected_hashes.add((name, attachment["sha256"]))
+                if name in content:
+                    continue
+                source = store.uploads / filename
+                size += source.stat().st_size
+                if len(content) + 2 > MAX_ENTRIES or size > MAX_ARCHIVE:
+                    raise ValueError("Архив превышает лимит 20 ГиБ или 100 000 файлов")
+                staged = uploads / filename
+                # Attachment contents are immutable. Pin this version under the
+                # lock, so deletion or restore can proceed during compression.
+                try:
+                    os.link(source, staged)
+                except OSError:
+                    shutil.copyfile(source, staged)
+                content[name] = staged
+        hashes = {name: file_hash(path) for name, path in content.items()}
+        if any(hashes[name] != expected for name, expected in expected_hashes):
+            raise ValueError("Вложение отсутствует или повреждено")
+        manifest = {"format": 1, "files": hashes}
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
             for name, path in content.items():
                 archive.write(path, name)
@@ -48,13 +80,13 @@ def write_backup(store, output):
             raise ValueError("Архив превышает 20 ГиБ")
 
 
-def save_backup(store, path):
+def save_backup(store, path, *, verify_attachments=False):
     """Publish a complete private archive atomically, preserving any previous one."""
     path = Path(path)
     descriptor, temporary = tempfile.mkstemp(prefix=".mashina-backup-", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w+b") as output:
-            write_backup(store, output)
+            write_backup(store, output, verify_attachments=verify_attachments)
             output.flush()
             os.fsync(output.fileno())
         os.replace(temporary, path)

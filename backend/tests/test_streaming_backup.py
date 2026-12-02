@@ -62,7 +62,7 @@ def test_archive_publication_is_atomic_on_disk_error(client, tmp_path, monkeypat
     from backend import backup
     target = tmp_path / "saved.zip"
     target.write_bytes(b"previous-complete-archive")
-    def failing_writer(store, output):
+    def failing_writer(store, output, *, verify_attachments):
         output.write(b"incomplete")
         raise OSError("simulated disk full")
     monkeypatch.setattr(backup, "write_backup", failing_writer)
@@ -70,6 +70,54 @@ def test_archive_publication_is_atomic_on_disk_error(client, tmp_path, monkeypat
         save_backup(client.app.state.store, target)
     assert target.read_bytes() == b"previous-complete-archive"
     assert list(tmp_path.glob(".mashina-backup-*")) == []
+
+
+@pytest.mark.parametrize("supports_hardlinks", [True, False])
+def test_backup_keeps_attachment_deleted_after_snapshot(
+    client, tmp_path, monkeypatch, supports_hardlinks
+):
+    from PIL import Image
+    from backend import backup
+
+    store = client.app.state.store
+    car = mutate(client, "vehicle", {"name": "Archive snapshot"}).json()["record"]
+    image = io.BytesIO()
+    Image.new("RGB", (8, 8), "red").save(image, "PNG")
+    response = client.post(
+        "/api/v1/attachments",
+        data={"vehicle_id": car["id"]},
+        files={"file": ("sample.png", image.getvalue(), "image/png")},
+    )
+    assert response.status_code == 200
+    attachment = response.json()
+    filename = store.query("SELECT filename FROM attachments")[0]["filename"]
+    file_hash = backup.file_hash
+
+    if not supports_hardlinks:
+        def link_unsupported(*_args):
+            raise OSError("filesystem does not support hard links")
+
+        monkeypatch.setattr(backup.os, "link", link_unsupported)
+
+    def delete_before_hash(path):
+        if path.name == "database.sqlite":
+            deleted = client.delete(f"/api/v1/attachments/{attachment['id']}")
+            assert deleted.status_code == 200
+        return file_hash(path)
+
+    archive = tmp_path / "concurrent-delete.zip"
+    with monkeypatch.context() as patch:
+        patch.setattr(backup, "file_hash", delete_before_hash)
+        save_backup(store, archive)
+    assert not (store.uploads / filename).exists()
+
+    restored = Store(tmp_path / "restored-snapshot")
+    try:
+        restore_backup(restored, archive)
+        assert restored.query("SELECT id FROM attachments")[0]["id"] == attachment["id"]
+        assert file_hash(restored.uploads / filename) == attachment["sha256"]
+    finally:
+        restored.close()
 
 
 def test_restore_stream_rejects_noncanonical_and_duplicate_paths_before_changes(client):

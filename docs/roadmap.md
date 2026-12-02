@@ -2,7 +2,7 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
-Last reviewed: **2026-12-01**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-02**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 
 ## Project discovery
@@ -12,6 +12,15 @@ validation and future work are separate. Dates are not delivery promises.
 - The project website includes a [vehicle logbook guide](https://kosavan.github.io/mashina/#vehicle-logbook-guide) in English and Russian.
 - The website includes a [running-cost example](https://kosavan.github.io/mashina/car-cost.html) and a [mobile fill-up demo](https://kosavan.github.io/mashina/#fill-up-demo) using fictional data.
 - MASHINA 1.13.0 was submitted to Self-Host Weekly and [ZimaOS App Store](https://github.com/IceWhaleTech/CasaOS-AppStore/pull/1177). Listings depend on review by each publisher. A Runtipi community-store package is being evaluated.
+
+## 1.18.1 reliability fixes
+
+- Preserve offline settings drafts through temporary server failures and apply
+  queued edits once when showing conflicts. Keep odometer calculation usable
+  on very large histories.
+- Keep attachments in a backup snapshot if they are deleted during export.
+  Keep the last verified scheduled backup if a live attachment is damaged.
+- End demo sessions cleanly while previously accepted requests finish.
 
 ## 1.18.0 vehicle catalogue, reports and server version
 

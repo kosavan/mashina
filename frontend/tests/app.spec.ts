@@ -3,6 +3,16 @@ import { test, expect } from "@playwright/test";
 // Keep this suite in a separate demo rate-limit bucket.
 test.use({ extraHTTPHeaders: { "X-Forwarded-For": "192.0.2.32" } });
 
+test.afterEach(async ({ page }) => {
+  const response = await page.request.get("/api/v1/session");
+  if (!response.ok()) return;
+  const session = await response.json();
+  if (session.demo)
+    await page.request.post("/api/v1/logout", {
+      headers: { "X-CSRF-Token": session.csrf },
+    });
+});
+
 async function demo(page: any) {
   await page.goto("/");
   const login = page.waitForResponse("**/api/v1/demo");
@@ -406,10 +416,28 @@ test("queued conflict is visible and server version is preserved explicitly", as
     },
   });
   expect(changed.ok()).toBe(true);
+  const cachedVersions: number[] = [];
+  await page.exposeFunction("recordConflictVersion", (version: number) => {
+    cachedVersions.push(version);
+  });
+  await page.evaluate((id) => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (this.name === "cache" && key === "current") {
+        const event = value.state.events.find(
+          (row: { id: string }) => row.id === id,
+        );
+        if (event) void (window as any).recordConflictVersion(event.version);
+      }
+      return put.call(this, value, key);
+    };
+  }, fixture.record.id);
   await context.setOffline(false);
   await expect(
     page.getByRole("button", { name: "Оставить серверную" }),
   ).toBeVisible();
+  expect(cachedVersions).toContain(fixture.record.version + 2);
+  expect(Math.max(...cachedVersions)).toBe(fixture.record.version + 2);
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Оставить серверную" }).click();
   await expect(page.getByText("Всё сохранено", { exact: true })).toBeVisible();
@@ -418,6 +446,75 @@ test("queued conflict is visible and server version is preserved explicitly", as
     state.events.find((e: any) => e.id === fixture.record.id).amount_minor,
   ).toBe(50000);
 });
+
+for (const status of [422, 503]) {
+  test(`queued settings recover after HTTP ${status}`, async ({ page }) => {
+    await page.setExtraHTTPHeaders({ "X-Forwarded-For": "192.0.2.124" });
+    await demo(page);
+    const session = await (await page.request.get("/api/v1/session")).json();
+    const operationId = crypto.randomUUID();
+    const attempts: string[] = [];
+    await page.route("**/api/v1/mutate", async (route) => {
+      attempts.push(route.request().postDataJSON().operation_id);
+      if (attempts.length === 1) {
+        await route.fulfill({
+          status,
+          json: { detail: "Проверка отправки настроек" },
+        });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.evaluate(
+      async ({ owner, operationId }) => {
+        await new Promise<void>((resolve, reject) => {
+          const request = indexedDB.open("mashina-private-v1", 1);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction("outbox", "readwrite");
+            tx.objectStore("outbox").put({
+              owner,
+              operation_id: operationId,
+              queued_at: Date.now(),
+              id: crypto.randomUUID(),
+              entity: "settings",
+              action: "create",
+              data: { theme: "light" },
+            });
+            tx.oncomplete = () => {
+              db.close();
+              resolve();
+            };
+            tx.onabort = () => reject(tx.error);
+          };
+        });
+      },
+      { owner: session.id, operationId },
+    );
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    if (status === 422) {
+      await page
+        .getByRole("button", { name: "Повторить с моей версией" })
+        .click();
+    } else {
+      await expect.poll(() => attempts.length).toBeGreaterThanOrEqual(1);
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    }
+    await expect
+      .poll(async () => {
+        const state = await (await page.request.get("/api/v1/state")).json();
+        return state.settings.theme;
+      })
+      .toBe("light");
+    await expect(
+      page.getByText("Всё сохранено", { exact: true }),
+    ).toBeVisible();
+    expect(attempts).toHaveLength(2);
+    expect(attempts[0]).toBe(operationId);
+    if (status === 503) expect(attempts[1]).toBe(operationId);
+  });
+}
 
 test("fuel derives total and maintenance items count only once", async ({
   page,

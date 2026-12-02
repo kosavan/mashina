@@ -26,6 +26,20 @@ describe("exact presentation and historical readings", () => {
         ] as Entry[],
       ),
     ).toBe(2000));
+  it("calculates odometer for a history longer than the argument limit", () => {
+    const readings = Array<Entry>(200_000).fill({
+      vehicle_id: "a",
+      odometer: 1200,
+    } as Entry);
+    readings.push(
+      { vehicle_id: "a", odometer: 3000 } as Entry,
+      { vehicle_id: "b", odometer: 4000 } as Entry,
+      { vehicle_id: "a", odometer: 5000, deleted: true } as Entry,
+    );
+    expect(
+      currentKm({ id: "a", purchase_odometer: 1000 } as Vehicle, readings),
+    ).toBe(3000);
+  });
   it("keeps currencies separate", () =>
     expect(
       sumEvents([

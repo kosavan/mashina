@@ -2,7 +2,7 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
-Last reviewed: **2026-12-02**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-15**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 
 ## Project discovery
@@ -134,6 +134,14 @@ Maintenance changes and their automated coverage; see Releases/Actions for verif
 - Complete regression, production-container restore and release audit.
 - Preserve reconnect triggers that overlap an unfinished offline synchronization.
 - Serve bundled fonts as local files compatible with the existing CSP.
+
+## 1.19.0 vehicle care
+
+Editable service schedules with confirmed history and forecasts, a technical
+passport, installed parts and warranties, a fault and diagnosis log, fluid
+top-ups and a linked garage summary. These use existing service, inventory and
+expense records. Checks cover offline schedule sync and restoration of a
+warranty with an attachment. [Guide and limitations](care.md).
 
 ## Prioritized plan
 

@@ -40,6 +40,10 @@ def due_targets(store, now, actor="", reminder_id=""):
             car, reminder = json.loads(row["car_data"]), json.loads(row["data"])
             if car.get("status", "active") != "active":
                 continue
+            if reminder.get("warranty_id"):
+                from backend.care import project_warranty
+
+                reminder = project_warranty(c, row["vehicle_id"], reminder)
             if schedule := reminder.get("renewal_schedule"):
                 renewal_key = row["vehicle_id"], schedule["type"]
                 if renewal_key not in renewals:

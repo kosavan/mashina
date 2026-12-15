@@ -53,6 +53,7 @@ def seed(store):
                 "data": vehicle,
             },
         )
+        services = []
         for month in range(8):
             for fill in range(3):
                 days = 223 - month * 29 - fill * 8
@@ -104,7 +105,10 @@ def seed(store):
                 if month % 3 == 0
                 else [],
             }
+            event_id = str(uuid.uuid4())
             if data["kind"] == "maintenance":
+                services.append(event_id)
+                data["odometer"] = km
                 data["maintenance_groups"] = ["engine_oil"]
             store.mutate(
                 owner,
@@ -112,10 +116,16 @@ def seed(store):
                     "operation_id": str(uuid.uuid4()),
                     "entity": "event",
                     "action": "create",
-                    "id": str(uuid.uuid4()),
+                    "id": event_id,
                     "data": data,
                 },
             )
+        if idx == 0:
+            store.mutate(owner, {
+                "operation_id": str(uuid.uuid4()), "entity": "vehicle", "action": "update",
+                "id": vehicle_id, "expected_version": 1,
+                "data": {"care": demo_care(services, today, km)},
+            })
         current = store.state(owner)["vehicles"][-1]["current_odometer"]
         for title, days, offset in [
             ("Замена моторного масла", 18, 750),
@@ -226,3 +236,32 @@ def seed(store):
                 },
             )
     return owner
+
+
+def demo_care(services, today, current):
+    def item(name, **values):
+        return {"id": str(uuid.uuid4()), "name": name, **values}
+
+    def day(delta):
+        return (today + timedelta(days=delta)).isoformat()
+
+    parts = [
+        item("Масляный фильтр", slot="A1", manufacturer=brand, number="DEMO-FILTER",
+             event_id=event, cost_minor=240000, currency="RUB")
+        for event, brand in zip(services, ["M1", "M2", "M1"])
+    ]
+    return {
+        "specs": [item("Моторное масло", value="5W-30")],
+        "schedules": [item("Замена моторного масла", event_ids=services, months=12,
+                           km=10000, cost_minor=1850000, currency="RUB")],
+        "parts": parts,
+        "warranties": [item("Масляный фильтр", part_id=parts[-1]["id"],
+                            event_id=services[-1], until=day(24), km=10000)],
+        "faults": [item("Царапина на двери · демо", date=day(-7), system="Body",
+                        symptoms="Царапина на двери · демо", status="open", priority="low")],
+        "fluids": [
+            item("Моторное масло", date=day(-25 + 10*i), odometer=current-1000+500*i,
+                 ml=volume, threshold_ml=500)
+            for i, volume in enumerate([150, 100, 120])
+        ],
+    }

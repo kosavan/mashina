@@ -9,6 +9,24 @@ from backend.storage import uid
 
 def normalize_service_visit(connection, record_id, actor, data, before, deleted):
     concern = data.pop("service_concern", None)
+    if "care_fault_id" in data and not deleted:
+        identity = uid(data["care_fault_id"])
+        if not concern:
+            data.pop("care_fault_id")
+        elif identity != (before or {}).get("care_fault_id") or (before or {}).get("deleted"):
+            from backend.access import vehicle_access
+
+            vehicle, _ = vehicle_access(connection, data["vehicle_id"], actor, write=True)
+            faults = json.loads(vehicle["data"]).get("care", {}).get("faults", [])
+            if not any(f["id"] == identity for f in faults):
+                raise ValueError("Проверьте неисправность")
+            if connection.exec_driver_sql(
+                """SELECT 1 FROM events WHERE vehicle_id=? AND deleted=0 AND id<>?
+                   AND json_extract(data, '$.care_fault_id')=? LIMIT 1""",
+                (data["vehicle_id"], record_id, identity),
+            ).first():
+                raise ValueError("Задача уже добавлена")
+            data["care_fault_id"] = identity
     if concern is not None and type(concern) is not bool:
         raise ValueError("Некорректная отметка о задаче для СТО")
     if concern:

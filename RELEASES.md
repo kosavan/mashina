@@ -1,3 +1,14 @@
+# MASHINA 1.19.0
+
+- **Service schedule.** Set intervals by time and distance, select completed work and see the next estimated date. The garage groups upcoming costs by currency.
+- **Technical specifications and parts.** Copy specifications, track installed parts by position and compare completed service lives by manufacturer.
+- **Warranties and faults.** Keep receipts, claims and diagnostic notes together. Set a warranty reminder, add a workshop task and link the repair to the fault.
+- **Fluid top-ups.** Review consumption between readings, set an alert threshold and link stock and expenses without posting another charge.
+
+[Guide](docs/care.md) · [Инструкция](docs/care.ru.md) · [Update and rollback](docs/updating.md#release-1190) · [Обновление и откат](docs/updating.ru.md#релиз-1190)
+
+---
+
 # MASHINA 1.18.1
 
 - **Offline sync.** Conflicted edits are projected once. Settings drafts can be retried, and temporary server failures preserve their operation IDs.

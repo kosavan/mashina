@@ -12,7 +12,11 @@ def normalize_attachment(content):
         raise ValueError("Файл должен быть от 1 байта до 20 МБ")
     media = "application/octet-stream"
     try:
-        if content.startswith((b"\xff\xd8\xff", b"\x89PNG", b"RIFF")):
+        if content.startswith(b"RIFF") and content[8:12] == b"WAVE":
+            media = "audio/wav"
+        elif content.startswith(b"RIFF") and content[8:12] == b"AVI ":
+            media = "video/x-msvideo"
+        elif content.startswith((b"\xff\xd8\xff", b"\x89PNG", b"RIFF")):
             Image.MAX_IMAGE_PIXELS = 25000000
             with Image.open(io.BytesIO(content)) as image:
                 if image.width * image.height > 25000000:

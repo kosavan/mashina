@@ -1,0 +1,121 @@
+.care-panel {
+  grid-column: 1/-1;
+  padding: 12px;
+}
+.care-strip {
+  border-top: 1px solid var(--border);
+  padding: 6px 12px;
+}
+.care-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 3px;
+}
+.care-links button,
+.care-copy {
+  border: 0;
+  background: transparent;
+  text-align: start;
+  color: var(--text);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px;
+  border-radius: 12px;
+  gap: 9px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.care-links button:hover,
+.care-copy:hover {
+  background: var(--panel-3);
+}
+.care-links button span {
+  color: var(--muted);
+  flex: 1;
+}
+.care-links svg,
+.care-copy svg {
+  flex: none;
+}
+.care-links button strong {
+  max-width: 48%;
+  font-variant-numeric: tabular-nums;
+}
+.care-links .care-warn,
+.care-warn,
+.care-editor [role="alert"] {
+  color: var(--danger);
+}
+.care-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+}
+.care-card {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  padding: 16px;
+  background: var(--panel-2);
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.care-card p,
+.care-card small {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.care-card .care-warn {
+  color: var(--danger);
+}
+.care-card progress {
+  accent-color: var(--accent);
+  height: 8px;
+  width: 100%;
+}
+.care-heading,
+.care-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.care-copy {
+  font-size: 15px;
+  background: var(--panel-3);
+}
+.care-templates {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.care-editor fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-height: 270px;
+  overflow: auto;
+  padding: 12px;
+}
+.care-editor fieldset label {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.care-editor fieldset input[type="file"] {
+  width: 100%;
+  margin-top: 8px;
+}
+.care-editor .care-templates button {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
+.care-card a {
+  text-decoration: underline;
+  color: inherit;
+}

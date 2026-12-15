@@ -128,7 +128,7 @@ export function careSummary(car: Vehicle, entries: Entry[], today: string) {
       );
   }
   const nearest = plans
-    .filter((p) => p.next)
+    .filter((p) => p.next && p.state !== "overdue")
     .sort((a, b) => a.next!.localeCompare(b.next!))[0]?.next;
   const repairs = new Map<string, Entry>();
   for (const e of history)

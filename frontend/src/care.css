@@ -85,6 +85,14 @@
   justify-content: space-between;
   gap: 8px;
 }
+.care-heading .button {
+  min-height: 44px;
+}
+.care-card .button {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
 .care-copy {
   font-size: 15px;
   background: var(--panel-3);

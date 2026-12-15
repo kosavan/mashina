@@ -308,7 +308,14 @@ export function CarePanel({
                           )}
                           <p>
                             {subs([
-                              plan.km != null && number(plan.km) + " " + unit,
+                              plan.km != null &&
+                                (plan.km < 0
+                                  ? tr("Просрочено")
+                                  : tr("Осталось")) +
+                                  " " +
+                                  number(Math.abs(plan.km)) +
+                                  " " +
+                                  unit,
                               plan.due && label(plan.due),
                               price(plan.row),
                             ])}

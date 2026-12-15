@@ -252,8 +252,8 @@ def demo_care(services, today, current):
     ]
     return {
         "specs": [item("Моторное масло", value="5W-30")],
-        "schedules": [item("Замена моторного масла", event_ids=services, months=12,
-                           km=10000, cost_minor=1850000, currency="RUB")],
+        "schedules": [item("Масляный фильтр", event_ids=services, months=12,
+                           km=2000, cost_minor=240000, currency="RUB")],
         "parts": parts,
         "warranties": [item("Масляный фильтр", part_id=parts[-1]["id"],
                             event_id=services[-1], until=day(24), km=10000)],

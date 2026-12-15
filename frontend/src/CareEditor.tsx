@@ -203,7 +203,12 @@ export function CareEditor({
               onClick={() =>
                 patch({
                   name: String(name),
-                  km: km ? Number(km) : undefined,
+                  km: km
+                    ? Math.round(
+                        Number(km) /
+                          (distanceUnit(state) === "mi" ? 1.609344 : 1),
+                      )
+                    : undefined,
                   months: Number(months),
                 })
               }

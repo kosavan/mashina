@@ -69,7 +69,8 @@ export function scheduleStatus(
     km != null && km > 0 && rate && rate > 0 ? Math.ceil(km / rate) : undefined;
   const forecast =
     eta && eta <= 36525 ? iso(stamp(today) + eta * day) : undefined;
-  const next = forecast && (!due || forecast < due) ? forecast : due;
+  const next =
+    km === 0 ? today : forecast && (!due || forecast < due) ? forecast : due;
   const remaining = Math.min(days ?? Infinity, eta ?? Infinity);
   const state: "overdue" | "due" | "soon" | "later" | "unknown" =
     remaining < 0 || (km ?? Infinity) < 0

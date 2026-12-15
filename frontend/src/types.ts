@@ -8,6 +8,7 @@ export interface RecordBase {
   [key: string]: any;
 }
 export interface Vehicle extends RecordBase {
+  care?: import("./care").Care;
   name: string;
   year?: number;
   status: "active" | "archived" | "sold";

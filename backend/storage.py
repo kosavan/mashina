@@ -192,6 +192,11 @@ class Store:
                 }
                 for r in cars
             ]
+            for vehicle in result["vehicles"]:
+                if not vehicle["can_edit"] and vehicle.get("care"):
+                    for group in ("warranties", "faults"):
+                        for item in vehicle["care"].get(group, []):
+                            item.pop("files", None)
             for table in TABLES.values():
                 if table == "vehicles":
                     continue
@@ -216,6 +221,10 @@ class Store:
                         or (table == "events" and row["created_by"] == owner)
                     )
                     data = {**row_data(row), "can_edit": can_edit}
+                    if table == "reminders" and data.get("warranty_id"):
+                        from backend.care import project_warranty
+
+                        data = project_warranty(c, data["vehicle_id"], data)
                     if table == "reminders" and data.get("renewal_schedule"):
                         data = project_renewal(
                             data, latest_renewal(c, data["vehicle_id"], data["renewal_schedule"]["type"])
@@ -420,6 +429,10 @@ class Store:
                         data["garage_details"] = normalize_garage_details(
                             c, record_id, data["garage_details"], (before or {}).get("garage_details") or {}
                         )
+                    if "care" in (payload.get("data") or {}):
+                        from backend.care import normalize_care
+
+                        data["care"] = normalize_care(c, record_id, owner, data, before or {})
                     if data.get("photo_id"):
                         image = self.owned(c, "attachments", data["photo_id"], resource_owner)
                         if not json.loads(image["data"]).get("media_type", "").startswith("image/"):
@@ -461,6 +474,18 @@ class Store:
                         )
                     data["status_history"] = history
                 elif entity == "reminder":
+                    if data.get("warranty_id") or (before or {}).get("warranty_id"):
+                        from backend.care import project_warranty
+
+                        if before and data.get("warranty_id") != before.get("warranty_id"):
+                            raise ValueError("Проверьте гарантию")
+                        data = project_warranty(c, vehicle_id, data, creating=not before)
+                        if action in {"create", "restore"} and c.exec_driver_sql(
+                            """SELECT 1 FROM reminders WHERE vehicle_id=? AND deleted=0
+                               AND json_extract(data, '$.warranty_id')=? AND id<>? LIMIT 1""",
+                            (vehicle_id, data["warranty_id"], record_id),
+                        ).first():
+                            raise Conflict("Напоминание уже существует")
                     submitted_cycle = data.pop("renewal_expected_cycle", None)
                     for field in ("renewal_active", "renewal_cycle", "renewal_completed_at"):
                         data.pop(field, None)

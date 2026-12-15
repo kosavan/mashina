@@ -6,6 +6,7 @@ import { BackupScheduleSettings } from "./BackupSchedule";
 import { getLocale } from "./i18n";
 import { tr } from "./i18n";
 import { useState, lazy, Suspense } from "react";
+import { CarePanel } from "./CarePanel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 const BodyDamage = lazy(() => import("./BodyDamage"));
 const OwnershipTools = lazy(() => import("./OwnershipTools"));
@@ -522,6 +523,7 @@ export function Garage() {
                   )}
                 </div>
               </button>
+              <CarePanel compact car={v} events={events} />
               {v.can_edit !== false && (
                 <button
                   className="vehicle-more icon-button"
@@ -1128,6 +1130,7 @@ export function VehiclePage() {
         </div>
       </Suspense>
       <Suspense fallback={null}>
+        <CarePanel key={"care-" + v.id} car={v} events={events} />
         <GarageDetails key={v.id} car={v} events={events} />
       </Suspense>
       <div

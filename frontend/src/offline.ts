@@ -242,6 +242,25 @@ function project(state: State, operation: Mutation): State {
   for (const reminder of result.reminders) {
     const vehicle = result.vehicles.find((v) => v.id === reminder.vehicle_id);
     Object.assign(reminder, projectRenewalReminder(reminder, result.events));
+    if (reminder.warranty_id) {
+      const warranty = vehicle?.care?.warranties.find(
+        (w) => w.id === reminder.warranty_id,
+      );
+      const service = result.events.find(
+        (e) =>
+          e.id === warranty?.event_id &&
+          e.vehicle_id === vehicle?.id &&
+          !e.deleted &&
+          e.kind === "maintenance",
+      );
+      reminder.due_date = warranty?.until ?? "";
+      reminder.due_odometer =
+        warranty?.km && service?.odometer != null
+          ? service.odometer + warranty.km
+          : null;
+      if (!service || (!reminder.due_date && reminder.due_odometer == null))
+        reminder.enabled = false;
+    }
     Object.assign(
       reminder,
       reminderStatus(reminder, vehicle?.current_odometer || 0, today()),

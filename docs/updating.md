@@ -31,6 +31,16 @@ below. [Mobile installation and signing](mobile-clients.md)
 For Android servers using a private CA, check that the owner's CA appears in
 the phone's trusted user certificates and verify HTTPS after updating.
 
+## Release 1.19.0
+
+Use `v1.19.0` as `TARGET_TAG` after publication. Sync pending operations on each
+device. Save and test a full backup including attachments and keep the matching
+previous image or standalone package. Schema 007 and configuration stay unchanged.
+Check `/api/v1/health` for 1.19.0 and 007, then verify the [service schedule](care.md)
+and old service records. Test a new backup in an isolated garage including a
+warranty file. For rollback, stop the new runtime and restore both the previous
+image or package and its complete pre-update data. Keep the newer data separately.
+
 ## Release 1.18.1
 
 Use `v1.18.1` as `TARGET_TAG`. Synchronize pending entries and save a verified

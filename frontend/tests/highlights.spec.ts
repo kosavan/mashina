@@ -58,6 +58,23 @@ test("repeat opens a new expense and keeps the original intact", async ({
       [false, 20000],
       [true, 12345],
     ]);
+  await page
+    .locator(".toast")
+    .getByRole("button", { name: "Отменить" })
+    .click();
+  await expect
+    .poll(async () =>
+      (await state()).events
+        .filter(
+          (e: { deleted?: boolean; description: string }) =>
+            !e.deleted && e.description === description,
+        )
+        .map((e: { id: string; amount_minor: number }) => [
+          e.id,
+          e.amount_minor,
+        ]),
+    )
+    .toEqual([[id, 12345]]);
 });
 test.afterEach(({ page }) => closeDemoSession(page));
 test("highlights hide money by default and export a local card", async ({

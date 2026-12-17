@@ -346,6 +346,7 @@ export function RecordForm({
           ? tr("Изменения сохранены")
           : tr("Готово. История стала полнее."),
         undo,
+        Boolean(undo),
       );
       await refresh().catch(() => {});
       onClose();

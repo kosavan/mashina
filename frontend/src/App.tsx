@@ -114,6 +114,7 @@ function currentSection(page: Page): Page {
 
 interface Toast {
   message: string;
+  transientUndo?: boolean;
   action?: () => void;
 }
 
@@ -338,10 +339,11 @@ export default function App() {
     [page],
   );
   const notify = useCallback(
-    (message: string, action?: () => void) =>
+    (message: string, action?: () => void, transientUndo = false) =>
       setToasts((pending) => [
-        ...pending.filter((item) => item.action),
-        { message: tr(message), action },
+        // A later operation supersedes quick creation undo. Preserve pending restores.
+        ...pending.filter((item) => item.action && !item.transientUndo),
+        { message: tr(message), action, transientUndo },
       ]),
     [],
   );

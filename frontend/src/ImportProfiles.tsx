@@ -8,7 +8,8 @@ import { Button } from "./components/ui/button";
 export type HistoryMapping = {
   columns: Record<string, string>;
   default_kind: string | null;
-  date_format: "iso" | "dmy";
+  date_format: "iso" | "dmy" | "mdy";
+  lubelogger?: "km_l" | "mi_l" | "mi_us" | "mi_uk" | "km_us" | null;
   default_currency: string;
 };
 export type BankMapping = {

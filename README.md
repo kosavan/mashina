@@ -140,8 +140,7 @@ MASHINA emphasizes a mobile PWA, durable offline entries, a body-damage map and
 dedicated tire history. This does not assert that LubeLogger lacks those features.
 LubeLogger facts were checked against its
 [official repository](https://github.com/hargata/lubelog) on 2026-10-12; consult
-its current documentation before choosing. There is no direct LubeLogger importer
-promised here; review CSV mappings and keep your original data when migrating.
+its current documentation before choosing. The [1.20 development guide](docs/integrations.md) covers the LubeLogger CSV preset, Home Assistant and odometer updates. Keep the original export.
 
 ## License
 

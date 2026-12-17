@@ -1,0 +1,38 @@
+# Merge into configuration.yaml. Replace host, vehicle UUID and source entities.
+# In secrets.yaml set mashina_authorization to the complete Bearer header.
+rest_command:
+  mashina_odometer:
+    url: "https://mashina.example.org/api/machine/v1/vehicles/VEHICLE_UUID/odometer"
+    method: POST
+    headers:
+      Authorization: !secret mashina_authorization
+    content_type: application/json
+    payload: >-
+      {{ dict(value=reading | int, unit=unit, measured_at=measured_at) | to_json }}
+
+automation:
+  - alias: MASHINA odometer at ignition off
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.car_ignition
+        from: "on"
+        to: "off"
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ is_number(states('sensor.car_odometer'))
+             and states('sensor.car_odometer') | float(0) > 0
+             and state_attr('sensor.car_odometer','unit_of_measurement') in ['km','mi'] }}
+    actions:
+      - action: rest_command.mashina_odometer
+        data:
+          reading: "{{ states('sensor.car_odometer') | float | round(0) | int }}"
+          unit: "{{ state_attr('sensor.car_odometer','unit_of_measurement') }}"
+          measured_at: "{{ states.sensor.car_odometer.last_updated.isoformat() }}"
+        response_variable: result
+      - if: "{{ result.status != 200 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              title: MASHINA
+              message: "Odometer update failed (HTTP {{ result.status }})"

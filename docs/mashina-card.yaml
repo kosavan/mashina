@@ -1,0 +1,10 @@
+type: entities
+title: MASHINA
+show_header_toggle: false
+entities:
+  - sensor.roadster_odometer
+  - sensor.roadster_next_service
+  - sensor.roadster_service_distance
+  - sensor.roadster_service_days
+  - sensor.roadster_overdue
+  - sensor.roadster_last_fill

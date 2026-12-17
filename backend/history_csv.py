@@ -1,6 +1,8 @@
 """Bounded column mapping for history spreadsheets."""
 
 import csv
+from decimal import Decimal, ROUND_HALF_UP
+from backend.domain import decimal
 import io
 import re
 from collections.abc import Iterator
@@ -47,11 +49,12 @@ CURRENCY_NAMES = {"£": "GBP", "€": "EUR", "₽": "RUB", "руб": "RUB"}
 DMY = re.compile(r"(\d{1,2})([./])(\d{1,2})\2(\d{4})([ T]\d{2}:\d{2}(?::\d{2})?)?")
 Header = Annotated[str, Field(min_length=1, max_length=120)]
 Kind = Literal["expense", "fuel", "maintenance", "odometer", "note"]
-DateFormat = Literal["iso", "dmy"]
+DateFormat = Literal["iso", "dmy", "mdy"]
 
 
 class HistoryMapping(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    lubelogger: Literal["km_l", "mi_l", "mi_us", "mi_uk", "km_us"] | None = None
     columns: dict[str, Header] = Field(max_length=len(CSV_COLUMNS))
     default_kind: Kind | None = None
     date_format: DateFormat = "iso"
@@ -128,18 +131,57 @@ def mapped_sources(blob: bytes, mapping: HistoryMapping) -> Iterator[dict[str, s
     headers, rows = read_history_csv(blob)
     columns = mapping.columns
     selected = list(columns.values())
-    if set(columns) - CSV_COLUMNS or set(selected) - set(headers) or len(set(selected)) != len(selected):
+    if (
+        set(columns) - CSV_COLUMNS
+        or set(selected) - set(headers)
+        or len(set(selected)) != len(selected)
+    ):
         raise ValueError("Проверьте сопоставление колонок CSV")
     if "occurred_at" not in columns or ("kind" not in columns and not mapping.default_kind):
         raise ValueError("Сопоставьте дату и тип записи или выберите тип по умолчанию")
+    if mapping.lubelogger:
+        if {"StartingSoc", "EndingSoc", "PartNumber"}.intersection(headers):
+            raise ValueError("Этот экспорт LubeLogger не поддерживается")
+        if "amount" not in columns or (
+            "FuelConsumed" in headers
+            and (mapping.default_kind != "fuel" or "liters" not in columns)
+        ):
+            raise ValueError("Проверьте сумму, тип записи и объём топлива")
     indices = {field: headers.index(header) for field, header in columns.items()}
     for row in rows:
         source = {field: row[index].strip() for field, index in indices.items()}
         raw_kind = source.get("kind") or mapping.default_kind or ""
         kind_name = _header_name(raw_kind)
         source["kind"] = KIND_NAMES.get(kind_name, kind_name)
-        if mapping.date_format == "dmy" and (match := DMY.fullmatch(source["occurred_at"])):
+        if mapping.lubelogger:
+            if "Notes" in headers and "Notes" not in selected:
+                source["description"] = "\n".join(
+                    filter(None, [source.get("description"), row[headers.index("Notes")].strip()])
+                )
+            distance, volume = mapping.lubelogger.split("_")
+            try:
+                if distance == "mi" and source.get("odometer"):
+                    miles = decimal(source["odometer"])
+                    if miles < 0:
+                        raise ValueError()
+                    source["odometer"] = str(
+                        (miles * Decimal("1.609344")).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+                    )
+                if volume != "l" and source.get("liters"):
+                    factor = Decimal("3.785411784" if volume == "us" else "4.54609")
+                    source["liters"] = str(
+                        (decimal(source["liters"]) * factor).quantize(
+                            Decimal("0.001"), rounding=ROUND_HALF_UP
+                        )
+                    )
+            except (ValueError, ArithmeticError):
+                source["odometer"] = "?"
+        if mapping.date_format in ("dmy", "mdy") and (
+            match := DMY.fullmatch(source["occurred_at"])
+        ):
             day, _, month, year, clock = match.groups()
+            if mapping.date_format == "mdy":
+                month, day = day, month
             source["occurred_at"] = f"{year}-{int(month):02d}-{int(day):02d}{clock or ''}"
         if source.get("currency") in CURRENCY_NAMES:
             source["currency"] = CURRENCY_NAMES[source["currency"]]

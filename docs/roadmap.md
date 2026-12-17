@@ -2,8 +2,12 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
-Last reviewed: **2026-12-15**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-17**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
+
+## 1.20.0 in development — Integrations and migration
+
+[Setup guide](integrations.md). The development branch includes odometer ingestion, six Home Assistant sensors per vehicle and a LubeLogger CSV preset. ESPHome hardware and HACS installation still need field validation. Default HACS catalog listing remains a separate goal.
 
 ## Project discovery
 

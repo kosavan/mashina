@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 from datetime import date
+from backend.telemetry import Reading, dashboard, ingest
 
 from fastapi import Depends, Request, Query
 
@@ -208,6 +209,33 @@ def install_machine(app, session):
                     }
                 )
             return result
+
+    @app.post(machine + "/vehicles/{vehicle_id}/odometer")
+    def reading(vehicle_id: str, body: Reading, request: Request):
+        vehicle_id = uid(vehicle_id)
+        with app.state.store.transaction() as c:
+            key = authorize(
+                c,
+                request.headers.get("Authorization", ""),
+                app.state.machine_enabled,
+                vehicle_id,
+                write=True,
+            )
+            return ingest(c, app.state.store, key, vehicle_id, body)
+
+    @app.get(machine + "/vehicles/{vehicle_id}/dashboard")
+    def summary(vehicle_id: str, request: Request):
+        vehicle_id = uid(vehicle_id)
+        with app.state.store.transaction() as c:
+            authorize(
+                c, request.headers.get("Authorization", ""), app.state.machine_enabled, vehicle_id
+            )
+            car = row_data(
+                c.exec_driver_sql("SELECT * FROM vehicles WHERE id=?", (vehicle_id,))
+                .mappings()
+                .one()
+            )
+            return dashboard(c, car, odometer(c, car))
 
     @app.get(machine + "/vehicles/{vehicle_id}/history")
     def history(

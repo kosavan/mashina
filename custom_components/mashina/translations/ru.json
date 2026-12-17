@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MASHINA",
+        "data": {
+          "url": "Адрес сервера",
+          "token": "Ключ для чтения"
+        }
+      },
+      "reauth_confirm": {
+        "title": "MASHINA",
+        "data": {
+          "token": "Ключ для чтения"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Проверьте адрес сервера и доступность API",
+      "invalid_auth": "Проверьте ключ доступа"
+    },
+    "abort": {
+      "already_configured": "Сервер уже подключён",
+      "reauth_successful": "Ключ обновлён"
+    }
+  }
+}

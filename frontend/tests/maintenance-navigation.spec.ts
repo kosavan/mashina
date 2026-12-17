@@ -56,6 +56,20 @@ test.describe("mobile maintenance navigation", () => {
       .toBe(360);
   });
 
+  test("reviews LubeLogger units on mobile", async ({page}) => {
+    await openMaintenance(page);
+    await page.getByRole("tab", {name:"Импорт",exact:true}).click();
+    await page.getByLabel("Выбрать CSV для проверки",{exact:true}).setInputFiles({
+      name:"fuel.csv",mimeType:"text/csv",buffer:Buffer.from("Date,Odometer,FuelConsumed,Cost,IsFillToFull,MissedFuelUp,Notes,Tags\n2026-01-02,1000,10,40.25,True,False,Shop,Fuel")
+    });
+    await page.getByRole("button",{name:"Импорт из LubeLogger"}).click();
+    await page.getByLabel("Единицы в файле").selectOption("mi_us");
+    await page.getByRole("button",{name:"Проверить строки"}).click();
+    await expect(page.locator(".csv-rows")).toContainText("1609 km");
+    await expect(page.locator(".csv-rows")).toContainText("37.854 L");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360);
+  });
+
   test("offers the localized CSV and receipt pickers before reference material", async ({
     page,
   }) => {

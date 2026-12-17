@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Fuel } from "lucide-react";
 import { fuelPreview, type FuelValues } from "./calculations";
 import { SuggestionField } from "./SuggestionField";
@@ -82,11 +82,13 @@ export function FuelAmountFields({
 }
 
 export function FuelDetailsFields({
+  stationHint,
   record,
   vehicle,
   events,
   onDirty,
 }: {
+  stationHint?: { name: string };
   record?: RecordBase;
   vehicle?: Vehicle;
   events: Entry[];
@@ -132,6 +134,9 @@ export function FuelDetailsFields({
     record?.station ?? recent?.station ?? "",
   );
 
+  useEffect(() => {
+    if (stationHint) setStation(stationHint.name);
+  }, [stationHint]);
   return (
     <div className="field-grid">
       <input type="hidden" name="fuel" value={fuel.value} />

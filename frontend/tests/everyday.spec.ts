@@ -52,12 +52,13 @@ test("widget deep link opens one form, voice suggestions require review", async 
   await page.locator(".voice-entry summary").click();
   await page
     .locator(".voice-entry input")
-    .fill("42 литра 2800 рублей пробег 84520");
+    .fill("АЗС Север, 42 литра 2800 рублей пробег 84520");
   await page.getByRole("button", { name: "Перенести в форму" }).click();
   await expect(page.locator(".fuel-amount-grid input").first()).toHaveValue(
     "42",
   );
   await expect(page.locator('input[name="odometer"]')).toHaveValue("84520");
+  await expect(page.locator('input[name="station"]')).toHaveValue("Север");
   expect(new URL(page.url()).hash).toBe("");
 });
 test("energy comparison uses explicit assumptions", async ({ page }) => {

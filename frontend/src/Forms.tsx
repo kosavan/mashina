@@ -138,6 +138,10 @@ export function RecordForm({
   const [saved, setSaved] = useState<RecordBase | undefined>(undefined);
   const [files, setFiles] = useState<File[]>([]);
   const [items, setItems] = useState<Item[]>(record?.items || []);
+  const [spokenStation, setSpokenStation] = useState<{
+    vehicle: string;
+    name: string;
+  }>();
   const [openedAt] = useState(() => new Date());
   const [fuelValues, setFuelValues] = useState<FuelValues>({
     liters: String(record?.liters ?? ""),
@@ -401,12 +405,14 @@ export function RecordForm({
           )
           .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))[0]
       : undefined;
+  const [currencyInput, setCurrencyInput] = useState<string>();
   const activeCurrency =
-    record?.currency ||
-    expenseDraft?.currency ||
-    (type === "vehicle"
-      ? defaultCurrency(state)
-      : defaultCurrency(state, vehicle));
+    currencyInput ??
+    (record?.currency ||
+      expenseDraft?.currency ||
+      (type === "vehicle"
+        ? defaultCurrency(state)
+        : defaultCurrency(state, vehicle)));
   const sym = currencySymbol(activeCurrency);
   const purchasePriceLabel =
     activeCurrency === "RUB"
@@ -439,7 +445,15 @@ export function RecordForm({
           type === "fuel" ? "record-form record-form--fuel" : "record-form"
         }
         onSubmit={submit}
-        onChange={() => setDirty(true)}
+        onChange={(e) => {
+          setDirty(true);
+          if (
+            e.target instanceof HTMLInputElement &&
+            e.target.name === "currency" &&
+            ["fuel", "expense"].includes(type)
+          )
+            setCurrencyInput(e.target.value.trim().toUpperCase());
+        }}
       >
         <datalist id="currency-options">
           {CURRENCIES.map((c) => (
@@ -452,7 +466,10 @@ export function RecordForm({
             <select
               value={vehicleId}
               disabled={!!serviceVisitDraft || !!reminderRenewalType}
-              onChange={(e) => setVehicleId(e.target.value)}
+              onChange={(e) => {
+                setCurrencyInput(undefined);
+                setVehicleId(e.target.value);
+              }}
               required
             >
               {allowedVehicles.map((v) => (
@@ -859,7 +876,11 @@ export function RecordForm({
                 <VoiceEntry
                   key={vehicleId}
                   kind={type}
-                  apply={applyOcr}
+                  apply={({ station, ...fields }) => {
+                    if (station)
+                      setSpokenStation({ vehicle: vehicleId, name: station });
+                    applyOcr(fields);
+                  }}
                   currency={activeCurrency}
                   metric={dUnit === "km"}
                   litres={vUnit === "l"}
@@ -963,6 +984,11 @@ export function RecordForm({
                   </Field>
                 </div>
                 <FuelDetailsFields
+                  stationHint={
+                    spokenStation?.vehicle === vehicleId
+                      ? spokenStation
+                      : undefined
+                  }
                   key={vehicleId}
                   record={record}
                   vehicle={vehicle}

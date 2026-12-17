@@ -3,16 +3,40 @@ import { Mic } from "lucide-react";
 import { tr, getLocale } from "./i18n";
 import type { OcrFields } from "./OcrReview";
 
-export function spokenFields(input: string, kind: string): OcrFields {
+type Suggestions = OcrFields & { station?: string };
+export function spokenFields(
+  input: string,
+  kind: string,
+  currency?: string,
+): Suggestions {
   const text = input
     .toLowerCase()
     .replace(/(\d)[\u00a0\u202f ](?=\d{3}(?:\D|$))/g, "$1")
     .replace(/(\d),(\d)/g, "$1.$2");
-  const fields: OcrFields = {};
+  const fields: Suggestions = {};
+  const units: Record<string, string> = {
+    "₽": "RUB",
+    руб: "RUB",
+    "р.": "RUB",
+    "€": "EUR",
+    евро: "EUR",
+    доллар: "USD",
+    dollar: "USD",
+    "₹": "INR",
+    元: "CNY",
+    "£": "GBP",
+    $: "USD",
+  };
+  const explicit = text.match(
+    /(?:^|[^\d.])(\d+(?:\.\d{1,2})?)\s*(₽|руб|р\.|€|dollar|доллар|евро|₹|元|£|\$|(?:rub|usd|eur|gbp|cny|inr|kzt|byn|try|aed|chf|cad|aud|pln|brl)\b)/u,
+  );
+  const code = explicit && (units[explicit[2]] || explicit[2].toUpperCase());
+  const station = input
+    .match(/(?:заправил(?:ся|ась) на|азс|station)\s+([^\d,;]{2,45})/iu)?.[1]
+    ?.trim();
+  if (station && kind === "fuel") fields.station = station;
   const amount =
-    text.match(
-      /(?:^|[^\d.])(\d+(?:\.\d{1,2})?)\s*(?:₽|руб|р\.|€|eur|usd|dollar|rub|доллар|евро|₹|元|pesos?|ريال)/u,
-    )?.[1] ??
+    explicit?.[1] ??
     text.match(
       /(?:сумма|итого|amount|total|betrag|precio|金额|राशि|المبلغ)\s*[:=]?\s*(\d+(?:\.\d{1,2})?)(?![\d.])/u,
     )?.[1];
@@ -23,10 +47,15 @@ export function spokenFields(input: string, kind: string): OcrFields {
     text.match(
       /(?:пробег|одометр|odometer|mileage|kilometerstand|compteur|kilometraje|里程|ओडोमीटर|عداد)\s*[:=]?\s*(\d+)(?![\d.])/u,
     )?.[1] ?? text.match(/(?:^|[^\d.])(\d+)\s*(?:км|km|公里|किमी|كم)/u)?.[1];
-  if (amount && kind !== "odometer") fields.amount = amount;
+  if (
+    amount &&
+    kind !== "odometer" &&
+    (currency === undefined || !code || code === currency)
+  )
+    fields.amount = amount;
   if (liters && kind === "fuel") fields.liters = liters;
   if (odo) fields.odometer = odo;
-  if (kind === "expense" && amount) fields.description = input.trim();
+  if (kind === "expense" && fields.amount) fields.description = input.trim();
   return fields;
 }
 export function VoiceEntry({
@@ -37,16 +66,13 @@ export function VoiceEntry({
   litres,
 }: {
   kind: string;
-  apply: (f: OcrFields) => void;
+  apply: (f: Suggestions) => void;
   currency: string;
   metric: boolean;
   litres: boolean;
 }) {
   const [value, setValue] = useState("");
-  const normalized = /^[A-Z]{3}$/.test(currency)
-    ? value.replace(new RegExp("(\\d)\\s*" + currency + "\\b", "ig"), "$1 RUB")
-    : value;
-  const fields = spokenFields(normalized, kind);
+  const fields = spokenFields(value, kind, currency);
   if (fields.description) fields.description = value.trim();
   if (!metric) delete fields.odometer;
   if (!litres) delete fields.liters;
@@ -66,6 +92,9 @@ export function VoiceEntry({
         {tr("Надиктуйте с клавиатуры или введите текст")}
         <input
           type="text"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
           maxLength={240}
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -78,6 +107,7 @@ export function VoiceEntry({
       </label>
       <output>
         {[
+          fields.station,
           fields.amount && fields.amount + " " + currency,
           fields.liters && fields.liters + " L",
           fields.odometer && fields.odometer + " km",

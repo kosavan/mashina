@@ -1,3 +1,10 @@
+.garage-summary .attention-shortcut {
+  font: inherit;
+  color: var(--accent);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .garage-tools {
   display: flex;
   align-items: center;

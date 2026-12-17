@@ -492,8 +492,7 @@ export function Garage() {
             <strong>{money(sumEvents(month, globalCur), globalCur)}</strong>
             {months[4].value > 0 && (
               <small>
-                {tr("Месяц")} · {months[4].name}{" "}
-                {money(months[4].value, globalCur)}
+                {months[4].name} · {money(months[4].value, globalCur)}
               </small>
             )}
           </div>
@@ -524,13 +523,13 @@ export function Garage() {
             <small>
               {reminders.length ? (
                 <button
-                  className="text-link"
+                  className="attention-shortcut"
                   onClick={() => {
                     setSelected(reminders[0].vehicle_id);
                     setPage("reminders");
                   }}
                 >
-                  {tr("Требует внимания")} ↗
+                  {tr("Требует внимания")}
                 </button>
               ) : (
                 tr("Требует внимания")

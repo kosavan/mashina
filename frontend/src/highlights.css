@@ -26,14 +26,34 @@
 }
 .energy-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 .energy-grid fieldset {
   min-width: 0;
-  padding: 12px;
+  padding: 9px;
+  overflow-wrap: anywhere;
   border: 1px solid var(--border);
   border-radius: 16px;
+}
+.energy-grid legend {
+  max-width: 100%;
+  font-weight: 700;
+  font-size: 13px;
+}
+.highlights .energy-grid label {
+  padding-block: 3px;
+  font-size: 12px;
+}
+.energy-grid input {
+  min-width: 0;
+  padding: 8px;
+  font-size: 16px;
+}
+@media (min-width: 1050px) {
+  .energy-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .highlights input:not([type="checkbox"]) {
   width: 100%;

@@ -1,4 +1,4 @@
-# MASHINA 1.20 development guide
+# MASHINA 1.20.0 guide
 
 English · [Russian](integrations.ru.md)
 
@@ -12,7 +12,7 @@ Tested with synthetic rows matching [LubeLogger export headers](https://github.c
 
 For a private HTTPS certificate authority, place its verified public PEM certificate in the Home Assistant configuration directory as `mashina-ca.crt`. Only the MASHINA client uses this additional trust. Keep the private key off the client.
 
-Enable MASHINA_API_ENABLED=1 and restart MASHINA. Issue a read-only key for selected vehicles. Use a trusted HTTPS server. After publication add https://github.com/kosavan/mashina as a custom integration repository in HACS. For local testing copy [the component](../custom_components/mashina) into config/custom_components/mashina. Restart Home Assistant, add MASHINA in Devices & services, enter the server base URL without /api and the key. Renew expired keys via reauthentication.
+Enable MASHINA_API_ENABLED=1 and restart MASHINA. Issue a read-only key for selected vehicles. Use a trusted HTTPS server. Add https://github.com/kosavan/mashina as a custom integration repository in HACS. For local testing copy [the component](../custom_components/mashina) into config/custom_components/mashina. Restart Home Assistant, add MASHINA in Devices & services, enter the server base URL without /api and the key. Renew expired keys via reauthentication.
 
 Adapt [the card](mashina-card.yaml) to your entity IDs. Every five minutes the component reads GET /api/machine/v1/vehicles and /api/machine/v1/vehicles/{id}/dashboard. Missing values stay unknown. The next task includes active reminders and schedules with linked maintenance. Overdue tasks come first. Days and kilometres are ranked relative to the 30-day and 1,000-km warning windows. Negative values indicate a passed limit.
 

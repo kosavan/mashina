@@ -2,9 +2,9 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
-## Preparing for 1.20.0
+## Release 1.20.0
 
-Keep a full archive and the 1.19.0 image. The database schema is unchanged. Check history and offline queues before enabling [integrations](integrations.md). To roll back, stop the automation, preserve new entries separately and restore the 1.19.0 image with its matching archive.
+Set `TARGET_TAG` to `v1.20.0`. Keep a full archive and the 1.19.0 image. Verify `/api/v1/health` reports 1.20.0 and schema 007. The database schema is unchanged. Check history and offline queues before enabling [integrations](integrations.md). To roll back, stop the automation, preserve new entries separately and restore the 1.19.0 image with its matching archive.
 
 The public product website is a separate static GitHub Pages deployment; see
 [search discovery](discoverability.md). It does not change the app image, schema,

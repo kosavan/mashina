@@ -15,4 +15,12 @@
     <string name="download_saved">Файл сохранён.</string>
     <string name="download_failed">Не удалось сохранить файл. Проверьте подключение и попробуйте снова.</string>
     <string name="no_picker">На устройстве недоступен выбор файла.</string>
+    <string name="fuel">Заправка</string>
+    <string name="expense">Расход</string>
+    <string name="odometer">Пробег</string>
+    <string name="shared">Прикрепить полученный файл к текущей записи на %1$s?</string>
+    <string name="choose_other">Другой файл</string>
+    <string name="protect">Защита</string>
+    <string name="unlock">Разблокировать MASHINA</string>
+    <string name="lock_help">Запрашивать биометрию или код устройства при возвращении в приложение?</string>
 </resources>

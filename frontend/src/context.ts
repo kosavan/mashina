@@ -10,11 +10,19 @@ import type {
   State,
 } from "./types";
 export interface RecordFormOptions {
+  expenseDraft?: {
+    vehicleId: string;
+    amount: string;
+    category: string;
+    description: string;
+    currency: string;
+  };
   renewalType?: RenewalType;
   reminderDraft?: { title: string; due_date: string; renewalType: RenewalType };
   serviceVisitDraft?: { vehicleId: string; concernIds: string[] };
 }
 export interface AppModel {
+  layout: ReturnType<typeof import("./preferences").usePreferences>;
   state: State;
   session: Session;
   selected: string;
@@ -33,7 +41,11 @@ export interface AppModel {
     action?: Mutation["action"],
   ) => Promise<RecordBase>;
   refresh: () => Promise<void>;
-  notify: (message: string, action?: () => void) => void;
+  notify: (
+    message: string,
+    action?: () => void,
+    transientUndo?: boolean,
+  ) => void;
   upload: (file: File, data: Record<string, string>) => Promise<Attachment>;
   logout: () => Promise<void>;
   queue: Mutation[];

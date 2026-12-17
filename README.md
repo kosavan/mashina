@@ -20,6 +20,8 @@
 
 [Watch the mobile fill-up demo](https://kosavan.github.io/mashina/#fill-up-demo) · [Work out your running costs](https://kosavan.github.io/mashina/car-cost.html) · [Star MASHINA on GitHub](https://github.com/kosavan/mashina)
 
+[Everyday features in 1.21](docs/everyday.md)
+
 ## A garage worth keeping up to date
 
 MASHINA is a modern, open-source, self-hosted vehicle maintenance tracker and car

@@ -1,0 +1,68 @@
+.highlights {
+  margin-block: 16px;
+  padding: 0 18px;
+}
+.highlights summary,
+.highlights label,
+.highlights button {
+  cursor: pointer;
+  line-height: 1.55;
+  padding-block: 12px;
+  display: block;
+}
+.highlights summary {
+  display: list-item;
+  font-weight: 700;
+}
+.highlights canvas {
+  width: min(100%, 320px);
+  height: auto;
+  display: block;
+  border-radius: 20px;
+}
+.highlights p {
+  margin-block: 10px;
+  overflow-wrap: anywhere;
+}
+.energy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.energy-grid fieldset {
+  min-width: 0;
+  padding: 9px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.energy-grid legend {
+  max-width: 100%;
+  font-weight: 700;
+  font-size: 13px;
+}
+.highlights .energy-grid label {
+  padding-block: 3px;
+  font-size: 12px;
+}
+.energy-grid input {
+  min-width: 0;
+  padding: 8px;
+  font-size: 16px;
+}
+@media (min-width: 1050px) {
+  .energy-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.highlights input:not([type="checkbox"]) {
+  width: 100%;
+  max-width: 320px;
+  display: block;
+  margin: 6px 0;
+}
+.highlights input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}

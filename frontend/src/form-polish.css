@@ -91,3 +91,21 @@
     --fuel-form-gutter: 20px;
   }
 }
+
+.voice-entry summary,
+.voice-entry button {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 650;
+}
+.voice-entry svg {
+  display: inline;
+  vertical-align: middle;
+}
+.voice-entry output {
+  display: block;
+  color: var(--muted);
+}
+.voice-entry input {
+  width: 100%;
+}

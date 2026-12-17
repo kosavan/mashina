@@ -37,6 +37,7 @@ import { FuelAmountFields, FuelDetailsFields } from "./FuelDetailsFields";
 import type { FuelValues } from "./calculations";
 import { inspectionLabels, renewalLabels } from "./renewals";
 import "./form-polish.css";
+import { VoiceEntry } from "./VoiceEntry";
 
 const maintenanceTemplates = [
   "Замена моторного масла",
@@ -99,6 +100,7 @@ export function RecordForm({
   type,
   record,
   onClose,
+  expenseDraft,
   serviceVisitDraft,
   renewalType,
   reminderDraft,
@@ -123,6 +125,7 @@ export function RecordForm({
   );
   const [vehicleId, setVehicleId] = useState(
     record?.vehicle_id ||
+      expenseDraft?.vehicleId ||
       serviceVisitDraft?.vehicleId ||
       allowedVehicles.find((v) => v.id === selected)?.id ||
       allowedVehicles[0]?.id ||
@@ -135,6 +138,10 @@ export function RecordForm({
   const [saved, setSaved] = useState<RecordBase | undefined>(undefined);
   const [files, setFiles] = useState<File[]>([]);
   const [items, setItems] = useState<Item[]>(record?.items || []);
+  const [spokenStation, setSpokenStation] = useState<{
+    vehicle: string;
+    name: string;
+  }>();
   const [openedAt] = useState(() => new Date());
   const [fuelValues, setFuelValues] = useState<FuelValues>({
     liters: String(record?.liters ?? ""),
@@ -185,6 +192,7 @@ export function RecordForm({
     setBusy(true);
     setError("");
     try {
+      let undo: (() => void) | undefined;
       const fields = new FormData(e.currentTarget);
       const data: Record<string, any> = Object.fromEntries(fields);
       delete data.file;
@@ -272,6 +280,22 @@ export function RecordForm({
             ),
           );
         const result = await save(entity, data, saved || record);
+        if (
+          entity === "event" &&
+          !record &&
+          !saved &&
+          !result.pending &&
+          !files.length &&
+          !reminderId &&
+          !renewalKind &&
+          !serviceVisitDraft
+        ) {
+          undo = () => {
+            void save("event", {}, result, "delete").catch((error) =>
+              notify((error as Error).message),
+            );
+          };
+        }
         setSaved(result);
         if (files.length) {
           if (result.pending)
@@ -321,6 +345,8 @@ export function RecordForm({
         record
           ? tr("Изменения сохранены")
           : tr("Готово. История стала полнее."),
+        undo,
+        Boolean(undo),
       );
       await refresh().catch(() => {});
       onClose();
@@ -371,11 +397,23 @@ export function RecordForm({
   }
   const dUnit = distanceUnit(state);
   const vUnit = volumeUnit(state);
+  const lastFuel =
+    type === "fuel" && !record
+      ? state.events
+          .filter(
+            (e) =>
+              !e.deleted && e.vehicle_id === vehicleId && e.kind === "fuel",
+          )
+          .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))[0]
+      : undefined;
+  const [currencyInput, setCurrencyInput] = useState<string>();
   const activeCurrency =
-    record?.currency ||
-    (type === "vehicle"
-      ? defaultCurrency(state)
-      : defaultCurrency(state, vehicle));
+    currencyInput ??
+    (record?.currency ||
+      expenseDraft?.currency ||
+      (type === "vehicle"
+        ? defaultCurrency(state)
+        : defaultCurrency(state, vehicle)));
   const sym = currencySymbol(activeCurrency);
   const purchasePriceLabel =
     activeCurrency === "RUB"
@@ -408,7 +446,15 @@ export function RecordForm({
           type === "fuel" ? "record-form record-form--fuel" : "record-form"
         }
         onSubmit={submit}
-        onChange={() => setDirty(true)}
+        onChange={(e) => {
+          setDirty(true);
+          if (
+            e.target instanceof HTMLInputElement &&
+            e.target.name === "currency" &&
+            ["fuel", "expense"].includes(type)
+          )
+            setCurrencyInput(e.target.value.trim().toUpperCase());
+        }}
       >
         <datalist id="currency-options">
           {CURRENCIES.map((c) => (
@@ -421,7 +467,10 @@ export function RecordForm({
             <select
               value={vehicleId}
               disabled={!!serviceVisitDraft || !!reminderRenewalType}
-              onChange={(e) => setVehicleId(e.target.value)}
+              onChange={(e) => {
+                setCurrencyInput(undefined);
+                setVehicleId(e.target.value);
+              }}
               required
             >
               {allowedVehicles.map((v) => (
@@ -808,6 +857,36 @@ export function RecordForm({
                 }}
               />
             )}
+            {lastFuel &&
+              lastFuel.price > 0 &&
+              lastFuel?.currency === activeCurrency &&
+              !fuelValues.price &&
+              (!fuelValues.amount || !fuelValues.liters) && (
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => applyOcr({ price: String(lastFuel.price) })}
+                >
+                  {tr("Последняя цена")} · {lastFuel.price} {activeCurrency}
+                </button>
+              )}
+            {!record &&
+              !items.length &&
+              !renewalKind &&
+              ["fuel", "expense", "odometer"].includes(type) && (
+                <VoiceEntry
+                  key={vehicleId}
+                  kind={type}
+                  apply={({ station, ...fields }) => {
+                    if (station)
+                      setSpokenStation({ vehicle: vehicleId, name: station });
+                    applyOcr(fields);
+                  }}
+                  currency={activeCurrency}
+                  metric={dUnit === "km"}
+                  litres={vUnit === "l"}
+                />
+              )}
             {["fuel", "expense", "maintenance", "odometer"].includes(type) && (
               <OcrReview kind={type} vehicleId={vehicleId} onApply={applyOcr} />
             )}
@@ -906,6 +985,11 @@ export function RecordForm({
                   </Field>
                 </div>
                 <FuelDetailsFields
+                  stationHint={
+                    spokenStation?.vehicle === vehicleId
+                      ? spokenStation
+                      : undefined
+                  }
                   key={vehicleId}
                   record={record}
                   vehicle={vehicle}
@@ -964,7 +1048,7 @@ export function RecordForm({
                     name="amount"
                     type="number"
                     step="0.01"
-                    value={record?.amount ?? ""}
+                    value={record?.amount ?? expenseDraft?.amount ?? ""}
                     required={!items.length}
                   />
                   <Field label={tr("Категория")} name="category">
@@ -972,6 +1056,7 @@ export function RecordForm({
                       name="category"
                       defaultValue={
                         record?.category ||
+                        expenseDraft?.category ||
                         (renewalKind === "insurance"
                           ? "Страхование"
                           : renewalKind === "registration"
@@ -994,7 +1079,7 @@ export function RecordForm({
             <Field
               label={type === "note" ? tr("Ваша заметка") : tr("Описание")}
               name="description"
-              value={record?.description}
+              value={record?.description ?? expenseDraft?.description}
               required={type === "note"}
               placeholder={
                 type === "maintenance"
@@ -1198,7 +1283,11 @@ export function RecordForm({
                   key={`curr-${vehicleId}`}
                   label={tr("Валюта")}
                   name="currency"
-                  value={record?.currency || defaultCurrency(state, vehicle)}
+                  value={
+                    record?.currency ||
+                    expenseDraft?.currency ||
+                    defaultCurrency(state, vehicle)
+                  }
                   list="currency-options"
                 />
               </div>

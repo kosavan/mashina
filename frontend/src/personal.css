@@ -1,0 +1,71 @@
+.garage-summary .attention-shortcut {
+  font: inherit;
+  color: var(--accent);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.garage-tools {
+  display: flex;
+  align-items: center;
+}
+.garage-tools button,
+.accent-choice {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 44px;
+}
+.layout-options {
+  display: grid;
+  gap: 14px;
+}
+.layout-options .check-field,
+.garage-results > button {
+  min-height: 44px;
+}
+.garage-results > button {
+  display: block;
+  width: 100%;
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.accent-choice {
+  display: inline-grid;
+  border-radius: 50%;
+  color: #14251e;
+  margin: 8px 8px 0 0;
+  width: 44px;
+}
+.hero-zoom {
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.photo-zoom > div {
+  max-height: 68dvh;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.photo-zoom img {
+  max-width: none;
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vehicle-hero aside > strong,
+  .spending-total strong,
+  .analytics-metrics strong {
+    animation: metric-enter 0.28s ease-out;
+  }
+  @keyframes metric-enter {
+    from {
+      transform: translateY(4px);
+      opacity: 0.5;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}

@@ -1,6 +1,8 @@
 """Local MASHINA vehicle dashboards."""
 
 from datetime import timedelta
+from pathlib import Path
+import ssl
 
 from aiohttp import ClientError
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -11,13 +13,24 @@ import logging
 DOMAIN = "mashina"
 
 
+def _local_tls(path):
+    # Keep the optional private CA scoped to this integration's requests.
+    if not Path(path).is_file():
+        return True
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=path)
+    return context
+
+
 async def fetch(hass, config, path):
     session = async_get_clientsession(hass)
     try:
+        tls = await hass.async_add_executor_job(_local_tls, hass.config.path("mashina-ca.crt"))
         async with session.get(
             config["url"] + "/api/machine/v1/vehicles" + path,
             headers={"Authorization": "Bearer " + config["token"]},
             allow_redirects=False,
+            ssl=tls,
             timeout=12,
         ) as response:
             if response.status in (401, 403):
@@ -25,7 +38,7 @@ async def fetch(hass, config, path):
             if response.status != 200:
                 raise UpdateFailed(f"HTTP {response.status}")
             return await response.json()
-    except (TimeoutError, ClientError, ValueError) as err:
+    except (OSError, ClientError, ValueError) as err:
         raise UpdateFailed("Cannot read MASHINA") from err
 
 

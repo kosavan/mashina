@@ -23,4 +23,12 @@
         <item name="android:statusBarColor">#151816</item>
         <item name="android:navigationBarColor">#151816</item>
     </style>
+    <string name="fuel">Fuel</string>
+    <string name="expense">Expense</string>
+    <string name="odometer">Mileage</string>
+    <string name="shared">Attach the shared file to this entry on %1$s?</string>
+    <string name="choose_other">Another file</string>
+    <string name="protect">Privacy</string>
+    <string name="unlock">Unlock MASHINA</string>
+    <string name="lock_help">Require biometrics or device credentials when returning to the app?</string>
 </resources>

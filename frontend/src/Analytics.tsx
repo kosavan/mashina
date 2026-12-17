@@ -45,6 +45,7 @@ import { useApp } from "./context";
 import { cachedAPI } from "./offline";
 import { PageHeading, Metric } from "./Views";
 import "./analytics-polish.css";
+import { Highlights } from "./Highlights";
 type Data = {
   total_minor: number;
   fuel_minor: number;
@@ -115,7 +116,7 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
         : period === "custom"
           ? start
           : "";
-  const to = period === "custom" ? end : "";
+  const to = period === "custom" ? end : from ? today() : "";
   const params = new URLSearchParams({
     vehicle_id: car,
     start: from,
@@ -340,6 +341,34 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                 detail={tr("С учётом длительности периода")}
               />
             </section>
+            {!fuel &&
+              !category &&
+              !kind &&
+              from &&
+              to &&
+              d.months.length > 0 && (
+                <Highlights
+                  key={params.toString()}
+                  start={from}
+                  end={to}
+                  total={d.total_minor}
+                  annual={d.average_year_minor}
+                  car={car}
+                  mileage={d.mileage}
+                  maintenance={d.maintenance_minor}
+                  currency={currency}
+                  distance={
+                    d.mileage == null
+                      ? ""
+                      : number(d.mileage) + " " + distanceShort(dUnit)
+                  }
+                  consumption={
+                    d.consumption == null
+                      ? ""
+                      : number(d.consumption, 2) + " " + cUnitLabel
+                  }
+                />
+              )}
             <div className="analytics-chart-grid">
               <section className="panel chart-panel chart-main">
                 <div className="panel-heading">

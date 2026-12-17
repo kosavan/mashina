@@ -1,3 +1,16 @@
+# MASHINA 1.21.0
+
+- Repeat everyday expenses, apply keyboard dictation to a form, reuse a fuel price or save a receipt for later review.
+- Search the garage, configure dashboard sections and mobile shortcuts, and browse maintenance by vehicle system.
+- Compare energy costs, estimate depreciation and maintenance reserves, and export a monthly or yearly PNG with optional totals and a vehicle photo.
+- Android adds a home screen widget, incoming photo/PDF sharing and optional biometric or device-credential lock on Android 11+. Native device behavior still needs hardware validation.
+
+Schema 007 is unchanged. Back up before upgrading. The iOS package requires signing.
+
+[Guide](docs/everyday.md) · [Инструкция](docs/everyday.ru.md) · [Update and rollback](docs/updating.md#release-1210) · [Обновление и откат](docs/updating.ru.md#релиз-1210)
+
+---
+
 # MASHINA 1.20.0
 
 - **Home Assistant.** Add `kosavan/mashina` as a custom integration repository in HACS. Each vehicle gets six sensors for mileage, service, distance, days remaining, overdue tasks and the last fill-up. A dashboard example and optional private CA support are included.

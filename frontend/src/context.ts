@@ -10,11 +10,19 @@ import type {
   State,
 } from "./types";
 export interface RecordFormOptions {
+  expenseDraft?: {
+    vehicleId: string;
+    amount: string;
+    category: string;
+    description: string;
+    currency: string;
+  };
   renewalType?: RenewalType;
   reminderDraft?: { title: string; due_date: string; renewalType: RenewalType };
   serviceVisitDraft?: { vehicleId: string; concernIds: string[] };
 }
 export interface AppModel {
+  layout: ReturnType<typeof import("./preferences").usePreferences>;
   state: State;
   session: Session;
   selected: string;

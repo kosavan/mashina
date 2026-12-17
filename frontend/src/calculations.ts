@@ -1,6 +1,6 @@
 /** Exact decimal arithmetic for optimistic money. Server remains authoritative. */
 type Ratio = [bigint, bigint];
-function ratio(value: unknown): Ratio {
+export function ratio(value: unknown): Ratio {
   const raw = String(value ?? "0").replace(",", ".");
   if (!/^-?\d+(\.\d{1,12})?$/.test(raw)) throw new Error("Некорректное число");
   const [whole, fraction = ""] = raw.split(".");
@@ -11,7 +11,7 @@ function ratio(value: unknown): Ratio {
     denominator,
   ];
 }
-function roundRatio([n, d]: Ratio, scale: bigint): bigint {
+export function roundRatio([n, d]: Ratio, scale: bigint): bigint {
   const sign = n < 0 ? -1n : 1n;
   const positive = n * sign * scale;
   return sign * ((positive * 2n + d) / (d * 2n));

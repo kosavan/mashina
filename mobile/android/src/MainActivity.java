@@ -53,12 +53,83 @@ public final class MainActivity extends Activity {
     private volatile String server;
     private ValueCallback<Uri[]> filePicker;
     private Download pendingDownload;
+    private Uri sharedFile;
+    private boolean locked;
+    private boolean authenticating;
+    private LinearLayout shell;
+
+    private boolean protectedMode() {
+        return Build.VERSION.SDK_INT >= 30 && getPreferences(MODE_PRIVATE).getBoolean("lock", false);
+    }
+
+    private void configureLock() {
+        new AlertDialog.Builder(this).setMessage(R.string.lock_help)
+                .setPositiveButton(android.R.string.yes, (dialog, which) -> authenticate(true))
+                .setNegativeButton(android.R.string.no, (dialog, which) -> {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("lock", false).apply();
+                    getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                }).show();
+    }
+
+    private void authenticate(boolean enable) {
+        if (authenticating || Build.VERSION.SDK_INT < 30) return;
+        authenticating = true;
+        new android.hardware.biometrics.BiometricPrompt.Builder(this)
+                .setTitle(getString(R.string.unlock))
+                .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .build().authenticate(new android.os.CancellationSignal(), getMainExecutor(),
+                new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    @Override public void onAuthenticationSucceeded(
+                            android.hardware.biometrics.BiometricPrompt.AuthenticationResult result) {
+                        authenticating = false;
+                        if (enable) getPreferences(MODE_PRIVATE).edit().putBoolean("lock", true).apply();
+                        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+                        locked = false;
+                        shell.setVisibility(View.VISIBLE);
+                    }
+                    @Override public void onAuthenticationError(int code, CharSequence error) {
+                        authenticating = false;
+                        Toast.makeText(MainActivity.this, error, Toast.LENGTH_SHORT).show();
+                        if (locked) finish();
+                    }
+                });
+    }
+
+    @Override protected void onStop() {
+        if (protectedMode() && !authenticating) {
+            locked = true;
+            shell.setVisibility(View.INVISIBLE);
+        }
+        super.onStop();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (locked) authenticate(false);
+    }
+
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
         server = getPreferences(MODE_PRIVATE).getString("server", null);
         LinearLayout layout = new LinearLayout(this);
+        shell = layout;
+        if (protectedMode()) {
+            locked = true;
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+            shell.setVisibility(View.INVISIBLE);
+        }
+        if (Intent.ACTION_SEND.equals(getIntent().getAction())) {
+            android.os.Parcelable stream = getIntent().getParcelableExtra(Intent.EXTRA_STREAM);
+            if (stream instanceof Uri && "content".equals(((Uri) stream).getScheme())
+                    && (getIntent().getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0
+                    && checkCallingOrSelfUriPermission((Uri) stream, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                sharedFile = (Uri) stream;
+            }
+        }
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setBackgroundColor(BACKGROUND);
         layout.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -81,6 +152,7 @@ public final class MainActivity extends Activity {
         title.setTypeface(null, Typeface.BOLD);
         bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         Button settings = button(R.string.server, this::editServer);
+        if (Build.VERSION.SDK_INT >= 30) bar.addView(button(R.string.protect, this::configureLock));
         bar.addView(settings);
         layout.addView(bar, new LinearLayout.LayoutParams(-1, dp(48)));
         content = new FrameLayout(this);
@@ -236,6 +308,27 @@ public final class MainActivity extends Activity {
                     FileChooserParams params) {
                 if (filePicker != null) filePicker.onReceiveValue(null);
                 filePicker = callback;
+                if (sharedFile != null && !locked && server.equals(ServerAddress.origin(view.getUrl()))) {
+                    Uri pending = sharedFile;
+                    sharedFile = null;
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setMessage(getString(R.string.shared, server))
+                            .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                                if (filePicker == callback) {
+                                    filePicker = null;
+                                    callback.onReceiveValue(new Uri[] {pending});
+                                }
+                            })
+                            .setNegativeButton(R.string.choose_other, (dialog, which) -> {
+                                filePicker = null;
+                                onShowFileChooser(view, callback, params);
+                            })
+                            .setOnCancelListener(dialog -> {
+                                filePicker = null;
+                                callback.onReceiveValue(null);
+                            }).show();
+                    return true;
+                }
                 try {
                     startActivityForResult(params.createIntent(), PICK_FILE);
                 } catch (ActivityNotFoundException missing) {
@@ -249,7 +342,12 @@ public final class MainActivity extends Activity {
         web.setDownloadListener((url, agent, disposition, mime, length) ->
                 offerDownload(url, agent, disposition, mime));
         content.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
-        web.loadUrl(server + "/");
+        String action = getIntent().getAction();
+        String route = sharedFile != null ? "#quick"
+                : ("fuel".equals(action) || "expense".equals(action) || "odometer".equals(action))
+                ? "#" + action : "";
+        getIntent().setAction(Intent.ACTION_MAIN);
+        web.loadUrl(server + "/" + route);
     }
 
     private final class MashinaWebClient extends WebViewClient {
@@ -325,8 +423,12 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private static boolean localCard(String url) {
+        return url != null && url.length() <= 6000000 && url.startsWith("data:image/png;base64,iVBORw0KGgo");
+    }
+
     private void offerDownload(String url, String agent, String disposition, String mime) {
-        if (!server.equals(ServerAddress.origin(url))) {
+        if (!localCard(url) && !server.equals(ServerAddress.origin(url))) {
             Toast.makeText(this, R.string.download_unavailable, Toast.LENGTH_LONG).show();
             return;
         }
@@ -335,7 +437,7 @@ public final class MainActivity extends Activity {
         Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(mime == null ? "application/octet-stream" : mime)
-                .putExtra(Intent.EXTRA_TITLE, URLUtil.guessFileName(url, disposition, mime));
+                .putExtra(Intent.EXTRA_TITLE, localCard(url) ? "MASHINA.png" : URLUtil.guessFileName(url, disposition, mime));
         try {
             startActivityForResult(save, SAVE_FILE);
         } catch (ActivityNotFoundException missing) {
@@ -347,6 +449,14 @@ public final class MainActivity extends Activity {
     private void saveDownload(Download download, Uri destination) {
         HttpURLConnection request = null;
         try {
+            if (localCard(download.url)) {
+                try (var output = getContentResolver().openOutputStream(destination, "w")) {
+                    if (output == null) throw new java.io.IOException("No destination");
+                    output.write(android.util.Base64.decode(download.url.substring(22), android.util.Base64.DEFAULT));
+                }
+                runOnUiThread(() -> Toast.makeText(this, R.string.download_saved, Toast.LENGTH_LONG).show());
+                return;
+            }
             request = (HttpURLConnection) URI.create(download.url).toURL().openConnection();
             request.setInstanceFollowRedirects(false);
             request.setConnectTimeout(15000);
@@ -380,7 +490,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        if (pendingDownload == null) return;
+        if (pendingDownload == null || localCard(pendingDownload.url)) return;
         state.putString("downloadUrl", pendingDownload.url);
         state.putString("downloadAgent", pendingDownload.userAgent);
     }
@@ -393,7 +503,7 @@ public final class MainActivity extends Activity {
             pendingDownload = null;
             Uri destination = data == null ? null : data.getData();
             if (result == RESULT_OK && download != null && destination != null
-                    && server != null && server.equals(ServerAddress.origin(download.url))) {
+                    && server != null && (localCard(download.url) || server.equals(ServerAddress.origin(download.url)))) {
                 networkTasks.submit(() -> saveDownload(download, destination));
             }
             return;

@@ -109,7 +109,18 @@ export default function BodyDamage({ vehicleId }: { vehicleId: string }) {
   const all = (state.body_damages || []).filter(
     (r) => r.vehicle_id === vehicleId && !r.deleted,
   );
-  const rows = visibleDamages(state.body_damages || [], vehicleId, filter);
+  const [part, setPart] = useState("");
+  const parts = new Map(
+    all.map((item) => [
+      item.panel,
+      tr(viewLabels[item.view]) + " · " + tr(panelLabel(item)),
+    ]),
+  );
+  const rows = visibleDamages(
+    state.body_damages || [],
+    vehicleId,
+    filter,
+  ).filter((item) => !parts.has(part) || item.panel === part);
   const record = all.find((r) => r.id === details);
   if (!car) return null;
   const canEdit = car.can_edit !== false;
@@ -234,6 +245,26 @@ export default function BodyDamage({ vehicleId }: { vehicleId: string }) {
               ))}
             </select>
           </label>
+          {parts.size > 1 && (
+            <label className="body-filter">
+              {tr("Деталь кузова")}
+              <select
+                value={parts.has(part) ? part : ""}
+                onChange={(e) => {
+                  setPart(e.target.value);
+                  setFilter("all");
+                  setLimit(6);
+                }}
+              >
+                <option value="">{tr("Все повреждения")}</option>
+                {[...parts].map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {rows.length ? (
             <>
               <div className="body-issue-list">

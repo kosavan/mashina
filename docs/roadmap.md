@@ -2,6 +2,10 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## 1.21.0 · Release candidate, 2026-12-17
+
+Implemented [quick entry and drafts, a personal garage, vehicle systems, cost scenarios, highlights and navigation improvements](everyday.md). Voice entry uses keyboard dictation. The diagram matches tags and keywords. Android adds a widget, incoming shares and a local lock. Physical device validation is tracked separately. Publication follows exact-source checks.
+
 Last reviewed: **2026-12-17**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 

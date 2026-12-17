@@ -73,6 +73,9 @@ import {
   Reminders,
   SettingsPage,
 } from "./Views";
+import { kindNames } from "./utils";
+import { usePreferences } from "./preferences";
+import ReceiptInbox from "./ReceiptInbox";
 import { RecordForm } from "./Forms";
 import { permissionError, scopeKey } from "./permissions";
 import { BrandMark } from "./BrandMark";
@@ -294,6 +297,27 @@ export default function App() {
   const menuDestination = useRef<Page | null | undefined>(undefined);
   const lastPage = useRef(page);
   const garageScroll = useRef(0);
+  const layout = usePreferences(session?.id);
+  const shortcut =
+    navigation.find(([id]) => id === layout.data.shortcut) ?? navigation[1];
+  const ShortcutIcon = shortcut[2];
+  useEffect(() => {
+    const root = document.documentElement;
+    const color = layout.data.accent;
+    if (["#a6d9fc", "#ffcb91", "#dabafa"].includes(color))
+      root.style.setProperty("--accent", color);
+    else root.style.removeProperty("--accent");
+    function feedback(e: Event) {
+      if (
+        e.isTrusted &&
+        e.target instanceof Element &&
+        e.target.closest("button")
+      )
+        navigator.vibrate?.(8);
+    }
+    if (layout.data.haptic) document.addEventListener("click", feedback);
+    return () => document.removeEventListener("click", feedback);
+  }, [layout.data.accent, layout.data.haptic]);
   const [theme, setTheme] = useState(
     localStorage.getItem("mashina-theme") || "dark",
   );
@@ -374,12 +398,23 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("mashina-theme", theme);
-    document
-      .querySelector("meta[name=theme-color]")
-      ?.setAttribute("content", theme === "dark" ? "#101211" : "#f5f6f2");
-  }, [theme]);
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    function syncTheme() {
+      const effective = layout.data.system
+        ? system.matches
+          ? "dark"
+          : "light"
+        : theme;
+      document.documentElement.dataset.theme = effective;
+      localStorage.setItem("mashina-theme", theme);
+      document
+        .querySelector("meta[name=theme-color]")
+        ?.setAttribute("content", effective === "dark" ? "#101211" : "#f5f6f2");
+    }
+    syncTheme();
+    system.addEventListener("change", syncTheme);
+    return () => system.removeEventListener("change", syncTheme);
+  }, [theme, layout.data.system]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(
@@ -636,6 +671,29 @@ export default function App() {
     if (session && selected)
       localStorage.setItem(`mashina-selected:${session.id}`, selected);
   }, [session, selected]);
+  useEffect(() => {
+    if (
+      !session ||
+      !selected ||
+      modal ||
+      !state?.vehicles.some((v) => v.id === selected && v.can_edit !== false)
+    )
+      return;
+    const type = window.location.hash.slice(1);
+    if (
+      type === "fuel" ||
+      type === "expense" ||
+      type === "odometer" ||
+      type === "quick"
+    ) {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname + window.location.search,
+      );
+      setModal({ type });
+    }
+  }, [session, selected, state, modal]);
   async function resetDemo() {
     if (!confirm(tr("Сбросить изменения демонстрационного гаража?"))) return;
     const next = await api<Session>("/demo", { method: "POST" });
@@ -680,6 +738,7 @@ export default function App() {
     );
   }
   const model = {
+    layout,
     state,
     session,
     selected,
@@ -779,7 +838,14 @@ export default function App() {
           <button
             aria-label={tr("Сменить тему")}
             className="icon-button"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={() => {
+              layout.update({ system: false });
+              setTheme(
+                document.documentElement.dataset.theme === "dark"
+                  ? "light"
+                  : "dark",
+              );
+            }}
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
@@ -1036,12 +1102,12 @@ export default function App() {
             <span>{tr("Гараж")}</span>
           </button>
           <button
-            className={activePage === "timeline" ? "active" : ""}
-            aria-current={activePage === "timeline" ? "page" : undefined}
-            onClick={() => setPage("timeline")}
+            className={activePage === shortcut[0] ? "active" : ""}
+            aria-current={activePage === shortcut[0] ? "page" : undefined}
+            onClick={() => setPage(shortcut[0])}
           >
-            <Clock3 size={21} />
-            <span>{tr("История")}</span>
+            <ShortcutIcon size={21} />
+            <span>{tr(shortcut[1])}</span>
           </button>
           <button
             className="quick-add-mobile"
@@ -1073,6 +1139,16 @@ export default function App() {
             <p className="muted sheet-intro">
               {tr("Каждая деталь становится частью истории.")}
             </p>
+            {["fuel", "expense", "odometer", "maintenance", "note"].includes(
+              layout.data.favorite,
+            ) && (
+              <button
+                className="text-link"
+                onClick={() => setModal({ type: layout.data.favorite as Kind })}
+              >
+                ★ {tr(kindNames[layout.data.favorite as Kind])}
+              </button>
+            )}
             <div className="quick-actions">
               {(
                 [
@@ -1120,6 +1196,10 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <details className="voice-entry">
+              <summary>{tr("Чеки на проверку")}</summary>
+              <ReceiptInbox key={session.id} />
+            </details>
           </Sheet>
         ) : (
           modal && (

@@ -1,0 +1,17 @@
+# Merge with the existing ESPHome node. obd_total_km and ignition_input
+# are the IDs of your decoded total-distance sensor and ignition binary sensor.
+api:
+sensor:
+  - platform: copy
+    source_id: obd_total_km
+    name: Car odometer
+    unit_of_measurement: km
+    accuracy_decimals: 0
+    filters:
+      - filter_out: nan
+binary_sensor:
+  - platform: copy
+    source_id: ignition_input
+    name: Car ignition
+    filters:
+      - delayed_off: 2s

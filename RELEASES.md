@@ -1,3 +1,15 @@
+# MASHINA 1.20.0
+
+- **Home Assistant.** Add `kosavan/mashina` as a custom integration repository in HACS. Each vehicle gets six sensors for mileage, service, distance, days remaining, overdue tasks and the last fill-up. A dashboard example and optional private CA support are included.
+- **Odometer updates.** Send timestamped km or miles from Home Assistant using a separate single-vehicle write key. The API stays off by default. See the ignition-off automation and ESPHome example.
+- **LubeLogger CSV.** Review fuel, maintenance and expense exports, choose units and date order, and check duplicates before saving. Keep the original export.
+
+Schema 007 is unchanged. Back up before upgrading. The iOS package requires signing.
+
+[Setup guide](docs/integrations.md) · [Инструкция](docs/integrations.ru.md) · [Update and rollback](docs/updating.md#release-1200) · [Обновление и откат](docs/updating.ru.md#релиз-1200)
+
+---
+
 # MASHINA 1.19.0
 
 - **Service schedule.** Set intervals by time and distance, select completed work and see the next estimated date. The garage groups upcoming costs by currency.

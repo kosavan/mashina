@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MASHINA",
+        "data": {
+          "url": "Server URL",
+          "token": "Read-only key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "MASHINA",
+        "data": {
+          "token": "Read-only key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Check the server URL and API availability",
+      "invalid_auth": "Check the access key"
+    },
+    "abort": {
+      "already_configured": "Server already configured",
+      "reauth_successful": "Access key updated"
+    }
+  }
+}

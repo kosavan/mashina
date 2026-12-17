@@ -729,6 +729,72 @@ function CSVImport() {
           >
             <h3>{tr("Сопоставление колонок")}</h3>
             <p className="muted">{file.name}</p>
+            {headers.includes("Date") && headers.includes("Cost") && (
+              <fieldset className="field-grid csv-mapping" disabled={busy}>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    const fuel = headers.includes("FuelConsumed");
+                    const fields = {
+                      occurred_at: "Date",
+                      amount: "Cost",
+                      odometer: "Odometer",
+                      description: fuel ? "Notes" : "Description",
+                      tags: "Tags",
+                      liters: "FuelConsumed",
+                      full: "IsFillToFull",
+                      gap: "MissedFuelUp",
+                    };
+                    updateMapping({
+                      ...mapping,
+                      columns: Object.fromEntries(
+                        Object.entries(fields).filter(([, h]) =>
+                          headers.includes(h),
+                        ),
+                      ),
+                      default_kind: fuel ? "fuel" : null,
+                      lubelogger: "km_l",
+                    });
+                  }}
+                >
+                  {getLocale() === "ru"
+                    ? "Импорт из LubeLogger"
+                    : "Import from LubeLogger"}
+                </Button>
+                {mapping.lubelogger && (
+                  <>
+                    <label className="field">
+                      <span>
+                        {getLocale() === "ru"
+                          ? "Единицы в файле"
+                          : "Source units"}
+                      </span>
+                      <select
+                        value={mapping.lubelogger}
+                        onChange={(e) =>
+                          updateMapping({
+                            ...mapping,
+                            lubelogger: e.target
+                              .value as HistoryMapping["lubelogger"],
+                          })
+                        }
+                      >
+                        <option value="km_l">km · L</option>
+                        <option value="mi_l">mi · L</option>
+                        <option value="mi_us">mi · US gal</option>
+                        <option value="mi_uk">mi · UK gal</option>
+                        <option value="km_us">km · US gal</option>
+                      </select>
+                    </label>
+                    <p className="muted">
+                      {getLocale() === "ru"
+                        ? "Проверьте тип записи, порядок дня и месяца, валюту и единицы. В MASHINA значения сохраняются в км и литрах."
+                        : "Check record type, date order, currency and units. Values are stored in km and litres."}
+                    </p>
+                  </>
+                )}
+              </fieldset>
+            )}
             <ImportProfiles
               kind="history"
               current={
@@ -805,12 +871,14 @@ function CSVImport() {
                   onChange={(event) =>
                     updateMapping({
                       ...mapping,
-                      date_format: event.target.value === "dmy" ? "dmy" : "iso",
+                      date_format: event.target
+                        .value as HistoryMapping["date_format"],
                     })
                   }
                 >
                   <option value="iso">YYYY-MM-DD</option>
                   <option value="dmy">DD/MM/YYYY · DD.MM.YYYY</option>
+                  <option value="mdy">MM/DD/YYYY</option>
                 </select>
               </label>
               <label className="field">
@@ -897,6 +965,16 @@ function CSVImport() {
                       (row.duplicate
                         ? tr("Уже импортирована / повтор в файле")
                         : `${row.data?.occurred_at?.slice(0, 10)} · ${money(row.data?.amount_minor, row.data?.currency)}`)}
+                    {mapping?.lubelogger &&
+                      row.data &&
+                      [
+                        row.data.odometer != null
+                          ? row.data.odometer + " km"
+                          : "",
+                        row.data.liters ? row.data.liters + " L" : "",
+                      ]
+                        .filter(Boolean)
+                        .map((value) => <span key={value}> · {value}</span>)}
                   </small>
                 </span>
               </label>

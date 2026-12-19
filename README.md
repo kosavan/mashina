@@ -3,8 +3,15 @@
 </p>
 
 <p align="center">
-  <strong>Your garage. Your history. Your server.</strong><br />
-  A personal home for your cars, expenses, fuel and maintenance.
+  <strong>A self-hosted car logbook that works offline.</strong><br />
+  Track service, fuel and costs on your phone. Keep your receipts and history on your server.
+</p>
+
+<p align="center">
+  <strong><a href="https://kosavan.github.io/mashina/guides/en/demo.html">Try a fill-up without installing</a></strong> ·
+  <a href="https://kosavan.github.io/mashina/#fill-up-demo">Watch the app in 20 seconds</a> ·
+  <a href="docs/container-image.md">Install with Docker</a> ·
+  <a href="docs/standalone.md">Run without Docker</a>
 </p>
 
 <p align="center">
@@ -12,15 +19,16 @@
   <a href="https://github.com/kosavan/mashina/releases">Releases</a> ·
   <a href="docs/roadmap.md">Roadmap</a> ·
   <a href="docs/updating.md">Update</a> ·
-  <a href="docs/self-hosting.md">Install</a> ·
-  <a href="docs/testing-release.md">macOS &amp; Windows testing</a>
+  <a href="docs/self-hosting.md">Hosting guide</a>
 </p>
+
+**Coming from LubeLogger?** [Preview a CSV import](docs/integrations.md#lubelogger) before saving. **Using Home Assistant?** [Add six sensors per car](docs/integrations.md#home-assistant) or [use the dashboard card](docs/mashina-card.yaml).
 
 ![MASHINA: capture, understand and maintain your vehicles. Actual product with isolated synthetic demo data.](docs/assets/en/mashina-overview.png)
 
-[Watch the mobile fill-up demo](https://kosavan.github.io/mashina/#fill-up-demo) · [Work out your running costs](https://kosavan.github.io/mashina/car-cost.html) · [Star MASHINA on GitHub](https://github.com/kosavan/mashina)
+[Everyday features in 1.21](docs/everyday.md) · [Work out your running costs](https://kosavan.github.io/mashina/car-cost.html) · [Compare self-hosted logbooks](https://kosavan.github.io/mashina/guides/en/self-hosted-lubelogger-alternatives.html)
 
-[Everyday features in 1.21](docs/everyday.md)
+If MASHINA fits your garage, use **Star** at the top of this page to find it again.
 
 ## A garage worth keeping up to date
 
@@ -40,7 +48,9 @@ Sharing, budgets, sale-history PDFs and reviewed CSV imports are included. Notif
 
 ## Try it before adding your own data
 
-Start MASHINA and choose **Explore the demo garage** (select English first) on the welcome screen. Explore two fictional vehicles, costs, fuel, tires and service history. Each demo session has its own temporary database and files, isolated from your real garage.
+In the [browser example](https://kosavan.github.io/mashina/guides/en/demo.html), log 39 litres over 520 km or try a partial fill followed by a full tank. Entries stay in the tab and disappear on reload.
+
+For the full app, start MASHINA and choose **Explore the demo garage** (select English first) on the welcome screen. Explore two fictional vehicles, costs, fuel, tires and service history. Each demo session has its own temporary database and files, isolated from your real garage.
 
 <details>
 <summary>See the actual garage and analytics</summary>
@@ -134,8 +144,8 @@ workflows you actually need, rather than assuming feature parity.
 | Consideration | MASHINA | LubeLogger |
 |---|---|---|
 | Main stack | React / FastAPI / SQLite | ASP.NET Core; LiteDB and PostgreSQL dependencies |
-| Installation | Docker; see our hosting guide | Docker image or standalone Windows executable |
-| Try it | Isolated fictional demo inside your installation | Public hosted demo linked from its README |
+| Installation | Docker or standalone on Linux, macOS and Windows | Docker image or standalone Windows executable |
+| Try it | [Browser fill-up example](https://kosavan.github.io/mashina/guides/en/demo.html) and an isolated demo inside your installation | Public hosted demo linked from its README |
 | License | MIT | MIT |
 
 MASHINA emphasizes a mobile PWA, durable offline entries, a body-damage map and

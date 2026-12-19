@@ -2,11 +2,11 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
-## 1.21.0 · Release candidate, 2026-12-17
+## 1.21.0 · Released 2026-12-17
 
-Implemented [quick entry and drafts, a personal garage, vehicle systems, cost scenarios, highlights and navigation improvements](everyday.md). Voice entry uses keyboard dictation. The diagram matches tags and keywords. Android adds a widget, incoming shares and a local lock. Physical device validation is tracked separately. Publication follows exact-source checks.
+Implemented [quick entry and drafts, a personal garage, vehicle systems, cost scenarios, highlights and navigation improvements](everyday.md). Voice entry uses keyboard dictation. The diagram matches tags and keywords. Android adds a widget, incoming shares and a local lock. [Release 1.21.0](https://github.com/kosavan/mashina/releases/tag/v1.21.0) passed [checks on commit 8744df3](https://github.com/kosavan/mashina/actions/runs/50075433925), including container restore. The APK signing certificate matches 1.20.0. Native features still need physical device validation.
 
-Last reviewed: **2026-12-17**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-19**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 
 ## 1.20.0 — Integrations and migration
@@ -14,6 +14,9 @@ validation and future work are separate. Dates are not delivery promises.
 [Setup guide](integrations.md). This release includes odometer ingestion, six Home Assistant sensors per vehicle and a LubeLogger CSV preset. ESPHome hardware and HACS installation still need field validation. Default HACS catalog listing remains a separate goal.
 
 ## Project discovery
+
+- The [interactive fuel example](https://kosavan.github.io/mashina/guides/en/demo.html) runs in the browser in eight languages. Try a partial fill and complete the cycle without an account. Reloading clears the fictional entries. The full demo garage remains isolated inside each installation.
+- The [comparison guide](https://kosavan.github.io/mashina/guides/en/self-hosted-lubelogger-alternatives.html) covers migration limits and links to the CSV preset. The website links to [Home Assistant setup](integrations.md#home-assistant) and the [Docker guide](container-image.md) for the published version. The impact on discovery is still being evaluated.
 
 - The website provides [vehicle guides in eight languages](https://kosavan.github.io/mashina/guides/en/index.html) for fuel consumption, service schedules, logbook templates, ownership costs, tire pressure and self-hosted alternatives.
 

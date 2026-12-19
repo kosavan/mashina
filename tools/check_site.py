@@ -4,9 +4,9 @@ import json
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-from site_guides import BASE, PUBLIC_ASSETS, ROOT, guides, sitemap
+from site_guides import BASE, PUBLIC_ASSETS, REPO, ROOT, demo_path, guides, local_link, sitemap
 
-FIXED_FILES = {"style.css", "sitemap.xml", ".nojekyll", "assets/fuel-calculator.js"}
+FIXED_FILES = {"style.css", "sitemap.xml", ".nojekyll"}
 
 
 class Page(HTMLParser):
@@ -48,7 +48,7 @@ class Page(HTMLParser):
                 self.in_schema = True
             else:
                 self.links.append(attrs["src"])
-                assert attrs["src"] == "../../assets/fuel-calculator.js"
+                assert attrs["src"] in {"../../assets/fuel-calculator.js", "../../assets/fill-up.js"}
 
     def handle_endtag(self, tag):
         if tag == "script":
@@ -75,6 +75,13 @@ def check():
             assert alternates[page.lang] == filename, filename
             expected["x-default"] = expected["en"]
         assert page.alternates == expected, filename
+        assert REPO in page.links, filename
+        if filename == demo_path(page.lang):
+            assert "../../assets/fill-up.js" in page.links and "fill-up" in page.ids, filename
+        else:
+            assert local_link(filename, demo_path(page.lang)) in page.links, filename
+        if "self-hosted-lubelogger-alternatives" in filename:
+            assert any(link.startswith(f"{REPO}/blob/main/docs/integrations.") for link in page.links), filename
         pages[filename] = page
 
     schema = json.loads(pages["index.html"].schema)
@@ -95,11 +102,13 @@ def check():
             if local.fragment:
                 assert local.fragment in pages[target].ids, (filename, link)
     for path in PUBLIC_ASSETS.values():
-        assert (ROOT / "docs/assets" / path).is_file(), path
+        assert (ROOT / path).is_file(), path
 
     if output.exists():
         actual = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
         assert actual == allowed, (allowed - actual, actual - allowed)
+        for name, path in PUBLIC_ASSETS.items():
+            assert (output / name).read_bytes() == (ROOT / path).read_bytes(), name
         for name, html in source.items():
             assert (output / name).read_text(encoding="utf-8") == html, name
         for name, content in downloads.items():

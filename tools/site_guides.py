@@ -33,11 +33,14 @@ SOURCES = {
     "tires": (("NHTSA", "https://www.nhtsa.gov/vehicle-safety/tires"),),
 }
 PUBLIC_ASSETS = {
-    "assets/mashina-overview.png": "en/mashina-overview.png",
-    "assets/car-cost-analytics.png": "en/analytics.png",
-    "assets/car-cost-analytics-ru.png": "ru/analytics.png",
-    "assets/fill-up-demo.mp4": "en/fill-up-demo.mp4",
-    "assets/fill-up-demo.webp": "en/fill-up-demo.webp",
+    "assets/mashina-overview.png": "docs/assets/en/mashina-overview.png",
+    "assets/car-cost-analytics.png": "docs/assets/en/analytics.png",
+    "assets/car-cost-analytics-ru.png": "docs/assets/ru/analytics.png",
+    "assets/fill-up-demo.mp4": "docs/assets/en/fill-up-demo.mp4",
+    "assets/fill-up-demo.webp": "docs/assets/en/fill-up-demo.webp",
+    "assets/volvo-demo.webp": "frontend/public/volvo-demo.webp",
+    "assets/fuel-calculator.js": "site/assets/fuel-calculator.js",
+    "assets/fill-up.js": "site/assets/fill-up.js",
 }
 
 
@@ -49,6 +52,10 @@ def article_path(lang, topic):
 
 def index_path(lang):
     return f"guides/{lang.lower()}/index.html"
+
+
+def demo_path(lang):
+    return f"guides/{lang.lower()}/demo.html"
 
 
 def csv_path(lang):
@@ -77,7 +84,7 @@ def language_menu(page, ui, paths, content, current):
     return f'<nav class="guide-languages" aria-label="{escape(ui["languages"])}">{links}</nav>'
 
 
-def document(lang, page, title, description, ui, alternates, menu, body):
+def document(lang, page, title, description, ui, alternates, menu, body, layout="cost-guide"):
     direction = ' dir="rtl"' if lang == "ar" else ""
     return f"""<!doctype html>
 <html lang="{lang}"{direction}>
@@ -86,6 +93,12 @@ def document(lang, page, title, description, ui, alternates, menu, body):
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{escape(title)} | MASHINA</title>
   <meta name="description" content="{escape(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{escape(title)} | MASHINA">
+  <meta property="og:description" content="{escape(description)}">
+  <meta property="og:url" content="{BASE}{page}">
+  <meta property="og:image" content="{BASE}assets/mashina-overview.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="{BASE}{page}">
   {alternate_links(alternates)}
@@ -97,7 +110,7 @@ def document(lang, page, title, description, ui, alternates, menu, body):
     <a class="wordmark" href="{local_link(page, 'index.html')}">MASHINA<span aria-hidden="true">●</span></a>
     {menu}
   </header>
-  <main id="main"><article class="cost-guide">{body}</article></main>
+  <main id="main"><article class="{layout}">{body}</article></main>
   <footer><span>MASHINA</span><a href="{local_link(page, index_path(lang))}">{escape(ui['articles'])}</a></footer>
 </body>
 </html>
@@ -128,6 +141,70 @@ def calculator(page, ui):
 """
 
 
+def actions(lang, page, ui, *, demo=True):
+    install = "container-image.ru.md" if lang == "ru" else "container-image.md"
+    links = []
+    if demo:
+        links.append((local_link(page, demo_path(lang)), ui["tryDemo"]))
+    links.extend([(f"{REPO}/blob/main/docs/{install}", ui["install"]), (REPO, ui["star"])])
+    anchors = []
+    for i, (url, label) in enumerate(links):
+        primary = ' class="button"' if i == 0 else ""
+        anchors.append(f'<a{primary} href="{url}">{escape(label)}</a>')
+    return '<div class="actions">' + "".join(anchors) + "</div>"
+
+
+def demo_page(lang, content, paths, copy):
+    ui = content[lang]["ui"]
+    page = paths[lang]
+    menu = language_menu(page, ui, paths, content, lang)
+    selector = f'<details class="locale"><summary>{escape(ui["name"])}</summary>{menu}</details>'
+    t = {key: escape(value) for key, value in copy.items()}
+    body = f"""
+    <div class="trial-intro">
+      <h1>{t['title']}</h1>
+      <p>{t['description']}</p>
+    </div>
+    <div class="trial-grid">
+      <div class="car">
+        <img src="{local_link(page, 'assets/volvo-demo.webp')}" width="1400" height="788" alt="">
+        <h2 dir="ltr">Volvo XC60</h2>
+        <dl>
+          <div><dt>{t['current']}</dt><dd dir="ltr" id="current">59 130 km</dd></div>
+          <div><dt>{t['previous']}</dt><dd dir="ltr" id="previous">59 130 km</dd></div>
+        </dl>
+      </div>
+      <div class="entry">
+        <form id="fill-up" autocomplete="off" hidden>
+          <div class="readings">
+            <label>{escape(ui['odometer'])} (km)
+              <input id="reading" inputmode="numeric" value="59650" dir="ltr" maxlength="8" required>
+            </label>
+            <label>{escape(ui['fuel'])} ({escape(ui['litres'])})
+              <input id="litres" inputmode="decimal" value="39" dir="ltr" maxlength="9" required>
+            </label>
+          </div>
+          <label class="tank"><input id="full" type="checkbox" checked>{t['full']}</label>
+          <div class="actions">
+            <button type="submit" class="button">{t['add']}</button>
+            <button type="reset">{t['reset']}</button>
+          </div>
+          <div role="status" id="result" data-partial="{t['partial']}" data-invalid="{t['invalid']}"
+               data-complete="{t['complete']}" data-cycle="{t['cycle']}" data-consumption="{t['consumption']}"></div>
+          <p class="note">{t['privacy']}</p>
+        </form>
+        <a href="{local_link(page, 'index.html')}#fill-up-demo">{t['video']} →</a>
+      </div>
+    </div>
+    <div class="setup">
+      <h2>{t['setup']}</h2>
+      {actions(lang, page, ui, demo=False)}
+    </div>
+    <script defer src="{local_link(page, 'assets/fill-up.js')}"></script>
+    """
+    return document(lang, page, copy["title"], copy["description"], ui, paths, selector, body, "trial")
+
+
 def article(lang, topic, content, paths):
     locale = content[lang]
     ui = locale["ui"]
@@ -144,7 +221,7 @@ def article(lang, topic, content, paths):
         original = re.sub(r'<link rel="alternate"[^>]+>', alternate_links(paths), original)
         original = re.sub(r"<nav>.*?</nav>", lambda _: menu, original, count=1)
         navigation = f'<h2>{escape(ui["related"])}</h2><ul>{related}</ul>'
-        return original.replace('      <div class="actions">', f'      {navigation}\n      <div class="actions">')
+        return original.replace("<!-- guide-actions -->", navigation + actions(lang, page, ui))
     chunks = [
         f'<h1>{escape(entry["title"])}</h1>',
         f'<p class="intro">{escape(entry["description"])}</p>',
@@ -153,15 +230,17 @@ def article(lang, topic, content, paths):
         chunks.append(calculator(page, ui))
     if topic == "log":
         chunks.append(f'<p><a class="button" href="{local_link(page, csv_path(lang))}" download>{escape(ui["download"])}</a></p>')
+    if topic == "compare":
+        guide = "integrations.ru.md" if lang == "ru" else "integrations.md#lubelogger"
+        chunks.append(f'<p><a href="{REPO}/blob/main/docs/{guide}">{escape(ui["importGuide"])} →</a></p>')
     for part in entry["sections"]:
         chunks.append(f'<h2>{escape(part["heading"])}</h2>')
         chunks.extend(f"<p>{escape(paragraph)}</p>" for paragraph in part["paragraphs"])
     if topic in SOURCES:
         source_links = " · ".join(f'<a href="{url}">{name}</a>' for name, url in SOURCES[topic])
         chunks.append(f'<h2>{escape(ui["sources"])}</h2><p>{source_links}</p>')
+    chunks.append(actions(lang, page, ui))
     chunks.append(f'<h2>{escape(ui["related"])}</h2><ul>{related}</ul>')
-    install = "container-image.ru.md" if lang == "ru" else "container-image.md"
-    chunks.append(f'<p><a class="button" href="{REPO}/blob/main/docs/{install}">{escape(ui["install"])}</a></p>')
     chunks.append('<p class="note" lang="en">Vibecoded with love ❤️</p>')
     return document(lang, page, entry["title"], entry["description"], ui, paths, menu, "\n".join(chunks))
 
@@ -174,7 +253,11 @@ def guides():
     alternates = {"index.html": {}}
     downloads = {}
     indexes = {lang: index_path(lang) for lang in LOCALES}
+    demos = {lang: demo_path(lang) for lang in LOCALES}
+    copy = loads((SITE / "demo.json").read_text(encoding="utf-8"))
     for lang in LOCALES:
+        pages[demos[lang]] = demo_page(lang, content, demos, copy[lang])
+        alternates[demos[lang]] = demos
         ui = content[lang]["ui"]
         page = indexes[lang]
         entries = content[lang]["articles"]
@@ -183,8 +266,8 @@ def guides():
             f'<p>{escape(entry["description"])}</p></li>'
             for key, entry in entries.items()
         )
-        body = f'<h1>{escape(ui["articles"])}</h1><ul class="guide-index">{links}</ul>'
-        pages[page] = document(lang, page, ui["articles"], entries["log"]["description"], ui,
+        body = f'<h1>{escape(ui["guideTitle"])}</h1>{actions(lang, page, ui)}<ul class="guide-index">{links}</ul>'
+        pages[page] = document(lang, page, ui["guideTitle"], ui["guideDescription"], ui,
                                indexes, language_menu(page, ui, indexes, content, lang), body)
         alternates[page] = indexes
         for topic in TOPICS:

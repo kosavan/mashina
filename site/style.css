@@ -66,3 +66,106 @@
 .fuel-tool output {
   font-weight: 700;
 }
+
+/* The public trial shares the application’s fictional vehicle and stays local. */
+.landing, .trial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.landing { padding-block: 3rem 4rem; }
+.landing h1 { font-size: clamp(46px, 6.3vw, 84px); }
+.landing .actions, .trial .actions { gap: .75rem 1.25rem; }
+.landing a:not(.button, .hero-car), .trial a:not(.button), .paths a { text-decoration-color: #72796b; }
+.landing a:hover, .trial a:hover, .paths a:hover { text-decoration-color: var(--accent); }
+.hero-car, .car {
+  display: block;
+  background: #191c18;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  text-decoration: none;
+}
+.hero-car:hover { border-color: var(--accent); }
+.hero-car img, .car img { width: 100%; height: auto; display: block; }
+.hero-car span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 1.4rem;
+  padding: 1rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.hero-car small { color: var(--muted); font-weight: 400; }
+.hero-car span:last-child {
+  border-top: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 1rem;
+}
+.paths {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 2rem;
+  margin-bottom: 2.5rem;
+  border-block: 1px solid var(--line);
+}
+.paths h2 { font-size: 1.2rem; margin: 0 0 .65rem; letter-spacing: -.025em; }
+.paths a { font-size: .95rem; color: var(--muted); }
+.locale { padding: 0; border: 0; }
+.locale summary { font-size: 1rem; padding-block: .6rem; }
+.trial { max-width: 980px; margin: 2rem auto 4rem; overflow-wrap: anywhere; }
+.trial-intro h1 { font-size: clamp(38px, 5vw, 66px); margin: 0; }
+.trial-intro p { font-size: 1.1rem; max-width: 44rem; color: var(--muted); }
+.trial-grid { margin-block: 2rem; }
+.car h2 { font-size: 1.6rem; margin: 1.25rem 1.35rem 1rem; }
+.car dl, .readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.car dl { margin: 0 1.35rem 1.25rem; }
+.car dt { font-size: .84rem; color: var(--muted); }
+.car dd { margin: .2rem 0 0; font-size: 1.16rem; font-weight: 650; color: var(--accent); }
+.readings label { display: grid; align-content: space-between; gap: .4rem; color: var(--muted); }
+.readings input {
+  font: inherit;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  width: 100%;
+  padding: .8rem 1rem;
+  border: 1px solid #73786e;
+  border-radius: 12px;
+  background: #191c18;
+  color: var(--ink);
+}
+.tank { display: flex; align-items: center; gap: .6rem; min-height: 48px; margin-top: .6rem; }
+.tank input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); margin: 0; }
+.trial button { cursor: pointer; border: 0; font: inherit; font-weight: 700; min-height: 44px; }
+.trial button[type=reset] { color: var(--muted); background: transparent; padding: 0; }
+.trial :is(input, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.trial .actions { margin-top: 1rem; }
+#result:not(:empty) { padding-block-start: 1rem; margin-top: 1.25rem; border-top: 1px solid var(--line); scroll-margin-block-end: 4rem; }
+#result bdi { display: block; margin-bottom: .45rem; color: var(--muted); }
+#result strong { display: block; color: var(--accent); font-size: 1.65rem; line-height: 1.2; }
+.setup { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.setup h2 { font-size: 1.45rem; margin: 0; }
+.cost-guide { overflow-wrap: anywhere; }
+[lang=ar] :is(h1, h2), [lang=hi] :is(h1, h2) { letter-spacing: normal; line-height: 1.4; }
+@media (max-width: 800px) {
+  .landing, .trial-grid { grid-template-columns: minmax(0, 1fr); }
+  .landing { padding-block: 1rem 2rem; gap: 1rem; }
+  .paths { flex-direction: column; }
+  header:has(.locale) { flex-direction: row; align-items: center; min-height: 64px; padding-block: .7rem; flex-wrap: wrap; }
+  .trial { margin: 1rem auto 2.5rem; }
+  .trial-intro p { font-size: 1rem; margin-bottom: 0; }
+  .trial-grid { margin-block: 1.25rem; gap: 1rem; }
+  .car { display: grid; grid-template-columns: 35% minmax(0, 1fr); border-radius: 14px; }
+  .car img { grid-row: span 2; height: 100%; object-fit: cover; }
+  .car h2 { font-size: 1.15rem; margin: .8rem; }
+  .car dl { display: grid; grid-template-columns: 1fr; margin: 0 .8rem .8rem; gap: .25rem; }
+  .car dd { font-size: 1rem; margin: 0; }
+  .car dt { font-size: .78rem; }
+  .readings { gap: .65rem; }
+  .readings input { padding: .6rem; }
+  .actions { gap: 1rem; }
+}

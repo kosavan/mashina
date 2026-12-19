@@ -6,6 +6,8 @@
 
 Deutsch · [English](README.md) · [Russisch](README.ru.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update](docs/updating.de.md)
 
+**[Tankvorgang ohne Installation ausprobieren](https://kosavan.github.io/mashina/guides/de/demo.html)** · [Video ansehen](https://kosavan.github.io/mashina/#fill-up-demo) · [LubeLogger-Import und Home Assistant (Englisch)](docs/integrations.md)
+
 MASHINA ist ein quelloffenes, selbst gehostetes Fahrzeugtagebuch für Wartung,
 Reparaturen, Kilometerstände, Tankvorgänge und Ausgaben. Deine Daten und Dateien
 bleiben auf deinem Server. Die mobile Oberfläche bietet ein installierbares PWA,

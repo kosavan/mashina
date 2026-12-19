@@ -6,6 +6,11 @@
       "languages": "Choose a language",
       "skip": "Skip to content",
       "install": "Install MASHINA",
+      "tryDemo": "Try a fill-up",
+      "star": "Star on GitHub",
+      "importGuide": "Import a LubeLogger CSV",
+      "guideTitle": "Car costs, maintenance and fuel economy",
+      "guideDescription": "Calculate fuel consumption, plan maintenance and track running costs with a downloadable vehicle logbook template.",
       "related": "Related articles",
       "calculate": "Calculate",
       "distance": "Distance",
@@ -124,6 +129,13 @@
             "paragraphs": [
               "Export and keep the originals. Test a few fuel and service entries and check dates, distance units, currencies, attachments and totals before switching. Self-hosting means you manage updates and backups."
             ]
+          },
+          {
+            "heading": "How to switch from LubeLogger to MASHINA",
+            "paragraphs": [
+              "Back up MASHINA. Export one vehicle and one record type per UTF-8 CSV file, up to 1,000 rows and 2 MiB each. Under Maintenance → Import, select the vehicle and file. If you don’t see “Import from LubeLogger”, check that the column headers include Date and Cost.",
+              "MASHINA recognises fill-ups by the FuelConsumed column. For other files, choose maintenance or expense. Check the preview before confirming, especially if you use US or imperial gallons. The preset skips EV charging, supplies, attachments and custom fields."
+            ]
           }
         ]
       },
@@ -154,6 +166,11 @@
       "languages": "Выбрать язык",
       "skip": "Перейти к содержанию",
       "install": "Установить MASHINA",
+      "tryDemo": "Попробовать заправку",
+      "star": "Поставить звезду на GitHub",
+      "importGuide": "Импорт CSV из LubeLogger",
+      "guideTitle": "Расходы на автомобиль, ТО и расход топлива",
+      "guideDescription": "Рассчитайте расход топлива, составьте график ТО и скачайте шаблон бортжурнала для учёта расходов на автомобиль.",
       "related": "Другие статьи",
       "calculate": "Рассчитать",
       "distance": "Расстояние",
@@ -272,6 +289,13 @@
             "paragraphs": [
               "Сделайте экспорт и сохраните оригинал. На нескольких записях проверьте пробег, даты, валюту, сумму и доступность вложений. Установка на своём сервере предполагает, что обновлениями и резервными копиями управляете вы."
             ]
+          },
+          {
+            "heading": "Как перейти с LubeLogger на MASHINA",
+            "paragraphs": [
+              "Сделайте резервную копию MASHINA. Выгружайте каждый тип записей одной машины в отдельный CSV в кодировке UTF-8, до 1 000 строк и 2 МиБ на файл. В разделе «Обслуживание → Импорт» выберите машину и файл. Если кнопки «Импорт из LubeLogger» нет, проверьте, есть ли столбцы Date и Cost.",
+              "По столбцу FuelConsumed MASHINA распознаёт заправки. Для остальных файлов выберите «Обслуживание» или «Расход». До подтверждения сверьте результат пересчёта, особенно если в файле указаны американские или британские галлоны. Профиль не переносит зарядки электромобилей, складские запасы, вложения и дополнительные поля."
+            ]
           }
         ]
       },
@@ -302,6 +326,11 @@
       "languages": "Sprache wählen",
       "skip": "Zum Inhalt",
       "install": "MASHINA installieren",
+      "tryDemo": "Tankvorgang ausprobieren",
+      "star": "Stern auf GitHub vergeben",
+      "importGuide": "CSV aus LubeLogger importieren",
+      "guideTitle": "Autokosten, Wartung und Kraftstoffverbrauch",
+      "guideDescription": "Berechne den Verbrauch, plane die Wartung und lade eine Vorlage für dein Autotagebuch herunter, um die laufenden Kosten im Blick zu behalten.",
       "related": "Weitere Ratgeber",
       "calculate": "Berechnen",
       "distance": "Strecke",
@@ -420,6 +449,13 @@
             "paragraphs": [
               "Sichere die Originaldateien. Prüfe an wenigen Einträgen Datum, Kilometerstand, Währung, Summe und Anhänge. Beim Selbsthosting bist du für Updates und Sicherungen verantwortlich."
             ]
+          },
+          {
+            "heading": "Von LubeLogger zu MASHINA wechseln",
+            "paragraphs": [
+              "Erstelle zuerst eine Sicherung von MASHINA. Exportiere für jedes Fahrzeug und jede Eintragsart eine eigene UTF-8-CSV-Datei mit höchstens 1.000 Zeilen und 2 MiB. Wähle beim Import das Fahrzeug und die Datei aus. Fehlt die Schaltfläche „Import from LubeLogger“, prüfe, ob die Spalten Date und Cost vorhanden sind.",
+              "MASHINA erkennt Tankvorgänge an der Spalte FuelConsumed. Wähle für andere Dateien Wartung oder Ausgabe. Prüfe vor dem Bestätigen die Vorschau, besonders die Umrechnung von US- oder britischen Gallonen. Das Importprofil übernimmt keine Ladevorgänge, Lagerbestände, Anhänge oder benutzerdefinierten Felder."
+            ]
           }
         ]
       },
@@ -450,6 +486,11 @@
       "languages": "Choisir la langue",
       "skip": "Aller au contenu",
       "install": "Installer MASHINA",
+      "tryDemo": "Simuler un plein",
+      "star": "Mettre une étoile sur GitHub",
+      "importGuide": "Importer un CSV de LubeLogger",
+      "guideTitle": "Budget auto, entretien et consommation",
+      "guideDescription": "Calculez votre consommation de carburant, planifiez l’entretien et téléchargez un modèle de carnet de bord pour suivre vos frais.",
       "related": "Autres guides",
       "calculate": "Calculer",
       "distance": "Distance",
@@ -568,6 +609,13 @@
             "paragraphs": [
               "Gardez les exports d’origine. Vérifiez dates, unités, devises et pièces jointes sur quelques entrées. Avec un serveur personnel, vous gérez aussi les mises à jour et les sauvegardes."
             ]
+          },
+          {
+            "heading": "Passer de LubeLogger à MASHINA",
+            "paragraphs": [
+              "Sauvegardez MASHINA. Exportez un fichier CSV en UTF-8 par véhicule et par type d’opération, dans la limite de 1 000 lignes et de 2 Mio par fichier. Sélectionnez le véhicule et le fichier à importer. Si le bouton « Import from LubeLogger » manque, vérifiez la présence des colonnes Date et Cost.",
+              "MASHINA reconnaît les pleins grâce à la colonne FuelConsumed. Pour les autres fichiers, choisissez l’entretien ou les dépenses. Vérifiez l’aperçu avant de confirmer, surtout la conversion des gallons américains ou impériaux. Ce profil exclut les recharges électriques, les stocks, les pièces jointes et les champs personnalisés."
+            ]
           }
         ]
       },
@@ -598,6 +646,11 @@
       "languages": "Elegir idioma",
       "skip": "Ir al contenido",
       "install": "Instalar MASHINA",
+      "tryDemo": "Simular una carga de combustible",
+      "star": "Dar una estrella en GitHub",
+      "importGuide": "Importar un CSV de LubeLogger",
+      "guideTitle": "Gastos del auto, mantenimiento y consumo",
+      "guideDescription": "Calcula el consumo de combustible, planifica el mantenimiento y descarga una plantilla para registrar los gastos del auto.",
       "related": "Otras guías",
       "calculate": "Calcular",
       "distance": "Distancia",
@@ -716,6 +769,13 @@
             "paragraphs": [
               "Guarda los archivos originales. Comprueba fechas, unidades, monedas y adjuntos con unas pocas entradas. Si instalas el servicio en tu servidor, las actualizaciones y las copias quedan a tu cargo."
             ]
+          },
+          {
+            "heading": "Cómo pasar de LubeLogger a MASHINA",
+            "paragraphs": [
+              "Haz una copia de seguridad de MASHINA. Exporta un archivo CSV en UTF-8 por vehículo y tipo de registro, con un máximo de 1000 filas y 2 MiB por archivo. Elige el vehículo y el archivo que quieres importar. Si no ves «Import from LubeLogger», comprueba que existan las columnas Date y Cost.",
+              "MASHINA reconoce los registros de combustible por la columna FuelConsumed. Para los demás archivos, elige mantenimiento o gasto. Revisa la vista previa antes de confirmar, sobre todo si usas galones estadounidenses o imperiales. Este perfil excluye las recargas eléctricas, el inventario, los adjuntos y los campos personalizados."
+            ]
           }
         ]
       },
@@ -746,6 +806,11 @@
       "languages": "भाषा चुनें",
       "skip": "सामग्री पर जाएँ",
       "install": "MASHINA इंस्टॉल करें",
+      "tryDemo": "ईंधन भरने की एंट्री आज़माएँ",
+      "star": "GitHub पर स्टार दें",
+      "importGuide": "LubeLogger से CSV इम्पोर्ट करें",
+      "guideTitle": "कार का खर्च, सर्विस और माइलेज",
+      "guideDescription": "ईंधन की खपत का हिसाब लगाएँ, सर्विस की योजना बनाएँ और खर्च दर्ज करने के लिए कार लॉगबुक का टेम्पलेट डाउनलोड करें।",
       "related": "अन्य गाइड",
       "calculate": "गणना करें",
       "distance": "दूरी",
@@ -864,6 +929,13 @@
             "paragraphs": [
               "मूल एक्सपोर्ट संभालें। पहले कुछ रिकॉर्ड में तारीख, दूरी, मुद्रा, रकम और फ़ाइलें जाँचें। अपने सर्वर पर अपडेट और बैकअप की ज़िम्मेदारी आपकी होती है।"
             ]
+          },
+          {
+            "heading": "LubeLogger से MASHINA में रिकॉर्ड कैसे लाएँ",
+            "paragraphs": [
+              "पहले MASHINA का बैकअप लें। हर गाड़ी के हर तरह के रिकॉर्ड को अलग UTF-8 CSV फ़ाइल में एक्सपोर्ट करें। एक फ़ाइल में अधिकतम 1,000 पंक्तियाँ और 2 MiB डेटा हो सकता है। इम्पोर्ट के लिए गाड़ी और फ़ाइल चुनें। अगर “Import from LubeLogger” नहीं दिखता, तो देखें कि फ़ाइल में Date और Cost कॉलम हैं या नहीं।",
+              "MASHINA, FuelConsumed कॉलम से ईंधन भरने की एंट्री पहचानता है। बाकी फ़ाइलों के लिए सर्विस या खर्च चुनें। पुष्टि से पहले प्रीव्यू में मान जाँचें, खासकर अगर मात्रा अमेरिकी या ब्रिटिश गैलन में है। इस विकल्प से ईवी चार्जिंग, स्टॉक, अटैचमेंट और कस्टम फ़ील्ड इम्पोर्ट नहीं होते।"
+            ]
           }
         ]
       },
@@ -894,6 +966,11 @@
       "languages": "اختيار اللغة",
       "skip": "انتقل إلى المحتوى",
       "install": "تثبيت MASHINA",
+      "tryDemo": "جرّب تسجيل تعبئة الوقود",
+      "star": "امنح المشروع نجمة على GitHub",
+      "importGuide": "استيراد ملف CSV من LubeLogger",
+      "guideTitle": "تكاليف السيارة وصيانتها واستهلاك الوقود",
+      "guideDescription": "احسب استهلاك الوقود وخطّط لمواعيد الصيانة ونزّل نموذج سجل السيارة لمتابعة النفقات.",
       "related": "أدلة أخرى",
       "calculate": "احسب",
       "distance": "المسافة",
@@ -1012,6 +1089,13 @@
             "paragraphs": [
               "احتفظ بالملفات الأصلية. اختبر بضعة قيود وتحقق من التواريخ والوحدات والعملات والمرفقات. عند تشغيل التطبيق على خادمك تتولى التحديث والنسخ الاحتياطي."
             ]
+          },
+          {
+            "heading": "نقل سجلاتك من LubeLogger إلى MASHINA",
+            "paragraphs": [
+              "أنشئ نسخة احتياطية من MASHINA. صدّر لكل سيارة ولكل نوع من السجلات ملف CSV منفصلًا بترميز UTF-8، بحد أقصى 1000 صف و2 MiB لكل ملف. اختر السيارة والملف عند الاستيراد. إذا لم يظهر زر «Import from LubeLogger»، فتحقق من وجود العمودين Date وCost.",
+              "يتعرّف MASHINA على تعبئات الوقود من خلال عمود FuelConsumed. اختر الصيانة أو النفقات للملفات الأخرى. راجع المعاينة قبل التأكيد، خصوصًا عند التحويل من الغالون الأمريكي أو البريطاني. لا يشمل هذا الخيار شحن السيارات الكهربائية أو المخزون أو المرفقات أو الحقول المخصصة."
+            ]
           }
         ]
       },
@@ -1042,6 +1126,11 @@
       "languages": "选择语言",
       "skip": "跳到正文",
       "install": "安装 MASHINA",
+      "tryDemo": "试记一次加油",
+      "star": "在 GitHub 上点星",
+      "importGuide": "导入 LubeLogger 的 CSV 文件",
+      "guideTitle": "用车成本、保养与油耗指南",
+      "guideDescription": "使用油耗计算器，制定保养计划，下载车辆日志模板，记录日常用车开支。",
       "related": "相关阅读",
       "calculate": "计算",
       "distance": "行驶距离",
@@ -1159,6 +1248,13 @@
             "heading": "迁移前核对",
             "paragraphs": [
               "保留原始导出文件。先选几条校验日期、里程单位、币种和附件。自托管时需要自行更新和管理备份。"
+            ]
+          },
+          {
+            "heading": "如何将记录从 LubeLogger 迁移到 MASHINA",
+            "paragraphs": [
+              "先备份 MASHINA。按车辆和记录类型分别导出 UTF-8 编码的 CSV 文件，每个文件最多 1,000 行，大小不超过 2 MiB。导入时选择车辆和文件。如果没有看到“Import from LubeLogger”按钮，请确认表头中包含 Date 和 Cost 两列。",
+              "MASHINA 通过 FuelConsumed 列识别加油记录。其他文件请选择保养或支出类型。确认前请核对预览结果，尤其要区分美制加仑和英制加仑。此导入方式不支持电动车充电记录、库存、附件和自定义字段。"
             ]
           }
         ]

@@ -22,19 +22,45 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header><a class="wordmark" href="./" aria-label="MASHINA home">MASHINA<span>●</span></a><nav aria-label="Main"><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/kosavan/mashina">GitHub ↗</a></nav></header>
+  <header><a class="wordmark" href="./" aria-label="MASHINA home">MASHINA<span>●</span></a><nav aria-label="Main"><a href="#install">Install</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/kosavan/mashina">GitHub ↗</a></nav></header>
   <main id="main">
-    <section class="hero">
+    <section class="hero landing">
+      <div>
       <p class="eyebrow">SELF-HOSTED VEHICLE LOGBOOK</p>
-      <h1>Your garage.<br>Your history.<br><em>Your server.</em></h1>
-      <p class="intro">Remember every oil change. Understand every expense. Keep your car’s maintenance history in a beautiful, private app you host yourself.</p>
-      <div class="actions"><a class="button" href="https://github.com/kosavan/mashina#self-host-in-a-few-commands">Install MASHINA</a><a href="https://github.com/kosavan/mashina">Star on GitHub</a><a href="https://github.com/kosavan/mashina/blob/main/README.ru.md" lang="ru">Читать по-русски</a></div>
-      <p class="note">MIT licensed · Docker · 8 interface languages · No required cloud</p>
-      <p><a href="#vehicle-logbook-guide">Vehicle logbook guide</a> · <a href="#vehicle-logbook-guide-ru" lang="ru">Гайд на русском</a></p>
-      <p><a href="car-cost.html">Calculate your running costs</a> · <a href="stoimost-vladeniya.html" lang="ru">Посчитать расходы на автомобиль</a></p>
-      <p><a href="guides/en/index.html">Vehicle guides in eight languages</a></p>
+      <h1>Your garage.<br><em>Your server.</em></h1>
+      <p class="intro">Log a fill-up offline. Find the last oil change. See what each kilometre costs. Keep the records and receipts on your own server.</p>
+      <div class="actions">
+        <a class="button" href="guides/en/demo.html">Try a fill-up</a>
+        <a href="#fill-up-demo">Watch 20 seconds</a>
+        <a href="https://github.com/kosavan/mashina">Star on GitHub</a>
+      </div>
+      <p class="note">Fictional data · No sign-in or installation for the example</p>
+      <p><a href="guides/ru/demo.html" lang="ru">Попробовать на русском</a> · <a href="guides/en/index.html">Guides in 8 languages</a></p>
+      </div>
+      <a class="hero-car" href="guides/en/demo.html">
+        <img src="assets/volvo-demo.webp" width="1400" height="788" fetchpriority="high" alt="">
+        <span>Volvo XC60 <small>59,130 km</small></span>
+        <span>Log the next fill-up <b aria-hidden="true">→</b></span>
+      </a>
     </section>
-    <figure class="showcase"><img src="assets/mashina-overview.png" alt="MASHINA mobile interface showing vehicle records, costs and maintenance" fetchpriority="high"><figcaption>Actual product screens. All vehicles and records shown are fictional demo data.</figcaption></figure>
+    <div class="paths" id="install">
+      <div>
+        <h2>Run your own garage</h2>
+        <a href="https://github.com/kosavan/mashina/blob/main/docs/container-image.md">Install with Docker</a> ·
+        <a href="https://github.com/kosavan/mashina/blob/main/docs/standalone.md">Linux, macOS or Windows</a>
+      </div>
+      <div>
+        <h2>Bring your history</h2>
+        <a href="https://github.com/kosavan/mashina/blob/main/docs/integrations.md#lubelogger">Import a LubeLogger CSV</a> ·
+        <a href="guides/en/self-hosted-lubelogger-alternatives.html">Compare apps</a>
+      </div>
+      <div>
+        <h2>Connect Home Assistant</h2>
+        <a href="https://github.com/kosavan/mashina/blob/main/docs/integrations.md#home-assistant">Set up six sensors per car</a> ·
+        <a href="https://github.com/kosavan/mashina/blob/main/docs/mashina-card.yaml">Dashboard YAML</a>
+      </div>
+    </div>
+    <figure class="showcase"><img src="assets/mashina-overview.png" alt="MASHINA mobile interface showing vehicle records, costs and maintenance" loading="lazy"><figcaption>Actual product screens. All vehicles and records shown are fictional demo data.</figcaption></figure>
     <section id="features"><p class="eyebrow">ONE PLACE FOR THE WHOLE STORY</p><h2>From the first fill-up<br>to the next service.</h2>
       <div class="features"><article><span>01 / RECORD</span><h3>A history you can find</h3><p>Log service, repairs, parts, fuel and odometer readings. Keep receipts and vehicle documents alongside the records they explain.</p></article><article><span>02 / UNDERSTAND</span><h3>Know where it goes</h3><p>Review expenses by vehicle, category and period. Calculate full-to-full fuel consumption from recorded measurements.</p></article><article><span>03 / MAINTAIN</span><h3>Keep the next job in view</h3><p>Set date and mileage reminders. Track tire mounting and tread measurements, and document body damage and repairs.</p></article></div>
     </section>
@@ -44,12 +70,12 @@
       <details><summary>How do I remember when I last changed my oil?</summary><p>Record each oil change as a service entry. Search your vehicle’s history for it to see the recorded date, mileage, parts and cost. Add a date or mileage reminder based on your vehicle’s service schedule.</p></details>
       <details><summary>Is MASHINA an alternative to vehicle maintenance apps?</summary><p>Yes, if you want to run your own vehicle logbook. It combines service history, mileage, fuel and expenses in a mobile-friendly interface. You manage installation, HTTPS and backups yourself.</p></details>
       <details><summary>How does it compare with LubeLogger?</summary><p>Both track vehicle maintenance and fuel on your own server. MASHINA uses React, FastAPI and SQLite, with a phone-oriented PWA and an isolated demo inside your installation. LubeLogger offers Docker and a standalone Windows executable, plus a hosted demo. Both use the MIT license. Compare their current documentation and try their workflows; this is not a claim that either has every feature of the other.</p><p><a href="https://github.com/hargata/lubelog">LubeLogger’s repository and documentation ↗</a></p></details>
-      <details><summary>Can I try it without adding personal data?</summary><p>After installation, choose “Explore the demo garage” on the welcome screen. The fictional garage uses a separate temporary database and files. This website is a product introduction, not a hosted instance of your garage.</p></details>
+      <details><summary>Can I try it without adding personal data?</summary><p><a href="guides/en/demo.html">Try a full or partial fill-up</a> in a browser-only example. For the complete interface, choose “Explore the demo garage” after installation. The fictional garage uses a separate temporary database and files.</p></details>
       <details><summary>Is MASHINA free and open source?</summary><p>MASHINA’s own code is available under the MIT license. You provide the hosting. Third-party components retain their own licenses.</p></details>
     </section>
     <section class="privacy" id="vehicle-logbook-guide" aria-labelledby="guide-title">
       <h2 id="guide-title">How to keep a vehicle logbook on your own server</h2>
-      <p><a href="#vehicle-logbook-guide-ru" lang="ru">Читать на русском</a></p>
+      <p><a href="car-cost.html">Calculate your running costs</a> · <a href="#vehicle-logbook-guide-ru" lang="ru">Читать на русском</a></p>
       <p>A useful logbook answers three questions. When was the last oil change? How much did the car cost this month? What needs doing next? MASHINA puts those answers in the same garage.</p>
       <ol>
         <li><strong>Set up MASHINA.</strong> Use the pre-built Docker image on a home server, or use the standalone installation on Linux, macOS or Windows. Open the demo garage after setup to try the workflows with fictional records.</li>
@@ -62,7 +88,7 @@
     </section>
     <section class="privacy" id="vehicle-logbook-guide-ru" lang="ru" aria-labelledby="guide-title-ru">
       <h2 id="guide-title-ru">Как вести бортжурнал автомобиля на своём сервере</h2>
-      <p><a href="#vehicle-logbook-guide" lang="en">Read in English</a></p>
+      <p><a href="stoimost-vladeniya.html">Посчитать расходы на автомобиль</a> · <a href="https://github.com/kosavan/mashina/blob/main/README.ru.md">О проекте</a> · <a href="#vehicle-logbook-guide" lang="en">Read in English</a></p>
       <p>Когда меняли масло? Сколько ушло на машину за месяц? Что пора обслужить? В MASHINA заправки, расходы и история ТО хранятся в одном гараже.</p>
       <ol>
         <li><strong>Установите MASHINA.</strong> На домашнем сервере можно запустить готовый Docker-образ. Для Linux, macOS и Windows есть установка без Docker. После запуска откройте демогараж и попробуйте приложение на вымышленных записях.</li>
@@ -77,6 +103,7 @@
       <h2>Log a fill-up from your phone</h2>
       <p>Enter the odometer, amount and volume, then open fuel analytics to see the completed full-tank cycle.</p>
       <p lang="ru">Запишите пробег, сумму и объём топлива. В аналитике появится завершённый цикл от полного бака до полного.</p>
+      <p><a href="guides/en/demo.html">Try the calculation</a> · <a href="guides/ru/demo.html" lang="ru">Попробовать расчёт</a></p>
       <figure>
         <video width="450" height="800" controls playsinline preload="none" poster="assets/fill-up-demo.webp" aria-label="Mobile fill-up and fuel analytics in the MASHINA demo garage" src="assets/fill-up-demo.mp4"></video>
         <figcaption>Actual MASHINA interface with fictional demo records. <a href="assets/fill-up-demo.mp4">Download the video</a></figcaption>

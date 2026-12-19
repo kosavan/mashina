@@ -3,8 +3,15 @@
 </p>
 
 <p align="center">
-  <strong>Ваш гараж. Ваша история. Ваш сервер.</strong><br />
-  Персональный дом для автомобилей, расходов, заправок и обслуживания.
+  <strong>Бортжурнал на своём сервере с записью без интернета.</strong><br />
+  Записывайте ТО, заправки и расходы с телефона. История и чеки остаются у вас.
+</p>
+
+<p align="center">
+  <strong><a href="https://kosavan.github.io/mashina/guides/ru/demo.html">Попробовать заправку без установки</a></strong> ·
+  <a href="https://kosavan.github.io/mashina/#fill-up-demo">Видео за 20 секунд</a> ·
+  <a href="docs/container-image.ru.md">Установить с Docker</a> ·
+  <a href="docs/standalone.ru.md">Запустить без Docker</a>
 </p>
 
 <p align="center">
@@ -15,9 +22,13 @@
   <a href="docs/testing-release.ru.md">Установка и проверка на Mac / Windows</a>
 </p>
 
-![MASHINA: записывайте, понимайте расходы и обслуживайте автомобили. Реальный интерфейс с изолированными вымышленными данными.](docs/assets/ru/mashina-overview.png)
+**Переезжаете с LubeLogger?** [Проверьте CSV перед импортом](docs/integrations.ru.md). **Пользуетесь Home Assistant?** [Подключите шесть датчиков на автомобиль](docs/integrations.ru.md#home-assistant) или [возьмите готовую карточку](docs/mashina-card.yaml).
 
-[Посмотреть демонстрацию заправки с телефона](https://kosavan.github.io/mashina/#fill-up-demo) · [Посчитать расходы на автомобиль](https://kosavan.github.io/mashina/stoimost-vladeniya.html) · [Поставить звезду на GitHub](https://github.com/kosavan/mashina)
+![MASHINA — реальные экраны с вымышленными данными демогаража.](docs/assets/ru/mashina-overview.png)
+
+[Посчитать расходы на автомобиль](https://kosavan.github.io/mashina/stoimost-vladeniya.html) · [Сравнить бортжурналы](https://kosavan.github.io/mashina/guides/ru/self-hosted-lubelogger-alternatives.html)
+
+Если бортжурнал вам подходит, нажмите **Star** вверху страницы GitHub, чтобы легко найти проект снова.
 
 MASHINA — приложение с открытым кодом для самостоятельного размещения: журнал
 обслуживания автомобиля, ремонтов, пробега, заправок и расходов. Мобильный интерфейс,

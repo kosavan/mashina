@@ -5,10 +5,37 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGLISH = [ROOT / "README.md", ROOT / "ROADMAP.md", *sorted((ROOT / "docs").glob("*.md"))]
+REPOSITORY = "https://github.com/kosavan/mashina"
+
+
+def container_guide_errors(docs: Path) -> list[str]:
+    # Source versions can advance before publication. Use stable release links
+    # recorded in the roadmap, which are also available in shallow CI checkouts.
+    roadmap = (docs / "roadmap.md").read_text(encoding="utf-8-sig")
+    releases = re.findall(rf"\]\({re.escape(REPOSITORY)}/releases/tag/v(\d+\.\d+\.\d+)\)", roadmap)
+    if not releases:
+        return ["docs/roadmap.md: missing link to the published stable release"]
+    version = max(releases, key=lambda value: tuple(map(int, value.split("."))))
+    expected_links = (
+        f"{REPOSITORY}/releases/tag/v{version}",
+        f"{REPOSITORY}/releases/download/v{version}/compose.registry.yml",
+        f"{REPOSITORY}/blob/v{version}/.env.example",
+    )
+    image = f"MASHINA_IMAGE=ghcr.io/kosavan/mashina:{version}"
+    errors = []
+    for name in ("container-image.md", "container-image.ru.md"):
+        content = (docs / name).read_text(encoding="utf-8-sig")
+        for link in expected_links:
+            if f"]({link})" not in content:
+                errors.append(f"docs/{name}: expected {link}")
+        assignments = re.findall(r"^\s*(MASHINA_IMAGE=\S+)\s*$", content, re.MULTILINE)
+        if assignments != [image]:
+            errors.append(f"docs/{name}: expected a single {image} line")
+    return errors
 
 
 def check():
-    errors = []
+    errors = container_guide_errors(ROOT / "docs")
     for path in ENGLISH:
         if path.name.endswith(".ru.md"):
             continue
@@ -25,7 +52,7 @@ def check():
                 errors.append(f"{path.relative_to(ROOT)}: missing local link {link}")
     if errors:
         raise SystemExit("\n".join(errors))
-    print("English user guides: no Cyrillic; local links resolve.")
+    print("English guide language, local links and both published image guides verified.")
 
 
 if __name__ == "__main__":

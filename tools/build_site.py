@@ -1,5 +1,4 @@
 """Build only the explicit, public site bundle."""
-from pathlib import Path
 import shutil
 
 from site_guides import PUBLIC_ASSETS, ROOT, SITE, guides, sitemap
@@ -17,12 +16,14 @@ def build(output):
         dst.write_text(html, encoding="utf-8")
     for filename, content in downloads.items():
         (output / filename).write_text(content, encoding="utf-8-sig", newline="")
-    for name in ("style.css", ".nojekyll", "assets/fuel-calculator.js"):
+    for name in ("style.css", ".nojekyll"):
         dst = output / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SITE / name, dst)
     for filename, source in PUBLIC_ASSETS.items():
-        shutil.copyfile(ROOT / "docs/assets" / source, output / filename)
+        dst = output / filename
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / source, dst)
     (output / "sitemap.xml").write_text(sitemap(pages), encoding="utf-8")
     print(f"Built {len(pages)} HTML pages and {len(downloads)} CSV templates.")
 

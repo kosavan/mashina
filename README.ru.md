@@ -13,7 +13,7 @@
 
 **MASHINA** — автомобильный бортжурнал с открытым кодом. Запишите заправку с телефона, найдите последнюю замену масла и посмотрите, во сколько обходится каждая машина. История, фотографии и чеки хранятся на вашем сервере.
 
-[Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
+[1.22.0](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
 
 ## Пробная поездка
 

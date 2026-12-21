@@ -2,7 +2,7 @@
 
 Deutsch · [English](updating.md) · [Russisch](updating.ru.md) · [Einführung](../README.de.md)
 
-Verwende das Ziel-Tag **v1.12.0** aus den [Releases](https://github.com/kosavan/mashina/releases/tag/v1.12.0). Synchronisiere ausstehende Einträge vor dem Update. Prüfe nach dem Start Version 1.12.0 unter `/api/v1/health` und öffne die App erneut, während sie mit dem Server verbunden ist. Schema 007 bleibt erhalten.
+Verwende das Ziel-Tag **v1.22.0**, sobald es unter [Releases](https://github.com/kosavan/mashina/releases) verfügbar ist. Synchronisiere ausstehende Einträge vor dem Update. Prüfe nach dem Start Version 1.22.0 unter `/api/v1/health` und öffne die App erneut, während sie mit dem Server verbunden ist. Schema 007 bleibt erhalten.
 
 Die Befehle laufen im **bestehenden Installationsverzeichnis**. Bewahre `data`,
 die private `.env` und das vorherige Image auf. Führe keine Neueinrichtung durch,
@@ -64,7 +64,7 @@ Linux/macOS Terminal und Windows PowerShell:
 
 ```sh
 git fetch --tags origin
-git switch --detach v1.8.0
+git switch --detach v1.22.0
 docker compose build --pull
 docker compose up -d --no-build
 docker compose ps

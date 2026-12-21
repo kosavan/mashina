@@ -13,7 +13,7 @@
 
 **MASHINA** ist ein quelloffenes Fahrzeugtagebuch für deinen eigenen Server. Trage Tankvorgänge am Smartphone ein, schlage den letzten Ölwechsel nach und vergleiche die laufenden Kosten deiner Fahrzeuge. Belege, Fotos und Einträge bleiben bei dir.
 
-[Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
+[1.22.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
 
 ## Probefahrt
 

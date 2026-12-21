@@ -13,7 +13,7 @@
 
 **MASHINA** is an open-source, self-hosted vehicle maintenance tracker. Log a fill-up on your phone, check when the oil was last changed and see what each car costs to run. Your records, photos and receipts stay on your server.
 
-[Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
+[1.22.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
 
 ## Take a test drive
 

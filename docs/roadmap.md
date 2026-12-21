@@ -2,11 +2,11 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
-## 1.22.0 · Design preview, 21 December 2026
+## 1.22.0 · Garage redesign
 
-The preview retains the green Apex M identity. Local Unbounded headings, Onest text, translucent controls and a four-card summary tie the garage, vehicle profiles, analytics and reports together. Both themes are available. The [site](../site/index.html), guides and three GitHub introductions now share that typography. The Android preview builds with the updated connection screen and widget. iOS packaging, physical device checks and release CI are still pending.
+The garage brings vehicles, spending, distance and reminders together in four cards. Both themes keep the green Apex M identity, translucent controls and locally bundled Unbounded and Onest fonts. Vehicle pages, analytics, reports, the [site](../site/index.html), multilingual guides and three GitHub introductions share the new design. The Android connection screen and widget have also been updated.
 
-The [preview checks](release-validation-1.22.md) cover the standalone ZIP, a disposable Docker instance and the generated pages. Schema 007 is unchanged. The latest published release is 1.21.0.
+Schema 007 is unchanged. The [validation notes](release-validation-1.22.md) cover the standalone ZIP, an isolated Docker instance and the generated pages. Local iOS checks cover the project metadata and font names. Physical device checks remain open. [Release files for 1.22.0](https://github.com/kosavan/mashina/releases/tag/v1.22.0) are published only after CI passes on the exact source commit.
 
 ## 1.21.0 · Released 2026-12-17
 

@@ -1,6 +1,6 @@
-# MASHINA 1.22.0 design preview
+# MASHINA 1.22.0 release validation
 
-Prepared 21 December 2026 from the 1.21 code line. This build is for evaluation.
+Prepared 21 December 2026 from the 1.21 code line. These local checks cover the release candidate.
 [Update and rollback](updating.md) · [Roadmap](roadmap.md) · [Russian roadmap](roadmap.ru.md)
 
 ## Design decisions
@@ -26,7 +26,7 @@ reuse existing Radix components and chart interactions.
 | Packaging | The Windows ZIP booted, completed private setup and restored a backup in temporary storage using Python 3.14.11 and SQLite 3.55. A read-only Docker container running as UID 10001 passed backup, restore, restart and real PNG and PDF OCR tests. |
 | Mobile | Android preview packaging, signature and 26 server-address tests passed. iOS plist and static font names were checked. |
 
-## Boundaries
+## Local test environment
 
 The LAN demo uses separate temporary storage and an internal Docker network.
 The preview image reuses the locally available runtime with unchanged locked
@@ -35,6 +35,4 @@ The gateway serves the website and README previews separately. It opens a
 demo session with the light theme on the first visit. The normal application
 retains its own sign-in flow and theme preference.
 
-Public release requires exact-source CI, including the production Dockerfile.
-The Android preview uses a temporary signing identity. iOS compilation, release
-signing and physical phone checks remain pending.
+The [Actions runs](https://github.com/kosavan/mashina/actions) record the production Dockerfile checks, platform builds and iOS compilation separately. Only the local Android preview uses a temporary signing identity. The release APK must match the signing certificate from 1.21.0. The iOS archive requires signing. Physical phone checks remain pending.

@@ -2,7 +2,7 @@
 
 [English](discoverability.md) · Русский · [Роудмап](roadmap.ru.md)
 
-Подготовлено 12 октября 2026 года. Подготовка файлов не означает публикацию,
+Обновлено для MASHINA 1.22.0. Подготовка файлов не означает публикацию,
 индексацию или принятие каталогами. Попадание в выдачу и ответы ИИ не гарантируется.
 
 ## Подготовлено
@@ -23,8 +23,7 @@ FAQ, canonical, Open Graph, SoftwareApplication и sitemap. Сторонние �
 Topics: `self-hosted`, `car-maintenance`, `vehicle-maintenance`, `car-logbook`,
 `automotive`, `docker`, `pwa`, `fuel-consumption`. Сохраните другие полезные темы.
 Название MASHINA менять не нужно. После публикации Website:
-`https://kosavan.github.io/mashina/`. Для social preview подходит имеющийся обзор
-интерфейса с вымышленными данными. Файлы не меняют настройки аккаунта автоматически.
+`https://kosavan.github.io/mashina/`. Для публикации ссылки на репозиторий используйте [обложку 1.22.0](assets/en/mashina-overview.png) с вымышленными данными демогаража. Файлы не меняют настройки аккаунта автоматически.
 
 В Settings → Pages выберите GitHub Actions. Публикация запускается после успешного
 CI для той же версии main. В артефакт входят только явно разрешённые файлы,

@@ -79,10 +79,15 @@ function ViewPicker({
     </div>
   );
 }
-function Status({ record }: { record: Damage }) {
+function Status({ record, marker }: { record: Damage; marker?: number }) {
   return (
     <span className={`body-status body-status-${record.status}`}>
-      <span aria-hidden="true" />
+      <span
+        aria-hidden="true"
+        className={marker ? "body-reference" : undefined}
+      >
+        {marker}
+      </span>
       {tr(statusLabels[record.status])}
       {record.pending && (
         <CloudOff size={12} aria-label={tr("Ожидает синхронизации")} />
@@ -121,6 +126,11 @@ export default function BodyDamage({ vehicleId }: { vehicleId: string }) {
     vehicleId,
     filter,
   ).filter((item) => !parts.has(part) || item.panel === part);
+  const markerNumbers = new Map(
+    rows
+      .filter((item) => item.view === view)
+      .map((item, index) => [item.id, index + 1]),
+  );
   const record = all.find((r) => r.id === details);
   if (!car) return null;
   const canEdit = car.can_edit !== false;
@@ -278,7 +288,10 @@ export default function BodyDamage({ vehicleId }: { vehicleId: string }) {
                     }}
                   >
                     <div className="body-issue-top">
-                      <Status record={item} />
+                      <Status
+                        record={item}
+                        marker={markerNumbers.get(item.id)}
+                      />
                       <ArrowUpRight size={17} />
                     </div>
                     <strong>{item.title}</strong>

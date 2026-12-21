@@ -2,11 +2,17 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## 1.22.0 · Design preview, 21 December 2026
+
+The preview retains the green Apex M identity. Local Unbounded headings, Onest text, translucent controls and a four-card summary tie the garage, vehicle profiles, analytics and reports together. Both themes are available. The [site](../site/index.html), guides and three GitHub introductions now share that typography. The Android preview builds with the updated connection screen and widget. iOS packaging, physical device checks and release CI are still pending.
+
+The [preview checks](release-validation-1.22.md) cover the standalone ZIP, a disposable Docker instance and the generated pages. Schema 007 is unchanged. The latest published release is 1.21.0.
+
 ## 1.21.0 · Released 2026-12-17
 
 Implemented [quick entry and drafts, a personal garage, vehicle systems, cost scenarios, highlights and navigation improvements](everyday.md). Voice entry uses keyboard dictation. The diagram matches tags and keywords. Android adds a widget, incoming shares and a local lock. [Release 1.21.0](https://github.com/kosavan/mashina/releases/tag/v1.21.0) passed [checks on commit 8744df3](https://github.com/kosavan/mashina/actions/runs/50075433925), including container restore. The APK signing certificate matches 1.20.0. Native features still need physical device validation.
 
-Last reviewed: **2026-12-19**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-21**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 
 ## 1.20.0 — Integrations and migration

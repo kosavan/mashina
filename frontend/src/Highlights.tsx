@@ -42,30 +42,53 @@ function Card({
   useEffect(() => {
     const ctx = ref.current?.getContext("2d");
     if (!ctx) return;
-    const fill = ctx.createLinearGradient(0, 0, 720, 900);
-    fill.addColorStop(0, "#263e3a");
-    fill.addColorStop(1, "#101918");
+    const fill = ctx.createLinearGradient(720, 0, 320, 740);
+    fill.addColorStop(0, "#233f32");
+    fill.addColorStop(1, "#101412");
     ctx.fillStyle = fill;
     ctx.fillRect(0, 0, 720, 900);
-    ctx.strokeStyle = "#b9ef7930";
-    for (let i = 0; i < 16; i++) {
+    ctx.save();
+    ctx.translate(706, 14);
+    ctx.strokeStyle = "#c1ee7980";
+    for (let i = 0; i <= 30; i++) {
       ctx.beginPath();
-      ctx.arc(670, 50, 100 + i * 13, 0, Math.PI * 2);
+      ctx.lineWidth = i % 5 === 0 ? 4 : 2;
+      ctx.moveTo(-210, 0);
+      ctx.lineTo(i % 5 === 0 ? -174 : -196, 0);
+      ctx.stroke();
+      ctx.rotate(-Math.PI / 60);
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#c1ee7936";
+    for (const radius of [160, 224, 240]) {
+      ctx.beginPath();
+      ctx.arc(706, 14, radius, 0, 2 * Math.PI);
       ctx.stroke();
     }
-    function line(text: string, y: number, size: number, color: string) {
+    function line(
+      text: string,
+      y: number,
+      size: number,
+      color: string,
+      display = false,
+    ) {
       if (!ctx) return;
       ctx.fillStyle = color;
-      ctx.font = "700 " + size + "px Manrope, sans-serif";
+      ctx.font = display
+        ? `510 ${size}px Unbounded, Onest, sans-serif`
+        : `550 ${size}px Onest, sans-serif`;
       ctx.textAlign = "left";
       ctx.fillText(text, 54, y, 612);
     }
-    line("M A S H I N A", 80, 25, "#baf27b");
-    line(tr("Итоги"), 205, 76, "#ffffff");
-    line(dates, 263, 31, "#dbebe4");
+    line("MASHINA", 80, 26, "#c1ee79", true);
+    line(tr("Итоги"), 205, 66, "#f7faf6", true);
+    line(dates, 260, 30, "#d0ded6");
     rows.forEach(([label, value], i) => {
-      line(label, 410 + i * 165, 29, "#c0d3ca");
-      line(value, 485 + i * 165, 60, i === 0 ? "#baf27b" : "#ffffff");
+      const top = 324 + i * 182;
+      ctx.fillStyle = "#d0ded640";
+      ctx.fillRect(54, top, 612, 1);
+      line(label, top + 55, 28, "#b5c7be");
+      line(value, top + 135, 62, i === 0 ? "#c1ee79" : "#f7faf6");
     });
     if (!photo) return;
     const img = new Image();
@@ -189,7 +212,10 @@ export function Highlights({
       onToggle={(e) => setExpanded(e.currentTarget.open)}
     >
       <summary>
-        {tr("Итоги")} · {start} – {end}
+        {tr("Итоги")}{" "}
+        <span>
+          {start} – {end}
+        </span>
       </summary>
       {expanded && (
         <div>

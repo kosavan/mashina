@@ -1,116 +1,162 @@
 <!doctype html>
-<html lang="en">
+<html lang="$lang">
 <head>
   <meta charset="utf-8">
   <meta name="google-site-verification" content="T-Bl1g4h4mjZoQeg2gQY1BCypl25vcxf4PySnJ8zcIg" />
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>MASHINA — Self-hosted car maintenance tracker &amp; vehicle logbook</title>
-  <meta name="description" content="Track car maintenance, repairs, mileage, fuel and expenses on your own server. MASHINA is a mobile-friendly vehicle logbook with private files and offline entries.">
-  <link rel="canonical" href="https://kosavan.github.io/mashina/">
+  <title>MASHINA — $title</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="$canonical">
+  $alternates
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MASHINA — Your garage. Your history. Your server.">
-  <meta property="og:description" content="A self-hosted vehicle maintenance tracker for service history, repairs, fuel, mileage and expenses.">
-  <meta property="og:url" content="https://kosavan.github.io/mashina/">
-  <meta property="og:image" content="https://kosavan.github.io/mashina/assets/mashina-overview.png">
-  <meta property="og:image:alt" content="MASHINA vehicle logbook with fictional demo data">
+  <meta property="og:title" content="MASHINA — $first $second">
+  <meta property="og:description" content="$description">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:image" content="$overview">
+  <meta property="og:image:alt" content="$screenshot">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"MASHINA","url":"https://kosavan.github.io/mashina/","description":"Self-hosted vehicle maintenance tracker for service history, repairs, mileage, fuel and expenses.","applicationCategory":"LifestyleApplication","operatingSystem":"Docker; Web browser","downloadUrl":"https://github.com/kosavan/mashina","license":"https://github.com/kosavan/mashina/blob/main/LICENSE","screenshot":"https://kosavan.github.io/mashina/assets/mashina-overview.png","inLanguage":["en","ru","de","zh","hi","es","ar","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-  </script>
+  <link rel="icon" href="${root}assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="${root}style.css">
+  <script type="application/ld+json">$schema</script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a class="wordmark" href="./" aria-label="MASHINA home">MASHINA<span>●</span></a><nav aria-label="Main"><a href="#install">Install</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/kosavan/mashina">GitHub ↗</a></nav></header>
+<body class="home">
+  <a class="skip" href="#main">$skip</a>
+  <header>
+    <a class="wordmark" href="$home">MASHINA</a>
+    <nav aria-label="$navigation">
+      <a href="#features">$features</a>
+      <a href="#install">$install</a>
+      <a href="${root}guides/$lang/index.html">$articles</a>
+      <a href="#faq">$faq</a>
+    </nav>
+    <div class="tools">
+      <a class="switch" lang="$other" hreflang="$other" href="$otherHome" aria-label="$language">$other</a>
+      <a class="github" href="$repo">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
   <main id="main">
-    <section class="hero landing">
-      <div>
-      <p class="eyebrow">SELF-HOSTED VEHICLE LOGBOOK</p>
-      <h1>Your garage.<br><em>Your server.</em></h1>
-      <p class="intro">Log a fill-up offline. Find the last oil change. See what each kilometre costs. Keep the records and receipts on your own server.</p>
-      <div class="actions">
-        <a class="button" href="guides/en/demo.html">Try a fill-up</a>
-        <a href="#fill-up-demo">Watch 20 seconds</a>
-        <a href="https://github.com/kosavan/mashina">Star on GitHub</a>
+    <section class="landing">
+      <div class="pitch">
+        <p class="eyebrow signal">$kicker</p>
+        <h1>$first<br><em>$second</em></h1>
+        <p class="intro">$intro</p>
+        <div class="actions">
+          <a class="button" href="${root}guides/$lang/demo.html">$tryDemo <span aria-hidden="true">→</span></a>
+          <a href="#fill-up-demo" class="watch">
+            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="1.5"/>
+              <path d="M10 8v8l6-4Z" fill="currentColor"/>
+            </svg>$watch
+          </a>
+        </div>
+        <p class="note">$note</p>
       </div>
-      <p class="note">Fictional data · No sign-in or installation for the example</p>
-      <p><a href="guides/ru/demo.html" lang="ru">Попробовать на русском</a> · <a href="guides/en/index.html">Guides in 8 languages</a></p>
-      </div>
-      <a class="hero-car" href="guides/en/demo.html">
-        <img src="assets/volvo-demo.webp" width="1400" height="788" fetchpriority="high" alt="">
-        <span>Volvo XC60 <small>59,130 km</small></span>
-        <span>Log the next fill-up <b aria-hidden="true">→</b></span>
+      <a class="hero-car" href="${root}guides/$lang/demo.html">
+        <img src="${root}assets/volvo-demo.webp" width="1400" height="788" fetchpriority="high" alt="">
+        <span class="instruments">
+          <span><small>$vehicle</small>Volvo XC60</span>
+          <span><small>$odometer</small>$reading</span>
+          <span class="ticks" aria-hidden="true"></span>
+          <span class="go" aria-hidden="true">↗</span>
+        </span>
       </a>
     </section>
     <div class="paths" id="install">
       <div>
-        <h2>Run your own garage</h2>
-        <a href="https://github.com/kosavan/mashina/blob/main/docs/container-image.md">Install with Docker</a> ·
-        <a href="https://github.com/kosavan/mashina/blob/main/docs/standalone.md">Linux, macOS or Windows</a>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h1M6 17.5h1"/></svg>
+        <h2>$host</h2>
+        <a href="$docs/container-image$ext">$docker</a>
+        <a href="$docs/standalone$ext">Linux, macOS $or Windows</a>
       </div>
       <div>
-        <h2>Bring your history</h2>
-        <a href="https://github.com/kosavan/mashina/blob/main/docs/integrations.md#lubelogger">Import a LubeLogger CSV</a> ·
-        <a href="guides/en/self-hosted-lubelogger-alternatives.html">Compare apps</a>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V5a2 2 0 0 1 2-2h10l6 6v10a2 2 0 0 1-2 2h-6M15 3v6h6M2 17h9m-4-4 4 4-4 4"/></svg>
+        <h2>$import</h2>
+        <a href="$docs/integrations$ext$importAnchor">$csv</a>
+        <a href="${root}guides/$lang/self-hosted-lubelogger-alternatives.html">$compare</a>
       </div>
       <div>
-        <h2>Connect Home Assistant</h2>
-        <a href="https://github.com/kosavan/mashina/blob/main/docs/integrations.md#home-assistant">Set up six sensors per car</a> ·
-        <a href="https://github.com/kosavan/mashina/blob/main/docs/mashina-card.yaml">Dashboard YAML</a>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10L12 2l9 8v11ZM12 21V11m0 7 4-4m-4 3-4-4"/><circle cx="12" cy="10" r="1"/><circle cx="8" cy="13" r="1"/><circle cx="16" cy="14" r="1"/></svg>
+        <h2>Home Assistant</h2>
+        <a href="$docs/integrations$ext#home-assistant">$sensors</a>
+        <a href="$docs/mashina-card.yaml">$yaml</a>
       </div>
     </div>
-    <figure class="showcase"><img src="assets/mashina-overview.png" alt="MASHINA mobile interface showing vehicle records, costs and maintenance" loading="lazy"><figcaption>Actual product screens. All vehicles and records shown are fictional demo data.</figcaption></figure>
-    <section id="features"><p class="eyebrow">ONE PLACE FOR THE WHOLE STORY</p><h2>From the first fill-up<br>to the next service.</h2>
-      <div class="features"><article><span>01 / RECORD</span><h3>A history you can find</h3><p>Log service, repairs, parts, fuel and odometer readings. Keep receipts and vehicle documents alongside the records they explain.</p></article><article><span>02 / UNDERSTAND</span><h3>Know where it goes</h3><p>Review expenses by vehicle, category and period. Calculate full-to-full fuel consumption from recorded measurements.</p></article><article><span>03 / MAINTAIN</span><h3>Keep the next job in view</h3><p>Set date and mileage reminders. Track tire mounting and tread measurements, and document body damage and repairs.</p></article></div>
+    <section id="features">
+      <p class="eyebrow">$features</p>
+      <h2>$from<br><em>$to</em></h2>
+      <figure class="showcase">
+        <a href="${root}assets/garage$suffix.png">
+          <img src="${root}assets/garage$suffix.png" alt="$screenshot" loading="lazy">
+          <span>$open ↗</span>
+        </a>
+        <figcaption>$caption</figcaption>
+      </figure>
+      <div class="features">
+        <article><h3>$history</h3><p>$records</p></article>
+        <article><h3>$costs</h3><p>$analytics</p></article>
+        <article><h3>$care</h3><p>$reminders</p></article>
+      </div>
     </section>
-    <section class="privacy"><p class="eyebrow">A PERSONAL GARAGE, ON YOUR TERMS</p><h2>Your records stay<br>on your server.</h2><p>SQLite and local attachments. Complete backup and restore. Durable offline entries with synchronization when you reconnect. No required paid API or telemetry.</p><p>Install it as a PWA on your phone. Some actions, including photo uploads, need a connection. Physical iPhone validation remains in progress.</p><a href="https://github.com/kosavan/mashina/blob/main/docs/self-hosting.md">Read the hosting &amp; backup guide →</a></section>
-    <section id="faq"><p class="eyebrow">BEFORE YOU START</p><h2>A few useful answers.</h2>
-      <details open><summary>How do I track car maintenance?</summary><p>Create a vehicle, record service with its date and odometer reading, add parts and costs, and attach the receipt. Use the history to find previous repairs and set a reminder for the next service.</p></details>
-      <details><summary>How do I remember when I last changed my oil?</summary><p>Record each oil change as a service entry. Search your vehicle’s history for it to see the recorded date, mileage, parts and cost. Add a date or mileage reminder based on your vehicle’s service schedule.</p></details>
-      <details><summary>Is MASHINA an alternative to vehicle maintenance apps?</summary><p>Yes, if you want to run your own vehicle logbook. It combines service history, mileage, fuel and expenses in a mobile-friendly interface. You manage installation, HTTPS and backups yourself.</p></details>
-      <details><summary>How does it compare with LubeLogger?</summary><p>Both track vehicle maintenance and fuel on your own server. MASHINA uses React, FastAPI and SQLite, with a phone-oriented PWA and an isolated demo inside your installation. LubeLogger offers Docker and a standalone Windows executable, plus a hosted demo. Both use the MIT license. Compare their current documentation and try their workflows; this is not a claim that either has every feature of the other.</p><p><a href="https://github.com/hargata/lubelog">LubeLogger’s repository and documentation ↗</a></p></details>
-      <details><summary>Can I try it without adding personal data?</summary><p><a href="guides/en/demo.html">Try a full or partial fill-up</a> in a browser-only example. For the complete interface, choose “Explore the demo garage” after installation. The fictional garage uses a separate temporary database and files.</p></details>
-      <details><summary>Is MASHINA free and open source?</summary><p>MASHINA’s own code is available under the MIT license. You provide the hosting. Third-party components retain their own licenses.</p></details>
-    </section>
-    <section class="privacy" id="vehicle-logbook-guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">How to keep a vehicle logbook on your own server</h2>
-      <p><a href="car-cost.html">Calculate your running costs</a> · <a href="#vehicle-logbook-guide-ru" lang="ru">Читать на русском</a></p>
-      <p>A useful logbook answers three questions. When was the last oil change? How much did the car cost this month? What needs doing next? MASHINA puts those answers in the same garage.</p>
-      <ol>
-        <li><strong>Set up MASHINA.</strong> Use the pre-built Docker image on a home server, or use the standalone installation on Linux, macOS or Windows. Open the demo garage after setup to try the workflows with fictional records.</li>
-        <li><strong>Start with your next fill-up.</strong> Record the odometer, volume and cost. Mark a full tank when appropriate. MASHINA uses complete full-to-full cycles to calculate fuel consumption.</li>
-        <li><strong>Record your next service.</strong> Enter the date, mileage, work and cost. Attach the receipt so you can find it later, and set a reminder by date or mileage.</li>
-        <li><strong>Review costs at the end of the month.</strong> Filter by vehicle, period and category. Keep a complete backup of your records and attachments.</li>
-      </ol>
-      <div class="actions"><a class="button" href="https://github.com/kosavan/mashina/blob/main/docs/container-image.md">Install with Docker</a><a href="https://github.com/kosavan/mashina/blob/main/docs/standalone.md">Install without Docker</a></div>
-      <p class="note">Vibecoded with love ❤️</p>
-    </section>
-    <section class="privacy" id="vehicle-logbook-guide-ru" lang="ru" aria-labelledby="guide-title-ru">
-      <h2 id="guide-title-ru">Как вести бортжурнал автомобиля на своём сервере</h2>
-      <p><a href="stoimost-vladeniya.html">Посчитать расходы на автомобиль</a> · <a href="https://github.com/kosavan/mashina/blob/main/README.ru.md">О проекте</a> · <a href="#vehicle-logbook-guide" lang="en">Read in English</a></p>
-      <p>Когда меняли масло? Сколько ушло на машину за месяц? Что пора обслужить? В MASHINA заправки, расходы и история ТО хранятся в одном гараже.</p>
-      <ol>
-        <li><strong>Установите MASHINA.</strong> На домашнем сервере можно запустить готовый Docker-образ. Для Linux, macOS и Windows есть установка без Docker. После запуска откройте демогараж и попробуйте приложение на вымышленных записях.</li>
-        <li><strong>Запишите следующую заправку.</strong> Укажите пробег, объём топлива и сумму. Если залили полный бак, отметьте это в записи. MASHINA считает расход по завершённым циклам от полного бака до полного.</li>
-        <li><strong>Запишите следующее ТО.</strong> Укажите дату, пробег, работы и стоимость. Приложите чек и поставьте напоминание по дате или пробегу.</li>
-        <li><strong>Проверьте расходы за месяц.</strong> Выберите автомобиль, период и категорию в аналитике. Сделайте полную резервную копию записей и вложений.</li>
-      </ol>
-      <div class="actions"><a class="button" href="https://github.com/kosavan/mashina/blob/main/docs/container-image.ru.md">Установить с Docker</a><a href="https://github.com/kosavan/mashina/blob/main/docs/standalone.ru.md">Установить без Docker</a></div>
-      <p class="note" lang="en">Vibecoded with love ❤️</p>
-    </section>
-    <section id="fill-up-demo" class="demo">
-      <h2>Log a fill-up from your phone</h2>
-      <p>Enter the odometer, amount and volume, then open fuel analytics to see the completed full-tank cycle.</p>
-      <p lang="ru">Запишите пробег, сумму и объём топлива. В аналитике появится завершённый цикл от полного бака до полного.</p>
-      <p><a href="guides/en/demo.html">Try the calculation</a> · <a href="guides/ru/demo.html" lang="ru">Попробовать расчёт</a></p>
+    <section id="fill-up-demo" class="video">
+      <div>
+        <p class="eyebrow signal">$mobile</p>
+        <h2>$fill</h2>
+        <p>$fillIntro</p>
+        <div class="actions">
+          <a class="button" href="${root}guides/$lang/demo.html">$tryDemo</a>
+          <a href="${root}assets/fill-up-demo.mp4" download>$download</a>
+        </div>
+      </div>
       <figure>
-        <video width="450" height="800" controls playsinline preload="none" poster="assets/fill-up-demo.webp" aria-label="Mobile fill-up and fuel analytics in the MASHINA demo garage" src="assets/fill-up-demo.mp4"></video>
-        <figcaption>Actual MASHINA interface with fictional demo records. <a href="assets/fill-up-demo.mp4">Download the video</a></figcaption>
+        <video width="450" height="800" controls playsinline preload="none" poster="${root}assets/fill-up-demo.webp" aria-label="$fill" src="${root}assets/fill-up-demo.mp4"></video>
+        <figcaption>$videoCaption</figcaption>
       </figure>
     </section>
-    <section class="closing"><h2>Give your car<br>a memory.</h2><a class="button" href="https://github.com/kosavan/mashina">Explore MASHINA on GitHub ↗</a></section>
+    <section class="privacy">
+      <div><p class="eyebrow">$privacy</p><h2>$storage</h2></div>
+      <div>
+        <p>$backup</p>
+        <p>$offline</p>
+        <a href="$docs/$hosting">$guide →</a>
+      </div>
+    </section>
+    <section class="manual" id="$guideId">
+      <div>
+        <p class="eyebrow">$start</p>
+        <h2>$how</h2>
+        <p><a href="${root}$costLink">$calculate →</a></p>
+        <p><a href="${root}guides/$lang/index.html">$allGuides →</a></p>
+      </div>
+      <ol>
+        <li><strong>$stepOne</strong> $stepOneText</li>
+        <li><strong>$stepTwo</strong> $stepTwoText</li>
+        <li><strong>$stepThree</strong> $stepThreeText</li>
+        <li><strong>$stepFour</strong> $stepFourText</li>
+      </ol>
+    </section>
+    <section id="faq">
+      <h2>$faq</h2>
+      <div>
+        <details open><summary>$q1</summary><p>$a1</p></details>
+        <details><summary>$q2</summary><p>$a2</p></details>
+        <details><summary>$q3</summary><p>$a3 <a href="${root}guides/$lang/self-hosted-lubelogger-alternatives.html">$compare →</a></p></details>
+        <details><summary>$q4</summary><p>$a4 <a href="${root}guides/$lang/demo.html">$tryDemo →</a></p></details>
+        <details><summary>$q5</summary><p>$a5</p></details>
+      </div>
+    </section>
+    <section class="closing">
+      <h2>$close</h2>
+      <div class="actions">
+        <a class="button" href="#install">$install</a>
+        <a href="$repo">$star ↗</a>
+      </div>
+    </section>
   </main>
-  <footer><span>MASHINA · Your garage. Your history. Your server.</span><a href="https://github.com/kosavan/mashina/blob/main/docs/roadmap.md">Roadmap &amp; known limits</a></footer>
+  <footer>
+    <a class="wordmark" href="$home">MASHINA</a>
+    <a href="$docs/roadmap$ext">$roadmap</a>
+    <a href="$otherHome#$otherGuideId" id="$otherGuideId" lang="$other">$otherGuide</a>
+  </footer>
 </body>
 </html>

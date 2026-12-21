@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,7 +25,9 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -42,14 +42,12 @@ import java.util.concurrent.Executors;
 import javax.net.ssl.SSLException;
 
 public final class MainActivity extends Activity {
-    private static final int BACKGROUND = Color.rgb(21, 24, 22);
-    private static final int LIME = Color.rgb(209, 247, 110);
     private static final int PICK_FILE = 1;
     private static final int SAVE_FILE = 2;
     private final ExecutorService networkTasks = Executors.newFixedThreadPool(2);
     private WebView web;
     private FrameLayout content;
-    private LinearLayout messagePanel;
+    private ScrollView messagePanel;
     private volatile String server;
     private ValueCallback<Uri[]> filePicker;
     private Download pendingDownload;
@@ -131,7 +129,7 @@ public final class MainActivity extends Activity {
             }
         }
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setBackgroundColor(BACKGROUND);
+        layout.setBackgroundColor(getColor(R.color.graphite));
         layout.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 var safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -147,14 +145,17 @@ public final class MainActivity extends Activity {
         bar.setPadding(dp(16), 0, dp(8), 0);
         TextView title = new TextView(this);
         title.setText(R.string.app_name);
-        title.setTextColor(LIME);
-        title.setTextSize(17);
-        title.setTypeface(null, Typeface.BOLD);
+        title.setTextColor(getColor(R.color.paper));
+        title.setSingleLine(true);
+        title.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        title.setLetterSpacing(-0.035f);
+        title.setTypeface(getResources().getFont(R.font.unbounded));
         bar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         Button settings = button(R.string.server, this::editServer);
         if (Build.VERSION.SDK_INT >= 30) bar.addView(button(R.string.protect, this::configureLock));
         bar.addView(settings);
-        layout.addView(bar, new LinearLayout.LayoutParams(-1, dp(48)));
+        bar.setMinimumHeight(dp(54));
+        layout.addView(bar, new LinearLayout.LayoutParams(-1, -2));
         content = new FrameLayout(this);
         layout.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
@@ -179,7 +180,12 @@ public final class MainActivity extends Activity {
     private Button button(int label, Runnable action) {
         Button button = new Button(this, null, android.R.attr.borderlessButtonStyle);
         button.setText(label);
-        button.setTextColor(LIME);
+        button.setTextColor(getColor(R.color.lime));
+        button.setTypeface(getResources().getFont(R.font.onest_semibold));
+        button.setTextSize(14);
+        button.setMinimumHeight(dp(48));
+        button.setMinWidth(dp(64));
+        button.setPadding(dp(12), 0, dp(12), 0);
         button.setAllCaps(false);
         button.setOnClickListener(view -> action.run());
         return button;
@@ -192,19 +198,52 @@ public final class MainActivity extends Activity {
 
     private void showMessage(int message, int actionLabel, Runnable action) {
         clearMessage();
-        messagePanel = new LinearLayout(this);
-        messagePanel.setOrientation(LinearLayout.VERTICAL);
-        messagePanel.setGravity(Gravity.CENTER);
-        messagePanel.setBackgroundColor(BACKGROUND);
-        messagePanel.setPadding(dp(32), dp(20), dp(32), dp(20));
+        messagePanel = new ScrollView(this);
+        messagePanel.setFillViewport(true);
+        messagePanel.setBackgroundColor(getColor(R.color.graphite));
+        LinearLayout center = new LinearLayout(this);
+        center.setGravity(Gravity.CENTER);
+        center.setPadding(dp(18), dp(16), dp(18), dp(16));
+        messagePanel.addView(center, new ScrollView.LayoutParams(-1, -2));
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setBackgroundResource(R.drawable.glass_panel);
+        card.setPadding(dp(24), dp(28), dp(24), dp(24));
+        center.addView(card, new LinearLayout.LayoutParams(-2, -2));
+        ImageView mark = new ImageView(this);
+        mark.setImageResource(R.drawable.app_icon);
+        card.addView(mark, new LinearLayout.LayoutParams(dp(64), dp(64)));
+        if (message == R.string.connect_help) {
+            TextView headline = new TextView(this);
+            headline.setTypeface(getResources().getFont(R.font.unbounded));
+            headline.setText(R.string.connect_title);
+            headline.setTextColor(getColor(R.color.paper));
+            headline.setTextSize(21);
+            headline.setLetterSpacing(-0.025f);
+            headline.setGravity(Gravity.CENTER);
+            headline.setPadding(0, dp(18), 0, 0);
+            card.addView(headline);
+        }
         TextView label = new TextView(this);
         label.setText(message);
-        label.setTextSize(17);
-        label.setTextColor(Color.WHITE);
+        label.setTypeface(getResources().getFont(R.font.onest));
+        label.setTextSize(16);
+        label.setMaxWidth(dp(356));
+        label.setLineSpacing(dp(3), 1f);
+        label.setPadding(0, dp(14), 0, 0);
+        label.setTextColor(getColor(R.color.muted));
         label.setGravity(Gravity.CENTER);
         label.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        messagePanel.addView(label);
-        if (action != null) messagePanel.addView(button(actionLabel, action));
+        card.addView(label);
+        if (action != null) {
+            Button primary = button(actionLabel, action);
+            primary.setBackgroundResource(R.drawable.primary_action);
+            primary.setTextColor(getColor(R.color.graphite));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+            params.topMargin = dp(24);
+            card.addView(primary, params);
+        }
         content.addView(messagePanel, new FrameLayout.LayoutParams(-1, -1));
     }
 
@@ -212,6 +251,7 @@ public final class MainActivity extends Activity {
         EditText address = new EditText(this);
         address.setSingleLine(true);
         address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        address.setTypeface(getResources().getFont(R.font.onest));
         address.setHint("192.168.1.20:8000");
         address.setText(server);
         FrameLayout field = new FrameLayout(this);
@@ -226,6 +266,8 @@ public final class MainActivity extends Activity {
                 .create();
         dialog.show();
         Button confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        confirm.setAllCaps(false);
+        confirm.setTypeface(getResources().getFont(R.font.onest_semibold));
         confirm.setOnClickListener(view -> {
             String candidate = ServerAddress.parse(address.getText().toString());
             if (candidate == null) {
@@ -293,7 +335,7 @@ public final class MainActivity extends Activity {
         closeWebView();
         showMessage(R.string.loading, 0, null);
         web = new WebView(this);
-        web.setBackgroundColor(BACKGROUND);
+        web.setBackgroundColor(getColor(R.color.graphite));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);

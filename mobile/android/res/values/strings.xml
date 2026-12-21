@@ -17,11 +17,28 @@
     <string name="download_failed">Could not save the file. Check the connection and try again.</string>
     <string name="no_picker">No file picker is available.</string>
     <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#D1F76E</item>
-        <item name="android:windowBackground">#151816</item>
-        <item name="android:statusBarColor">#151816</item>
-        <item name="android:navigationBarColor">#151816</item>
+        <item name="android:fontFamily">@font/onest</item>
+        <item name="android:colorAccent">@color/lime</item>
+        <item name="android:windowBackground">@color/graphite</item>
+        <item name="android:statusBarColor">@color/graphite</item>
+        <item name="android:navigationBarColor">@color/graphite</item>
+    </style>
+    <color name="graphite">#101412</color>
+    <color name="lime">#C1EE79</color>
+    <color name="paper">#F3F6F1</color>
+    <color name="muted">#BDCCC2</color>
+    <style name="WidgetAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/paper</item>
+        <item name="android:fontFamily">@font/onest_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+        <item name="android:maxLines">1</item>
     </style>
     <string name="fuel">Fuel</string>
     <string name="expense">Expense</string>

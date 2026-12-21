@@ -1,13 +1,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:gravity="center" android:background="#151816" android:orientation="horizontal">
-    <TextView android:id="@+id/fuel" android:text="@string/fuel"
-        android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-        android:gravity="center" android:textStyle="bold" android:textColor="#D1F76E" />
-    <TextView android:id="@+id/expense" android:text="@string/expense"
-        android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-        android:gravity="center" android:textStyle="bold" android:textColor="#D1F76E" />
-    <TextView android:id="@+id/odometer" android:text="@string/odometer"
-        android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-        android:gravity="center" android:textStyle="bold" android:textColor="#D1F76E" />
+    android:gravity="center" android:background="@drawable/glass_panel"
+    android:padding="3dp" android:orientation="horizontal">
+    <TextView style="@style/WidgetAction" android:id="@+id/fuel" android:text="@string/fuel"
+        android:background="@drawable/primary_action" android:textColor="@color/graphite" />
+    <TextView style="@style/WidgetAction" android:id="@+id/expense" android:text="@string/expense" />
+    <TextView style="@style/WidgetAction" android:id="@+id/odometer" android:text="@string/odometer" />
 </LinearLayout>

@@ -69,6 +69,12 @@ def test_pdf_defaults_hide_private_fields_and_reject_driver(client):
     text, reader = pdf_text(response)
     assert "Масляный фильтр Ё" in text
     assert "Ёлка & Volvo" in text
+    fonts = [font.get_object() for font in reader.pages[0]["/Resources"]["/Font"].values()]
+    for family in ("Onest", "Unbounded"):
+        assert any(
+            family in font["/BaseFont"] and "/FontFile2" in font["/FontDescriptor"]
+            for font in fonts
+        )
     for sentinel in [
         "HIDDENVIN",
         "А777АА",

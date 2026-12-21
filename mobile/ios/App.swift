@@ -31,8 +31,8 @@ final class HealthRedirectPolicy: NSObject, URLSessionTaskDelegate {
 }
 
 final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
-    private let background = UIColor(red: 21 / 255, green: 24 / 255, blue: 22 / 255, alpha: 1)
-    private let accent = UIColor(red: 209 / 255, green: 247 / 255, blue: 110 / 255, alpha: 1)
+    private let background = UIColor(red: 16 / 255, green: 20 / 255, blue: 18 / 255, alpha: 1)
+    private let accent = UIColor(red: 193 / 255, green: 238 / 255, blue: 121 / 255, alpha: 1)
     private let content = UIView()
     private let status = UIStackView()
     private let statusLabel = UILabel()
@@ -58,7 +58,11 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let title = UILabel()
         title.text = "MASHINA"
         title.textColor = accent
-        title.font = .preferredFont(forTextStyle: .headline)
+        title.font = UIFont(name: "Unbounded-510", size: 16).map {
+            UIFontMetrics(forTextStyle: .headline).scaledFont(for: $0)
+        } ?? .preferredFont(forTextStyle: .headline)
+        title.adjustsFontSizeToFitWidth = true
+        title.minimumScaleFactor = 0.75
         title.adjustsFontForContentSizeCategory = true
         title.accessibilityTraits.insert(.header)
 
@@ -80,11 +84,17 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
         status.alignment = .center
         status.distribution = .equalCentering
         status.spacing = 16
-        status.backgroundColor = background
+        status.backgroundColor = UIColor(red: 25 / 255, green: 31 / 255, blue: 28 / 255, alpha: 1)
+        status.layer.cornerRadius = 24
+        status.layer.cornerCurve = .continuous
+        status.layer.borderWidth = 1
+        status.layer.borderColor = UIColor.white.withAlphaComponent(0.12).cgColor
         status.isLayoutMarginsRelativeArrangement = true
         status.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24)
         statusLabel.textAlignment = .center
-        statusLabel.font = .preferredFont(forTextStyle: .body)
+        statusLabel.font = UIFont(name: "Onest-410", size: 17).map {
+            UIFontMetrics(forTextStyle: .body).scaledFont(for: $0)
+        } ?? .preferredFont(forTextStyle: .body)
         statusLabel.adjustsFontForContentSizeCategory = true
         statusLabel.numberOfLines = 0
         statusButton.tintColor = accent

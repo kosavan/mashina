@@ -1,3 +1,11 @@
+# MASHINA 1.22.0 · Preview
+
+- See the garage, upcoming service and spending together. Local Onest and Unbounded fonts load offline in both themes.
+- Explore the redesigned vehicle pages, analytics, reports and quick entry forms.
+- Browse the new website, multilingual guides and interactive fill-up demo. GitHub previews use the isolated demo.
+
+Schema 007, API payloads and offline queues stay compatible. See the [upgrade and rollback guide](docs/updating.md). This build is for review before publication.
+
 # MASHINA 1.21.0
 
 - Repeat everyday expenses, apply keyboard dictation to a form, reuse a fuel price or save a receipt for later review.

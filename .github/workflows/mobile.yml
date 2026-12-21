@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - mobile/**
+      - backend/assets/fonts/**
       - .github/workflows/mobile.yml
       - pyproject.toml
       - frontend/public/icon-192.png
@@ -12,6 +13,7 @@ on:
     branches: [main, 'codex/**']
     paths:
       - mobile/**
+      - backend/assets/fonts/**
       - .github/workflows/mobile.yml
       - pyproject.toml
       - frontend/public/icon-192.png

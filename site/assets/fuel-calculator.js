@@ -19,16 +19,27 @@ function calculate() {
     [282.480936 / per100, "MPG (UK)"],
   ];
 
-  if (!(km > 0 && fuel > 0) || measures.some(([value]) => !Number.isFinite(value) || value <= 0)) {
+  if (
+    !(km > 0 && fuel > 0) ||
+    measures.some(([value]) => !Number.isFinite(value) || value <= 0)
+  ) {
     output.textContent = output.dataset.invalid;
     return;
   }
 
-  output.textContent = measures
-    .map(([value, unit]) => `${format.format(value)} ${unit}`)
-    .join(" · ");
+  output.replaceChildren(
+    ...measures.map(([value, unit]) => {
+      const metric = document.createElement("bdi");
+      metric.dir = "ltr";
+      const figure = document.createElement("strong");
+      figure.textContent = format.format(value);
+      metric.append(figure, " ", unit);
+      return metric;
+    }),
+  );
 }
 
 button.hidden = false;
 button.addEventListener("click", calculate);
+tool.addEventListener("input", () => output.replaceChildren());
 calculate();

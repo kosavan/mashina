@@ -183,7 +183,7 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
             {tr("Вся история ваших автомобилей — в одном месте.")}
           </p>
           <div className="auth-car">
-            <img src="/volvo-demo.webp" alt={tr("Иллюстрация автомобиля")} />
+            <img src="/porsche-demo.webp" alt={tr("Иллюстрация автомобиля")} />
           </div>
           <div className="auth-bottom">
             <ShieldCheck size={17} />{" "}
@@ -193,9 +193,7 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
       </section>
       <section className="auth-panel">
         <div>
-          <span className="label-pill">
-            {tr("ПЕРСОНАЛЬНЫЙ ЦИФРОВОЙ ГАРАЖ")}
-          </span>
+          <span className="eyebrow">{tr("ПЕРСОНАЛЬНЫЙ ЦИФРОВОЙ ГАРАЖ")}</span>
           <h2>{setup ? tr("Добро пожаловать.") : tr("С возвращением.")}</h2>
           <p className="muted">
             {setup
@@ -305,9 +303,17 @@ export default function App() {
   useEffect(() => {
     const root = document.documentElement;
     const color = layout.data.accent;
-    if (["#a6d9fc", "#ffcb91", "#dabafa"].includes(color))
+    if (["#a6d9fc", "#ffcb91", "#dabafa"].includes(color)) {
       root.style.setProperty("--accent", color);
-    else root.style.removeProperty("--accent");
+      root.style.setProperty("--accent-ink", "#102015");
+      root.style.setProperty(
+        "--signal",
+        "light-dark(color-mix(in srgb, var(--accent) 45%, black), var(--accent))",
+      );
+    } else {
+      for (const token of ["--accent", "--accent-ink", "--signal"])
+        root.style.removeProperty(token);
+    }
     function feedback(e: Event) {
       if (
         e.isTrusted &&
@@ -411,7 +417,7 @@ export default function App() {
       localStorage.setItem("mashina-theme", theme);
       document
         .querySelector("meta[name=theme-color]")
-        ?.setAttribute("content", effective === "dark" ? "#101211" : "#f5f6f2");
+        ?.setAttribute("content", effective === "dark" ? "#101412" : "#f4f6f2");
     }
     syncTheme();
     system.addEventListener("change", syncTheme);
@@ -898,6 +904,11 @@ export default function App() {
               >
                 <Menu size={21} />
               </button>
+              {page === "garage" && (
+                <div className="compact-brand" aria-hidden="true">
+                  <BrandMark /> MASHINA
+                </div>
+              )}
               <CarFront size={17} />
               <span>{tr("Личное пространство")}</span>
               <span className="breadcrumb-slash">/</span>

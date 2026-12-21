@@ -43,10 +43,10 @@ test("garage statistics and maintenance filters are usable in both themes", asyn
     exact: true,
   });
   const volvo = vehicle.locator("option").filter({ hasText: "Volvo XC60" });
-  await expect(volvo).toHaveCSS("color", "rgb(240, 242, 235)");
-  await expect(volvo).toHaveCSS("background-color", "rgb(24, 27, 25)");
+  await expect(volvo).toHaveCSS("color", "rgb(243, 246, 241)");
+  await expect(volvo).toHaveCSS("background-color", "rgb(25, 31, 28)");
   await page.getByRole("button", { name: "Сменить тему" }).click();
-  await expect(volvo).toHaveCSS("color", "rgb(36, 42, 32)");
+  await expect(volvo).toHaveCSS("color", "rgb(20, 36, 27)");
   await expect(volvo).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await vehicle.selectOption({ label: "Volvo XC60" });
   await expect(vehicle.locator("option:checked")).toHaveText("Volvo XC60");

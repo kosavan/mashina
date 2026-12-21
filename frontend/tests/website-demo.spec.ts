@@ -7,7 +7,9 @@ test.skip(
   "Build the website first with python tools/build_site.py from the repository root.",
 );
 
-test("the public fill-up demo works locally until the visitor chooses GitHub", async ({ page }) => {
+test("the public fill-up demo works locally until the visitor chooses GitHub", async ({
+  page,
+}) => {
   const requests: string[] = [];
   await page.route(/^https?:\/\//, async (route) => {
     requests.push(route.request().url());
@@ -28,7 +30,11 @@ test("the public fill-up demo works locally until the visitor chooses GitHub", a
     await expect(result).toContainText("7.5 L/100 km");
     await expect(current).toHaveText(/59[,\s]?650 km/);
     await expect(previous).toHaveText(/59[,\s]?650 km/);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
   }
 
   await expect(reading).toHaveValue("59650");
@@ -43,7 +49,11 @@ test("the public fill-up demo works locally until the visitor chooses GitHub", a
   await expect(current).toHaveText(/59[,\s]?130 km/);
   await expect(previous).toHaveText(/59[,\s]?130 km/);
 
-  for (const [km, fuel] of [["59129", "39"], ["59330", "0"], ["59330", "1.2.3"]]) {
+  for (const [km, fuel] of [
+    ["59129", "39"],
+    ["59330", "0"],
+    ["59330", "1.2.3"],
+  ]) {
     await reading.fill(km);
     await litres.fill(fuel);
     await submit.click();
@@ -68,4 +78,49 @@ test("the public fill-up demo works locally until the visitor chooses GitHub", a
   expect(requests).toEqual([]);
   await page.getByRole("link", { name: "Star on GitHub" }).click();
   await expect(page).toHaveURL("https://github.com/kosavan/mashina");
+});
+
+test("the public guides switch languages and recalculate locally on a phone", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  await page.route(/^https?:\/\//, async (route) => {
+    requests.push(route.request().url());
+    await route.abort();
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+
+  async function checkLayout() {
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+
+  await page.goto(new URL("index.html", site).href);
+  await checkLayout();
+  await page.getByRole("link", { name: "Русский" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await checkLayout();
+  await page.getByRole("link", { name: "Статьи", exact: true }).click();
+  await checkLayout();
+  await page.getByRole("link", { name: /Калькулятор расхода топлива/ }).click();
+  await checkLayout();
+  const result = page.getByRole("status");
+  await expect(result).toContainText("7,5 L/100 km");
+  await page.getByRole("spinbutton", { name: "Расстояние" }).fill("0");
+  await page.getByRole("button", { name: "Рассчитать" }).click();
+  await expect(result).toContainText("Введите положительные числа");
+  await page.locator("summary").click();
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("combobox").selectOption("mi");
+  await expect(result).toBeEmpty();
+  await page.getByRole("button", { name: "Calculate" }).click();
+  await expect(result).toContainText("4.66 L/100 km");
+  await checkLayout();
+  expect(requests).toEqual([]);
 });

@@ -43,14 +43,18 @@ else
         -dname 'CN=MASHINA Android Preview' -keyalg RSA -keysize 2048 -validity 3650
 fi
 
-mkdir -p "$work/res/drawable" "$work/classes" "$work/dex" dist/mobile
+mkdir -p "$work/res/drawable" "$work/res/font" "$work/assets/licenses" "$work/classes" "$work/dex" dist/mobile
 javac --release 11 -d "$work/address-tests" mobile/android/src/ServerAddress.java \
     mobile/tests/ServerAddressTest.java
 java -cp "$work/address-tests" ru.mashina.mobile.ServerAddressTest mobile/tests/server-address.tsv
 cp -R mobile/android/res/. "$work/res/"
 cp frontend/public/icon-192.png "$work/res/drawable/app_icon.png"
+cp backend/assets/fonts/Onest410.ttf "$work/res/font/onest.ttf"
+cp backend/assets/fonts/Onest650.ttf "$work/res/font/onest_semibold.ttf"
+cp backend/assets/fonts/Unbounded510.ttf "$work/res/font/unbounded.ttf"
+cp backend/assets/fonts/{Onest,Unbounded}-OFL.txt "$work/assets/licenses/"
 "$tools/aapt2" compile --dir "$work/res" -o "$work/res.zip"
-"$tools/aapt2" link -I "$platform" --manifest mobile/android/AndroidManifest.xml \
+"$tools/aapt2" link -I "$platform" -A "$work/assets" --manifest mobile/android/AndroidManifest.xml \
     --rename-manifest-package "$package" --min-sdk-version 26 --target-sdk-version 35 \
     --version-code "$build_number" --version-name "$version" --java "$work" \
     -o "$work/base.apk" "$work/res.zip"

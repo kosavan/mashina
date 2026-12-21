@@ -20,6 +20,8 @@ xcodebuild -project "$work/project/MASHINA.xcodeproj" -target MASHINA \
     CONFIGURATION_BUILD_DIR="$work/products" build
 
 app="$work/products/MASHINA.app"
+# Bundle the same local fonts and licenses as the reports before distribution.
+cp backend/assets/fonts/{Onest410.ttf,Unbounded510.ttf,Onest-OFL.txt,Unbounded-OFL.txt} "$app/"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = ru.mashina.mobile
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")" = "$version"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneOS

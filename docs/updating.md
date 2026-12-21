@@ -2,6 +2,10 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
+## 1.22.0 · Preview
+
+Use a separate origin and empty storage to explore the demo. This candidate keeps schema 007. Before upgrading a live instance, sync available devices and keep a complete archive, settings and the 1.21.0 image. Check the version and schema at `/api/v1/health`, then reopen the app online to refresh the offline shell. Verify history, photos and queued edits. Keep browser storage intact. To roll back, preserve new entries separately, stop writes and restore the 1.21.0 image with the matching backup and configuration.
+
 ## Release 1.21.0
 
 Sync available devices, then keep a full archive, configuration and the 1.20.0 image. Preserve local queues and drafts. Set `TARGET_TAG=v1.21.0`. Verify that `/api/v1/health` reports 1.21.0 and schema 007. Check attachments, history and queues. There are no new migrations. Update the APK in place. See [everyday features](everyday.md). To roll back, preserve new entries separately, stop writes and restore the 1.20.0 image with its matching archive and settings.

@@ -11,7 +11,8 @@ function assets(directory, prefix='/assets') {
     item.isDirectory() ? assets(join(directory,item.name),`${prefix}/${item.name}`)
       : [`${prefix}/${item.name}`]);
 }
-const paths=assets('dist/assets').sort();
+const paths = assets('dist/assets').sort();
+for (const family of ['Onest', 'Unbounded']) paths.push('/fonts/' + family + '.woff2');
 const size=entry?gzipSync(readFileSync('dist'+entry)).length:0;
 if(size>180*1024)throw new Error(`Entry JS exceeds 180KB gzip: ${size}`);
 const hash=createHash('sha256').update(html);

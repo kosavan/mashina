@@ -2,6 +2,12 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
+## Release 1.22.0
+
+Sync available devices. Keep a verified full backup, the private configuration and your current image together. Once the tag is available in [Releases](https://github.com/kosavan/mashina/releases), use `TARGET_TAG=v1.22.0` in the steps below. Update the server and web client together. Schema 007 is unchanged from 1.21.0.
+
+Verify that `/api/v1/health` reports version 1.22.0 and schema 007. Reopen the app online to refresh the offline shell and fonts. Check history, photos and queued edits. Preserve browser storage and drafts. For rollback, stop writes, preserve new entries separately and restore the previous image with its matching archive and settings.
+
 ## Release 1.21.0
 
 Sync available devices, then keep a full archive, configuration and the 1.20.0 image. Preserve local queues and drafts. Set `TARGET_TAG=v1.21.0`. Verify that `/api/v1/health` reports 1.21.0 and schema 007. Check attachments, history and queues. There are no new migrations. Update the APK in place. See [everyday features](everyday.md). To roll back, preserve new entries separately, stop writes and restore the 1.20.0 image with its matching archive and settings.

@@ -2,11 +2,17 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## 1.22.0 · Garage redesign
+
+The garage brings vehicles, spending, distance and reminders together in four cards. Both themes keep the green Apex M identity, translucent controls and locally bundled Unbounded and Onest fonts. Vehicle pages, analytics, reports, the [site](../site/index.html), multilingual guides and three GitHub introductions share the new design. The Android connection screen and widget have also been updated.
+
+Schema 007 is unchanged. The [validation notes](release-validation-1.22.md) cover the standalone ZIP, an isolated Docker instance and the generated pages. Local iOS checks cover the project metadata and font names. Physical device checks remain open. [Release files for 1.22.0](https://github.com/kosavan/mashina/releases/tag/v1.22.0) are published only after CI passes on the exact source commit.
+
 ## 1.21.0 · Released 2026-12-17
 
 Implemented [quick entry and drafts, a personal garage, vehicle systems, cost scenarios, highlights and navigation improvements](everyday.md). Voice entry uses keyboard dictation. The diagram matches tags and keywords. Android adds a widget, incoming shares and a local lock. [Release 1.21.0](https://github.com/kosavan/mashina/releases/tag/v1.21.0) passed [checks on commit 8744df3](https://github.com/kosavan/mashina/actions/runs/50075433925), including container restore. The APK signing certificate matches 1.20.0. Native features still need physical device validation.
 
-Last reviewed: **2026-12-19**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-21**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 
 ## 1.20.0 — Integrations and migration

@@ -1,6 +1,6 @@
 .analytics-filters {
   display: grid;
-  grid-template-columns: minmax(10rem, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(9rem, 1fr) auto minmax(15rem, 1.15fr);
   align-items: start;
   gap: 0.625rem;
   margin-bottom: 0.875rem;
@@ -9,27 +9,48 @@
 .analytics-filters > select {
   width: 100%;
   max-width: none;
-  min-height: 44px;
+  min-width: 0;
+  min-height: 48px;
   padding: 0.5rem 0.75rem;
+  border-radius: 15px;
+}
+
+.analytics-filters .segmented {
+  border-radius: 15px;
+  background: var(--glass);
+  border-color: var(--rim);
+  box-shadow: var(--reflection);
 }
 
 .analytics-filters .segmented button {
-  min-height: 34px;
+  min-height: 38px;
   min-width: 0;
+  font-size: 13px;
+  font-weight: 560;
+  border-radius: 11px;
+}
+
+.analytics-filters .segmented button.active {
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 
 .analytics-more {
   min-width: 0;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  border-radius: 0.7rem;
+  border: 1px solid var(--rim);
+  background: var(--glass);
+  box-shadow: var(--reflection);
+  backdrop-filter: var(--glass-filter);
+  border-radius: 15px;
 }
 
 .analytics-more > summary {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 42px;
+  min-height: 46px;
+  font-size: 13px;
+  font-weight: 550;
   padding: 0.3rem 0.7rem;
   border-radius: inherit;
   color: var(--text);
@@ -51,10 +72,12 @@
 
 .analytics-more > summary > span:first-of-type {
   flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .analytics-filter-currency {
-  color: var(--muted);
+  color: var(--signal);
+  letter-spacing: 0.045em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -79,9 +102,241 @@
   width: 100%;
 }
 
-@media (max-width: 850px) {
+.analytics-metrics.panel {
+  gap: 0;
+  margin: 18px 0;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 46%
+    ),
+    var(--glass);
+}
+
+.analytics-metrics.panel .metric {
+  container-type: inline-size;
+  backdrop-filter: none;
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: clamp(16px, 1.5vw, 26px);
+  overflow-wrap: anywhere;
+}
+
+.analytics-metrics.panel .metric + .metric {
+  border-inline-start: 1px solid var(--border);
+}
+
+.analytics-metrics .metric-label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 540;
+}
+
+.analytics-metrics .metric-label svg {
+  color: var(--muted);
+  flex: none;
+}
+
+.analytics-metrics .metric-value {
+  margin-top: 12px;
+  font-size: clamp(16px, 11.6cqw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.analytics-metrics .metric p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.chart-panel {
+  --chart-jade: var(--jade);
+  --chart-amber: #f2bf75;
+}
+
+[data-theme="light"] .chart-panel {
+  --chart-jade: #268e8a;
+  --chart-amber: #c88630;
+}
+
+.chart-panel h3,
+.ownership-panel h3 {
+  font: 490 clamp(15px, 1.3vw, 19px)/1.4 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.analytics-chart-grid.analytics-overview {
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+  margin-block: 18px;
+  gap: 18px;
+}
+
+.analytics-overview .chart-main {
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 55%,
+      color-mix(in srgb, var(--chart-jade) 6%, transparent)
+    ),
+    var(--glass);
+}
+.chart-main .recharts-area-curve {
+  filter: drop-shadow(
+    0 3px 7px color-mix(in srgb, var(--accent) 24%, transparent)
+  );
+}
+.chart-panel .recharts-pie {
+  filter: drop-shadow(0 4px 8px #08130d1a);
+}
+
+.chart-main .chart-container {
+  flex: 1 1 260px;
+  min-height: 240px;
+  max-height: 390px;
+}
+
+.chart-panel .eyebrow {
+  color: var(--signal);
+}
+
+.chart-panel .chart-unit {
+  font-size: 12px;
+  font-weight: 570;
+  letter-spacing: 0.055em;
+}
+
+.chart-panel .recharts-surface:focus-visible {
+  outline: 2px solid var(--signal);
+  border-radius: 8px;
+  outline-offset: 3px;
+}
+
+/* SVG coordinates still place the numeric axis on the left in RTL layouts. */
+.chart-panel .recharts-yAxis {
+  direction: ltr;
+}
+
+.chart-panel .donut-container {
+  height: 204px;
+  margin-block: 16px;
+}
+
+.chart-panel .donut-center {
+  max-width: 123px;
+  margin-inline: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.12;
+}
+
+.chart-panel .donut-center strong {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+}
+
+.chart-panel .chart-legend {
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+}
+
+.chart-legend > div {
+  padding: 9px 0;
+  border-block-start: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.chart-legend > div i {
+  border-radius: 50%;
+}
+
+.chart-legend > div span {
+  font-size: 13px;
+}
+
+.chart-legend > div strong {
+  flex: none;
+  max-width: 65%;
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: 14px;
+  text-align: end;
+}
+
+.chart-panel .chart-no-data {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.analytics-chart-grid.equal .chart-panel:only-child {
+  grid-column: 1 / -1;
+}
+
+.analytics-chart-grid.equal + .chart-panel,
+.chart-panel:has(.cycle-list) {
+  margin-block-start: 20px;
+}
+
+.analytics-detail-strip {
+  overflow-wrap: anywhere;
+}
+
+.analytics-detail-strip span,
+.ownership-panel.panel dl,
+.ownership-panel.panel p {
+  font-size: 13px;
+}
+
+.ownership-panel dd {
+  font-weight: 610;
+}
+
+.ownership-panel dl > div:last-child {
+  border: none;
+  padding-block-end: 0;
+}
+
+.ownership-panel dl > div:last-child dd {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+
+.chart-panel .cycle-list > div {
+  font-size: 13px;
+}
+
+.cycle-reading > span:first-child {
+  color: var(--text);
+}
+
+@media (max-width: 1150px) {
+  .analytics-metrics.panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-metrics.panel .metric:nth-child(odd) {
+    border-inline-start: none;
+  }
+
+  .analytics-metrics.panel .metric:nth-child(n + 3) {
+    border-block-start: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 1060px) {
   .analytics-filters {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .analytics-filters > select {
@@ -102,6 +357,12 @@
   }
 }
 
+@media (max-width: 880px) {
+  .analytics-chart-grid.analytics-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 600px) {
   .analytics-filters {
     grid-template-columns: 1fr;
@@ -112,7 +373,7 @@
   }
 
   .analytics-filters .segmented button {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 38px;
     padding-inline: 0.35rem;
     white-space: normal;
@@ -120,5 +381,52 @@
 
   .analytics-more-grid {
     grid-template-columns: 1fr;
+  }
+
+  .analytics-metrics.panel .metric {
+    padding: 14px 12px;
+  }
+
+  .analytics-metrics .metric-label {
+    font-size: 12px;
+  }
+
+  .analytics-metrics .metric-label svg {
+    display: none;
+  }
+
+  .analytics-metrics .metric p {
+    font-size: 11px;
+  }
+
+  .analytics-metrics .metric-value {
+    font-size: clamp(16px, 11.6cqw, 23px);
+    margin-top: 6px;
+  }
+
+  .chart-main .chart-container {
+    min-height: 190px;
+    flex-basis: 210px;
+  }
+
+  .chart-panel .cycle-list > div {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 10px 6px;
+    font-size: 12px;
+  }
+
+  .chart-panel .cycle-list > div > span:last-child {
+    display: block;
+  }
+
+  .chart-panel .cycle-list > div strong {
+    margin-left: 0;
+  }
+
+  .cycle-reading {
+    grid-column: 1 / -1;
+    font-size: 12px;
   }
 }

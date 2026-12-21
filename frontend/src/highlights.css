@@ -12,13 +12,34 @@
 }
 .highlights summary {
   display: list-item;
-  font-weight: 700;
+  font-weight: 600;
+}
+.highlights > summary {
+  font-size: 15px;
+  padding-block: 15px;
+}
+.highlights > summary::marker {
+  color: var(--signal);
+}
+.highlights > summary > span {
+  margin-inline-start: 10px;
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--muted);
+}
+.highlights > div {
+  border-block-start: 1px solid var(--border);
+  padding-block: 6px 12px;
+}
+.highlights > div > label {
+  font-size: 14px;
 }
 .highlights canvas {
   width: min(100%, 320px);
   height: auto;
   display: block;
   border-radius: 20px;
+  margin-block: 12px;
 }
 .highlights p {
   margin-block: 10px;

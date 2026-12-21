@@ -29,6 +29,11 @@
     </dict>
     <key>NSCameraUsageDescription</key><string>Attach a photo to a MASHINA record.</string>
     <key>NSPhotoLibraryUsageDescription</key><string>Attach a photo to a MASHINA record.</string>
+    <key>UIAppFonts</key>
+    <array>
+        <string>Onest410.ttf</string>
+        <string>Unbounded510.ttf</string>
+    </array>
     <key>UILaunchScreen</key><dict/>
     <key>UIApplicationSceneManifest</key>
     <dict>

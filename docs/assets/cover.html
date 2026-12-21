@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>MASHINA · README</title>
+  <style>
+    @font-face {
+      font-family: Onest;
+      font-weight: 100 900;
+      src: url(../../frontend/public/fonts/Onest.woff2);
+    }
+    @font-face {
+      font-family: Unbounded;
+      font-weight: 200 900;
+      src: url(../../frontend/public/fonts/Unbounded.woff2);
+    }
+    html {
+      overflow: hidden;
+    }
+    body {
+      position: relative;
+      width: 1600px;
+      height: 840px;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(
+          ellipse 730px 540px at 1% -10%,
+          #22645380,
+          transparent 79%
+        ),
+        radial-gradient(
+          ellipse 800px 800px at 77% 36%,
+          #318770 0%,
+          #163c31 40%,
+          transparent 69%
+        ),
+        #101412;
+      font:
+        430 35px/1.36 Onest,
+        sans-serif;
+      color: #f5f8f6;
+      font-synthesis: none;
+    }
+    main {
+      position: absolute;
+      inset: 74px auto 74px 84px;
+      display: grid;
+      align-content: space-between;
+    }
+    header {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font: 610 42px/1 Unbounded;
+      letter-spacing: -0.037em;
+      color: #c1ee79;
+    }
+    header svg {
+      overflow: visible;
+      width: 52px;
+      padding: 18px 16px;
+      margin: -16px 0 -16px 1px;
+      border-radius: 24px;
+      background: linear-gradient(140deg, #edfff746, #c0ffdd0d 48%, #61faaa24);
+      box-shadow:
+        inset 1px 2px 2px #e6fff785,
+        inset -1px -1px 1px #bcffe54f,
+        0 8px 26px #04120e70;
+    }
+    h1 {
+      font: 490 82px/1.12 Unbounded;
+      letter-spacing: -0.024em;
+      margin: 0 0 38px;
+    }
+    :lang(ru) h1 {
+      font-size: 74px;
+    }
+    :lang(de) h1 {
+      font-size: 73px;
+    }
+    h1 span {
+      color: #c1ee79;
+      display: block;
+    }
+    p {
+      color: #cbd4ce;
+      margin: 0;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: #b6c8bc;
+      font: 580 21px Onest;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+    }
+    footer i {
+      height: 1px;
+      width: 72px;
+      background: #617968;
+    }
+    #dial {
+      position: absolute;
+      right: -112px;
+      top: -60px;
+      width: 960px;
+      height: 960px;
+      border-radius: 50%;
+      background: linear-gradient(
+        145deg,
+        #dbffeb26,
+        #e0ffed05 44%,
+        #05181328 72%,
+        #64e6ac21
+      );
+      box-shadow:
+        inset 1px 2px 3px #ceffea80,
+        inset 0 0 62px #9cffde15,
+        0 0 140px #147d621c;
+    }
+    figure {
+      position: absolute;
+      top: 62px;
+      left: 1048px;
+      width: 326px;
+      margin: 0;
+      border-radius: 46px;
+      padding: 3px;
+      transform: rotate(6deg);
+      background: linear-gradient(
+        144deg,
+        #475047 1%,
+        #cbd5ca 6%,
+        #535851 21%,
+        #333734 52%,
+        #8e9b91 87%,
+        #28322b 97%,
+        #becabe
+      );
+      box-shadow:
+        -20px 34px 52px #0309059c,
+        -5px 11px 8px #00000066;
+    }
+    img {
+      width: 100%;
+      display: block;
+      border-radius: 43px;
+      border: 9px solid #060906;
+      box-sizing: border-box;
+    }
+  </style>
+  <svg
+    id="dial"
+    viewBox="-480 -480 960 960"
+    fill="none"
+    stroke="#bce2cc"
+    aria-hidden="true"
+  >
+    <circle r="456" opacity=".14" />
+    <circle r="427" opacity=".42" />
+    <circle r="360" opacity=".26" />
+    <circle r="281" opacity=".16" />
+    <circle
+      r="427"
+      stroke="#c1ee79"
+      stroke-width="5"
+      stroke-dasharray="730 2000"
+      transform="rotate(142)"
+    />
+    <g id="ticks"></g>
+  </svg>
+  <main>
+    <header>
+      <svg viewBox="32 40 192 176" width="56" fill="currentColor">
+        <path d="M32 216V40h32l64 64 64-64h32v176h-40V104l-56 56-56-56v112Z" />
+      </svg>
+      MASHINA
+    </header>
+    <section>
+      <h1></h1>
+      <p></p>
+    </section>
+    <footer></footer>
+  </main>
+  <figure><img alt="" /></figure>
+  <script>
+    const ticks = document.querySelector("#ticks");
+    for (let i = 0; i < 180; i++) {
+      const major = i % 5 === 0;
+      const tick = document.createElementNS(ticks.namespaceURI, "path");
+      tick.setAttribute("transform", "rotate(" + i * 2 + ")");
+      tick.setAttribute("d", major ? "M375 0 H411" : "M395 0 H411");
+      tick.setAttribute("stroke-width", major ? 3 : 1.5);
+      tick.setAttribute("opacity", major ? 0.8 : 0.48);
+      if (i >= 71 && i <= 120) tick.setAttribute("stroke", "#c1ee79");
+      ticks.append(tick);
+    }
+    const lang = location.search.slice(1) || "en";
+    const [line1, line2, description, note] = {
+      en: [
+        "Every fill-up.",
+        "Every repair.",
+        "A self-hosted logbook for your cars.<br>Works offline on your phone.",
+        "Open source<i></i>MIT license",
+      ],
+      ru: [
+        "Заправки, ТО",
+        "и расходы.",
+        "Бортжурнал на вашем сервере.<br>Записи с телефона даже без сети.",
+        "Открытый код<i></i>Лицензия MIT",
+      ],
+      de: [
+        "Tankstopps &",
+        "Reparaturen.",
+        "Dein Logbuch auf deinem Server.<br>Auch offline auf dem Smartphone.",
+        "Open Source<i></i>MIT-Lizenz",
+      ],
+    }[lang];
+    document.documentElement.lang = lang;
+    document.querySelector("h1").innerHTML =
+      line1 + "<span>" + line2 + "</span>";
+    document.querySelector("p").innerHTML = description;
+    document.querySelector("footer").innerHTML = note;
+  </script>
+</html>

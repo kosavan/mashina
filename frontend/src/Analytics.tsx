@@ -12,7 +12,7 @@ import {
   today,
   volumeUnit,
 } from "./utils";
-import { tr } from "./i18n";
+import { intlLocale, tr } from "./i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -71,19 +71,28 @@ type Data = {
   cost_trend?: any[];
 };
 const colors = [
-  "#c1ee79",
-  "#84b66c",
-  "#629489",
-  "#c8b478",
-  "#7b9bb5",
-  "#b48fb8",
-  "#d4937d",
-  "#8ea885",
-  "#a3b18a",
-  "#94a3b8",
-  "#cbb89d",
-  "#7f9183",
+  "var(--signal)",
+  "var(--chart-jade)",
+  "var(--chart-amber)",
+  "#7395b2",
+  "#d48366",
+  "#6a9672",
+  "#8fbfc1",
+  "#bd914d",
+  "#b1bd84",
+  "#497b82",
+  "#d89986",
+  "#778987",
 ];
+function monthFormatter(months: Data["months"]) {
+  const firstYear = months[0]?.name.slice(0, 4);
+  const multiYear = months.some((m) => !m.name.startsWith(firstYear));
+  const formatter = new Intl.DateTimeFormat(intlLocale(), {
+    month: "short",
+    year: multiYear ? "2-digit" : undefined,
+  });
+  return (value: string) => formatter.format(new Date(value + "-01T12:00:00"));
+}
 function ChartEmpty() {
   return (
     <div className="chart-no-data">
@@ -137,10 +146,14 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
     contentStyle: {
       background: "var(--panel)",
       border: "1px solid var(--border)",
-      borderRadius: 12,
+      borderRadius: 14,
       color: "var(--text)",
+      boxShadow: "0 6px 24px #0002",
+      fontSize: 13,
     },
+    itemStyle: { color: "var(--text)", fontWeight: 600 },
     labelStyle: { color: "var(--muted)" },
+    isAnimationActive: false,
     formatter: (value: any) => number(Number(value), 2),
   };
   const axis = {
@@ -148,6 +161,8 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
     fontSize: 12,
     tickLine: false,
     axisLine: false,
+    minTickGap: 12,
+    tickMargin: 8,
   };
   const currencyOptions = Array.from(
     new Set(
@@ -289,7 +304,7 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
       ) : (
         d && (
           <>
-            <section className="analytics-metrics">
+            <section className="analytics-metrics panel">
               <Metric
                 label={tr("Расходы за период")}
                 value={money(d.total_minor, currency)}
@@ -341,6 +356,163 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                 detail={tr("С учётом длительности периода")}
               />
             </section>
+            <div className="analytics-chart-grid analytics-overview">
+              <section className="panel chart-panel chart-main">
+                <div className="panel-heading">
+                  <div>
+                    <span className="eyebrow">{tr("ДИНАМИКА")}</span>
+                    <h3>{tr("Расходы по месяцам")}</h3>
+                  </div>
+                  <span className="chart-unit">{currency}</span>
+                </div>
+                {d.months.length ? (
+                  <div className="chart-container">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart
+                        accessibilityLayer
+                        title={tr("Расходы по месяцам")}
+                        data={d.months}
+                        margin={{ left: 0, right: 12, top: 15, bottom: 0 }}
+                      >
+                        <defs>
+                          <linearGradient
+                            id="areaFill"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                          >
+                            <stop
+                              offset="0%"
+                              stopColor="var(--signal)"
+                              stopOpacity={0.36}
+                            />
+                            <stop
+                              offset="100%"
+                              stopColor="var(--chart-jade)"
+                              stopOpacity={0.02}
+                            />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid
+                          stroke="var(--border)"
+                          vertical={false}
+                          strokeDasharray="3 4"
+                        />
+                        <XAxis
+                          dataKey="name"
+                          {...axis}
+                          tickFormatter={monthFormatter(d.months)}
+                        />
+                        <YAxis
+                          {...axis}
+                          width={55}
+                          tickFormatter={(v) =>
+                            v >= 1000
+                              ? tr("{0}к", [number(v / 1000)])
+                              : number(v)
+                          }
+                        />
+                        <Tooltip
+                          {...tooltip}
+                          cursor={{
+                            stroke: "var(--muted)",
+                            strokeDasharray: "4 5",
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="amount"
+                          name={tr("Расходы")}
+                          stroke="var(--signal)"
+                          fill="url(#areaFill)"
+                          strokeWidth={3}
+                          dot={
+                            d.months.length < 20 && {
+                              r: 3.5,
+                              fill: "var(--panel)",
+                              strokeWidth: 2,
+                            }
+                          }
+                          activeDot={{
+                            r: 6,
+                            stroke: "var(--panel)",
+                            fill: "var(--signal)",
+                          }}
+                          isAnimationActive={false}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : (
+                  <ChartEmpty />
+                )}
+              </section>
+              <section className="panel chart-panel">
+                <div className="panel-heading">
+                  <div>
+                    <span className="eyebrow">{tr("СТРУКТУРА")}</span>
+                    <h3>{tr("Куда уходят деньги")}</h3>
+                  </div>
+                </div>
+                {d.categories.length ? (
+                  <>
+                    <div className="donut-container">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart title={tr("Куда уходят деньги")}>
+                          <Pie
+                            data={d.categories.map((c) => ({
+                              ...c,
+                              name: categoryLabel(c.name),
+                            }))}
+                            dataKey="amount"
+                            nameKey="name"
+                            innerRadius="72%"
+                            outerRadius="94%"
+                            paddingAngle={Math.min(3, 60 / d.categories.length)}
+                            startAngle={90}
+                            endAngle={-270}
+                            cornerRadius={4}
+                            stroke="none"
+                            isAnimationActive={false}
+                          >
+                            {d.categories.map((_, i) => (
+                              <Cell key={i} fill={colors[i % colors.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip {...tooltip} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <div className="donut-center">
+                        <span>{tr("Всего")}</span>
+                        <strong>
+                          {new Intl.NumberFormat(intlLocale(), {
+                            minimumFractionDigits: d.total_minor % 100 ? 2 : 0,
+                            maximumFractionDigits: 2,
+                          }).format(d.total_minor / 100)}
+                        </strong>
+                        <small>{currency}</small>
+                      </div>
+                    </div>
+                    <div className="chart-legend">
+                      {d.categories.map((c, i) => (
+                        <div key={c.name}>
+                          <i
+                            style={{ background: colors[i % colors.length] }}
+                          />
+                          <span>{categoryLabel(c.name)}</span>
+                          <strong>
+                            {money(Math.round(c.amount * 100), currency)}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <ChartEmpty />
+                )}
+              </section>
+            </div>
             {!fuel &&
               !category &&
               !kind &&
@@ -369,132 +541,6 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                   }
                 />
               )}
-            <div className="analytics-chart-grid">
-              <section className="panel chart-panel chart-main">
-                <div className="panel-heading">
-                  <div>
-                    <span className="eyebrow">{tr("ДИНАМИКА")}</span>
-                    <h3>{tr("Расходы по месяцам")}</h3>
-                  </div>
-                  <span className="chart-unit">{currency}</span>
-                </div>
-                {d.months.length ? (
-                  <div className="chart-container">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart
-                        data={d.months}
-                        margin={{ left: 0, right: 10, top: 15, bottom: 0 }}
-                      >
-                        <defs>
-                          <linearGradient
-                            id="areaFill"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="0%"
-                              stopColor="#b9e87a"
-                              stopOpacity={0.25}
-                            />
-                            <stop
-                              offset="100%"
-                              stopColor="#b9e87a"
-                              stopOpacity={0}
-                            />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid
-                          stroke="var(--border)"
-                          vertical={false}
-                          strokeDasharray="3 4"
-                        />
-                        <XAxis dataKey="name" {...axis} />
-                        <YAxis
-                          {...axis}
-                          width={55}
-                          tickFormatter={(v) =>
-                            v >= 1000
-                              ? tr("{0}к", [number(v / 1000)])
-                              : number(v)
-                          }
-                        />
-                        <Tooltip {...tooltip} />
-                        <Area
-                          type="monotone"
-                          dataKey="amount"
-                          name={tr("Расходы")}
-                          stroke="#b9e87a"
-                          fill="url(#areaFill)"
-                          strokeWidth={2.5}
-                          activeDot={{ r: 5, fill: "#c5ef8b" }}
-                          isAnimationActive={false}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <ChartEmpty />
-                )}
-              </section>
-              <section className="panel chart-panel">
-                <div className="panel-heading">
-                  <div>
-                    <span className="eyebrow">{tr("СТРУКТУРА")}</span>
-                    <h3>{tr("Куда уходят деньги")}</h3>
-                  </div>
-                </div>
-                {d.categories.length ? (
-                  <>
-                    <div className="donut-container">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={d.categories.map((c) => ({
-                              ...c,
-                              name: categoryLabel(c.name),
-                            }))}
-                            dataKey="amount"
-                            nameKey="name"
-                            innerRadius="66%"
-                            outerRadius="88%"
-                            paddingAngle={3}
-                            stroke="none"
-                            isAnimationActive={false}
-                          >
-                            {d.categories.map((_, i) => (
-                              <Cell key={i} fill={colors[i % colors.length]} />
-                            ))}
-                          </Pie>
-                          <Tooltip {...tooltip} />
-                        </PieChart>
-                      </ResponsiveContainer>
-                      <div className="donut-center">
-                        <span>{tr("Всего")}</span>
-                        <strong>{number(d.total_minor / 100)}</strong>
-                        <small>{currency}</small>
-                      </div>
-                    </div>
-                    <div className="chart-legend">
-                      {d.categories.map((c, i) => (
-                        <div key={c.name}>
-                          <i
-                            style={{ background: colors[i % colors.length] }}
-                          />
-                          <span>{categoryLabel(c.name)}</span>
-                          <strong>
-                            {money(Math.round(c.amount * 100), currency)}
-                          </strong>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <ChartEmpty />
-                )}
-              </section>
-            </div>
             <div className="analytics-detail-strip">
               <div>
                 <span>{tr("Пробег за период")}</span>
@@ -560,7 +606,11 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                 {d.cycles.length ? (
                   <div className="chart-container small">
                     <ResponsiveContainer>
-                      <LineChart data={d.cycles}>
+                      <LineChart
+                        accessibilityLayer
+                        title={tr("Динамика расхода")}
+                        data={d.cycles}
+                      >
                         <CartesianGrid
                           stroke="var(--border)"
                           vertical={false}
@@ -571,9 +621,14 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                         <Line
                           dataKey="consumption"
                           name={cUnitLabel}
-                          stroke="#b9e87a"
-                          strokeWidth={2}
-                          dot={{ r: 3 }}
+                          stroke="var(--signal)"
+                          strokeWidth={2.5}
+                          dot={
+                            d.cycles.length < 32 && {
+                              r: 3,
+                              fill: "var(--panel)",
+                            }
+                          }
                           isAnimationActive={false}
                         />
                       </LineChart>
@@ -592,7 +647,15 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                 {d.fuel_prices.length ? (
                   <div className="chart-container small">
                     <ResponsiveContainer>
-                      <LineChart data={d.fuel_prices}>
+                      <LineChart
+                        accessibilityLayer
+                        title={
+                          vUnit === "l"
+                            ? tr("Цена литра топлива")
+                            : tr("Цена галлона топлива")
+                        }
+                        data={d.fuel_prices}
+                      >
                         <CartesianGrid
                           stroke="var(--border)"
                           vertical={false}
@@ -603,9 +666,14 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                         <Line
                           dataKey="price"
                           name={currency + tr(vUnit === "l" ? "/л" : "/гал")}
-                          stroke="#a4b5c9"
-                          strokeWidth={2}
-                          dot={false}
+                          stroke="var(--chart-jade)"
+                          strokeWidth={2.5}
+                          dot={
+                            d.fuel_prices.length < 32 && {
+                              r: 3,
+                              fill: "var(--panel)",
+                            }
+                          }
                           isAnimationActive={false}
                         />
                       </LineChart>
@@ -630,7 +698,11 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                       <h3>{String(title)}</h3>
                       <div className="chart-container small">
                         <ResponsiveContainer>
-                          <BarChart data={data}>
+                          <BarChart
+                            accessibilityLayer
+                            title={String(title)}
+                            data={data}
+                          >
                             <CartesianGrid
                               stroke="var(--border)"
                               vertical={false}
@@ -641,12 +713,15 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                               width={55}
                               tickFormatter={(v) => number(v / 1000) + tr("к")}
                             />
-                            <Tooltip {...tooltip} />
+                            <Tooltip
+                              {...tooltip}
+                              cursor={{ fill: "var(--panel-2)" }}
+                            />
                             <Bar
                               dataKey="amount"
                               name={tr("Расходы")}
-                              fill="#b9e87a"
-                              radius={[5, 5, 0, 0]}
+                              fill="var(--signal)"
+                              radius={[8, 8, 0, 0]}
                               maxBarSize={75}
                               isAnimationActive={false}
                             />
@@ -671,17 +746,29 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
               {d.cost_trend?.some((row) => row.cost !== null) ? (
                 <div className="chart-container small">
                   <ResponsiveContainer>
-                    <LineChart data={d.cost_trend}>
+                    <LineChart
+                      accessibilityLayer
+                      title={
+                        dUnit === "mi"
+                          ? tr("Динамика стоимости мили")
+                          : tr("Динамика стоимости километра")
+                      }
+                      data={d.cost_trend}
+                    >
                       <CartesianGrid stroke="var(--border)" vertical={false} />
-                      <XAxis dataKey="name" {...axis} />
+                      <XAxis
+                        dataKey="name"
+                        {...axis}
+                        tickFormatter={monthFormatter(d.cost_trend)}
+                      />
                       <YAxis {...axis} width={55} />
                       <Tooltip {...tooltip} />
                       <Line
                         dataKey="cost"
                         name={currency + tr(dUnit === "mi" ? "/ми" : "/км")}
-                        stroke="#c1ee79"
-                        dot={false}
-                        strokeWidth={2}
+                        stroke="var(--signal)"
+                        dot={{ r: 3, fill: "var(--panel)" }}
+                        strokeWidth={2.5}
                         isAnimationActive={false}
                         connectNulls={false}
                       />

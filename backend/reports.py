@@ -41,8 +41,8 @@ FONT_LOCK = Lock()
 RENDER_LOCK = Lock()
 FONTS = Path(__file__).parent / "assets" / "fonts"
 INK = colors.HexColor("#19221b")
-MUTED = colors.HexColor("#697566")
-LIME = colors.HexColor("#c8ec8b")
+MUTED = colors.HexColor("#536258")
+LIME = colors.HexColor("#c1ee79")
 LINE = colors.HexColor("#e2e7dd")
 
 
@@ -298,20 +298,21 @@ def render_report(snapshot: ReportSnapshot):
     if len(json.dumps(snapshot.works, ensure_ascii=False)) > 400000:
         raise ValueError("Слишком много текста и позиций. Сузьте период отчёта.")
     with FONT_LOCK:
-        if "Manrope" not in pdfmetrics.getRegisteredFontNames():
-            pdfmetrics.registerFont(TTFont("Manrope", str(FONTS / "Manrope-Regular.ttf")))
-            pdfmetrics.registerFont(TTFont("Manrope-Bold", str(FONTS / "Manrope-Bold.ttf")))
+        if "Onest" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("Onest", str(FONTS / "Onest410.ttf")))
+            pdfmetrics.registerFont(TTFont("Onest-Bold", str(FONTS / "Onest650.ttf")))
+            pdfmetrics.registerFont(TTFont("Unbounded", str(FONTS / "Unbounded510.ttf")))
             pdfmetrics.registerFontFamily(
-                "Manrope",
-                normal="Manrope",
-                bold="Manrope-Bold",
-                italic="Manrope",
-                boldItalic="Manrope-Bold",
+                "Onest",
+                normal="Onest",
+                bold="Onest-Bold",
+                italic="Onest",
+                boldItalic="Onest-Bold",
             )
     styles = {
         "body": ParagraphStyle(
             "body",
-            fontName="Manrope",
+            fontName="Onest",
             fontSize=10,
             leading=16,
             textColor=INK,
@@ -320,7 +321,7 @@ def render_report(snapshot: ReportSnapshot):
         ),
         "small": ParagraphStyle(
             "small",
-            fontName="Manrope",
+            fontName="Onest",
             fontSize=8,
             leading=12,
             textColor=MUTED,
@@ -328,8 +329,8 @@ def render_report(snapshot: ReportSnapshot):
         ),
         "title": ParagraphStyle(
             "title",
-            fontName="Manrope-Bold",
-            fontSize=32,
+            fontName="Unbounded",
+            fontSize=28,
             leading=38,
             textColor=INK,
             spaceAfter=14,
@@ -337,18 +338,18 @@ def render_report(snapshot: ReportSnapshot):
         ),
         "heading": ParagraphStyle(
             "heading",
-            fontName="Manrope-Bold",
-            fontSize=19,
+            fontName="Unbounded",
+            fontSize=16,
             leading=25,
             textColor=INK,
             spaceBefore=14,
             spaceAfter=14,
         ),
         "number": ParagraphStyle(
-            "number", fontName="Manrope-Bold", fontSize=24, leading=30, textColor=INK
+            "number", fontName="Onest-Bold", fontSize=20, leading=30, textColor=INK
         ),
         "right": ParagraphStyle(
-            "right", fontName="Manrope", fontSize=9, leading=14, textColor=INK, alignment=TA_RIGHT
+            "right", fontName="Onest", fontSize=9, leading=14, textColor=INK, alignment=TA_RIGHT
         ),
     }
 
@@ -624,12 +625,12 @@ def render_report(snapshot: ReportSnapshot):
     def page_chrome(c, document):
         c.saveState()
         c.setFillColor(INK)
-        c.setFont("Manrope-Bold", 16)
+        c.setFont("Unbounded", 15)
         c.drawString(42, A4[1] - 44, "MASHINA")
         c.setFillColor(LIME)
-        c.rect(42, A4[1] - 55, 42, 3, fill=1, stroke=0)
+        c.rect(42, A4[1] - 55, 94, 3, fill=1, stroke=0)
         c.setFillColor(MUTED)
-        c.setFont("Manrope", 8)
+        c.setFont("Onest", 8)
         c.drawRightString(A4[0] - 42, A4[1] - 44, t("ЦИФРОВАЯ ИСТОРИЯ АВТОМОБИЛЯ"))
         c.setStrokeColor(LINE)
         c.line(42, 39, A4[0] - 42, 39)

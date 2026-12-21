@@ -1,0 +1,590 @@
+/* Only a few overlapping surfaces use a live blur. Long lists use a
+   translucent gradient so painting cost does not grow with history length. */
+:root {
+  --glass: linear-gradient(122deg, #ecfff013, transparent 58%), #16201cbb;
+  --rim: #e1ffea26;
+  --reflection:
+    inset 0 1px 0 #f6fff518, inset 1px 0 0 #f6fff507, 0 12px 30px -14px #0006;
+  --glass-filter: blur(19px) saturate(134%);
+  --frost: #17211ce0;
+  --bezel: linear-gradient(115deg, #ffffff1e, #f0fff407 65%);
+  --light-field:
+    radial-gradient(ellipse 52% 580px at 89% 125px, #5a864036, transparent),
+    radial-gradient(ellipse 35% 550px at 69% 340px, #107a5d40, transparent),
+    radial-gradient(ellipse 42% 740px at 9% 840px, #34584238, transparent);
+}
+:root[data-theme="light"] {
+  --glass: linear-gradient(125deg, #ffffffe6, #ffffff89), #f6fcf944;
+  --rim: #557c642d;
+  --reflection: inset 0 1px 0 white, 0 12px 28px -17px #14322635;
+  --frost: #fbfffcdf;
+  --bezel: linear-gradient(130deg, #ffffff97, #ffffff14);
+  --light-field:
+    radial-gradient(ellipse 55% 580px at 90% 135px, #b6de8b94, transparent),
+    radial-gradient(ellipse 38% 500px at 70% 300px, #91d7b086, transparent),
+    radial-gradient(ellipse 46% 720px at 10% 700px, #bbe8d692, transparent);
+}
+.app-shell,
+.auth-page {
+  background: var(--light-field), var(--bg);
+}
+.main-wrapper {
+  position: relative;
+  isolation: isolate;
+}
+.main-wrapper:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: min(760px, 88%);
+  height: 470px;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse 76% 88% at 112% -12%,
+    transparent 0 17px,
+    currentColor 18px,
+    transparent 19px
+  );
+  opacity: 0.11;
+  mask-image: linear-gradient(110deg, transparent 18%, black 68%, transparent);
+}
+.panel,
+.metrics-grid > .metric,
+.vehicle-profile .vehicle-hero,
+.topbar-right .icon-button,
+.garage-heading .button,
+.garage-tools button,
+.garage-summary + .section-heading .tabs {
+  background: var(--glass);
+  border-color: var(--rim);
+  box-shadow: var(--reflection);
+}
+.panel,
+.vehicle-profile .vehicle-hero {
+  border-radius: 23px;
+}
+.topbar {
+  border: 0;
+}
+.demo-banner {
+  background: color-mix(in srgb, var(--signal) 5%, transparent);
+  border-block: 1px solid var(--rim);
+}
+.demo-description,
+.sidebar-caption,
+.owner-note {
+  color: var(--muted);
+}
+.desktop-fab,
+.button-primary,
+.bottom-nav .quick-add-mobile {
+  box-shadow:
+    inset 0 1px 1px #fff5,
+    0 3px 16px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.garage-tools button:hover,
+.garage-heading .button:hover,
+.topbar-right .icon-button:hover {
+  background: var(--panel-3);
+}
+.nav-item.active,
+.garage-summary + .section-heading .tabs .active {
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--signal) 16%, transparent),
+    color-mix(in srgb, var(--signal) 6%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--signal) 24%, transparent);
+  box-shadow: inset 0 1px #ffffff18;
+  color: var(--signal);
+}
+.garage-summary + .section-heading .tabs,
+.garage-summary + .section-heading .tabs button,
+.garage-tools button,
+.topbar-right .icon-button,
+.desktop-fab,
+.garage-heading .button {
+  border-radius: 999px;
+}
+.garage-summary + .section-heading .tabs .active span {
+  background: transparent;
+}
+.garage-tools button,
+.topbar-right .icon-button {
+  color: var(--text);
+}
+.compact-brand {
+  display: none;
+}
+
+/* Instrument cluster. Only the expense trace encodes measured values. */
+.garage-heading + .garage-summary {
+  padding: 0;
+  gap: 14px;
+  background: none;
+  border: 0;
+  grid-template-columns: 0.92fr 1.18fr 1.2fr 1fr;
+}
+.garage-summary > div {
+  border: 1px solid var(--rim);
+  background: var(--glass);
+  box-shadow: var(--reflection);
+  border-radius: 23px;
+  padding: 19px 20px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.garage-summary > div + div {
+  border-inline-start: 1px solid var(--rim);
+}
+.garage-summary > div > div {
+  width: 100%;
+}
+.garage-summary .summary-icon {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-block-start: 13px;
+  inset-inline-end: 15px;
+  inline-size: 31px;
+  block-size: 31px;
+  background: var(--bezel);
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 #fff1;
+  color: var(--jade);
+}
+.garage-summary .summary-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.garage-summary small:first-child {
+  padding-inline-end: 32px;
+  color: var(--text);
+}
+.garage-summary strong {
+  margin-block-start: 12px;
+  font-size: clamp(23px, 2.1vw, 34px);
+  letter-spacing: -0.045em;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.garage-summary > div:has(.attention-shortcut) {
+  background:
+    linear-gradient(
+      125deg,
+      color-mix(in srgb, var(--signal) 14%, transparent),
+      transparent
+    ),
+    var(--glass);
+}
+.garage-summary .attention-shortcut {
+  font-weight: 620;
+  position: static;
+}
+.garage-summary .attention-shortcut:after {
+  inset: 0;
+  z-index: 1;
+}
+.garage-summary .attention-shortcut svg {
+  position: absolute;
+  inset-inline-end: 19px;
+  inset-block-end: 20px;
+}
+.garage-summary .last-month {
+  margin-top: 7px;
+}
+.spend-trace {
+  position: absolute;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  inset-inline-end: 19px;
+  inset-block-end: 19px;
+  height: 27px;
+}
+.spend-trace i {
+  width: 5px;
+  border-radius: 4px;
+  min-height: 2px;
+  background: var(--jade);
+  opacity: 0.55;
+}
+.spend-trace i:last-child {
+  opacity: 1;
+  background: var(--signal);
+}
+.distance-scale {
+  display: block;
+  margin-block-start: 13px;
+  width: 100%;
+  height: 10px;
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 6px)
+      left bottom / 100% 5px no-repeat;
+  color: var(--jade);
+  mask-image: linear-gradient(90deg, #000, transparent);
+}
+.fleet-portraits {
+  position: absolute;
+  inset-inline-end: 18px;
+  inset-block-end: 16px;
+  display: flex;
+}
+.fleet-portraits img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--panel-2);
+  object-fit: cover;
+  margin-inline-start: -12px;
+}
+@container (max-width:223px) {
+  .spend-trace {
+    display: none;
+  }
+}
+@container (max-width:164px) {
+  .fleet-portraits,
+  .attention-shortcut svg {
+    display: none;
+  }
+}
+
+/* The photograph continues below the inset glass edge. */
+.vehicle-card {
+  padding: 7px;
+  isolation: isolate;
+  border-radius: 29px;
+  background: var(--glass);
+  border-color: var(--rim);
+  box-shadow: var(--reflection);
+}
+.vehicle-card:hover,
+.vehicle-card:focus-within {
+  box-shadow: var(--reflection);
+  border-color: color-mix(in srgb, var(--signal) 50%, var(--rim));
+}
+.vehicle-cover {
+  border-radius: 22px;
+  aspect-ratio: 1.78;
+}
+.vehicle-cover:after {
+  box-shadow: inset 0 1px 1px #ffffff40;
+  border-radius: inherit;
+}
+.vehicle-badge,
+.vehicle-more.icon-button,
+.cover-arrow {
+  border-color: #ffffff47;
+  background: linear-gradient(120deg, #ffffff26, transparent), #08100bab;
+  box-shadow:
+    inset 0 1px #fff2,
+    0 4px 16px #0002;
+  border-radius: 99px;
+}
+.vehicle-more.icon-button {
+  inset-block-start: 18px;
+  inset-inline-end: 19px;
+}
+.cover-arrow {
+  inset-block-end: 18%;
+  inset-inline-end: 16px;
+}
+.vehicle-content {
+  position: relative;
+  isolation: isolate;
+  padding: 19px 18px 0;
+  margin-block-start: -8cqw;
+  z-index: 1;
+}
+.vehicle-content:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(88px, 20cqw, 130px);
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(
+    175deg,
+    color-mix(in srgb, var(--frost) 66%, transparent),
+    var(--frost)
+  );
+  border: 1px solid var(--rim);
+  border-bottom: 0;
+  box-shadow: inset 0 1px #ffffff36;
+  backdrop-filter: var(--glass-filter);
+  mask-image: linear-gradient(black 42%, transparent);
+}
+.vehicle-title > span {
+  color: var(--text);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.vehicle-next {
+  background: color-mix(in srgb, var(--signal) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--signal) 14%, transparent);
+  border-radius: 14px;
+}
+.vehicle-next.danger {
+  border-color: color-mix(in srgb, var(--danger) 23%, transparent);
+}
+.vehicle-card .care-strip {
+  border-radius: 0 0 21px 21px;
+  background: transparent;
+}
+.vehicle-card .vehicle-statistics,
+.vehicle-card .care-strip {
+  border-color: var(--rim);
+}
+.vehicle-numbers strong {
+  font-weight: 540;
+}
+.sheet-overlay {
+  backdrop-filter: blur(12px);
+  background: #04130cab;
+}
+.sheet,
+.toast,
+.app-mobile-drawer {
+  background: var(--bezel), var(--frost);
+  border-color: var(--rim);
+  backdrop-filter: var(--glass-filter);
+}
+.sheet-header {
+  background: var(--frost);
+  backdrop-filter: var(--glass-filter);
+}
+.auth-panel > div {
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--reflection);
+  border-radius: 32px;
+  width: min(456px, 100%);
+  padding: clamp(24px, 2.6vw, 42px);
+}
+.auth-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.auth-story .brand-mark {
+  background: #101412;
+  color: #c1ee79;
+  border: 1px solid #e6ffc539;
+}
+.auth-private {
+  color: var(--muted);
+}
+@media (min-width: 761px) {
+  .app-shell > .sidebar {
+    margin: 14px 0 14px 14px;
+    border: 1px solid var(--rim);
+    border-radius: 24px;
+    padding: 20px 14px 16px;
+    background: var(--glass);
+    box-shadow: var(--reflection);
+  }
+  [dir="rtl"] .app-shell > .sidebar {
+    margin-inline: 14px 0;
+  }
+  .sidebar .wordmark {
+    margin-block-end: 32px;
+  }
+  .sidebar .wordmark .brand-mark {
+    background: var(--bezel);
+    border-color: var(--rim);
+    color: var(--signal);
+  }
+  .sidebar .nav-item {
+    min-height: 44px;
+  }
+  .main-wrapper main {
+    padding-inline: clamp(34px, 3.2vw, 56px) clamp(20px, 2.4vw, 48px);
+  }
+  .topbar,
+  .demo-banner,
+  .main-footer {
+    padding-inline: clamp(34px, 3.2vw, 56px) clamp(20px, 2.4vw, 48px);
+  }
+  .demo-banner {
+    margin-inline-start: 14px;
+    padding-inline-start: clamp(20px, calc(3.2vw - 14px), 42px);
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .app-shell > .sidebar {
+    padding-inline: 9px;
+  }
+  .auth-panel {
+    padding: 20px;
+  }
+}
+@media (max-width: 1150px) {
+  .garage-heading + .garage-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .garage-summary > div {
+    padding: 14px 17px;
+  }
+  .garage-summary .summary-icon {
+    inset-block-start: 10px;
+  }
+  .garage-summary strong {
+    margin-top: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .topbar .breadcrumb:has(.compact-brand) > :is(span, strong) {
+    display: none;
+  }
+  .compact-brand {
+    display: flex;
+    align-items: center;
+    font: 610 14px/1 var(--font-display);
+    letter-spacing: -0.035em;
+    color: var(--text);
+    gap: 6px;
+  }
+  .compact-brand svg {
+    color: var(--signal);
+  }
+  .auth-panel {
+    display: block;
+  }
+  .auth-panel > div {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    width: min(100%, 420px);
+    margin-inline: auto;
+  }
+  .main-wrapper:before {
+    height: 370px;
+    width: 100%;
+  }
+  .garage-heading + .garage-summary {
+    gap: 8px;
+  }
+  .garage-summary > div {
+    border-radius: 18px;
+    padding: 13px 14px;
+  }
+  .garage-summary .summary-icon {
+    width: 24px;
+    height: 24px;
+    inset-inline-end: 10px;
+  }
+  .garage-summary .summary-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .garage-summary strong {
+    font-size: 20px;
+  }
+  .garage-summary small:first-child {
+    padding-inline-end: 24px;
+  }
+  .vehicle-card {
+    padding: 5px;
+    border-radius: 25px;
+  }
+  .vehicle-cover {
+    border-radius: 20px;
+  }
+  .vehicle-more.icon-button {
+    inset-block-start: 11px;
+    inset-inline-end: 12px;
+  }
+  .vehicle-content {
+    padding: 16px 13px 0;
+  }
+  .vehicle-content:before {
+    border-radius: 18px 18px 0 0;
+  }
+  .vehicle-title h2 {
+    font-size: clamp(18px, 5.2vw, 23px);
+  }
+  .cover-arrow {
+    width: 31px;
+    height: 31px;
+    inset-inline-end: 10px;
+    inset-block-end: 17%;
+  }
+  .bottom-nav {
+    inset-inline: max(10px, var(--safe-left)) max(10px, var(--safe-right));
+    bottom: max(9px, env(safe-area-inset-bottom));
+    height: auto;
+    min-height: 66px;
+    padding: 7px;
+    gap: 1px;
+    border-radius: 26px;
+    border: 1px solid var(--rim);
+    background: var(--bezel), var(--frost);
+    box-shadow:
+      var(--reflection),
+      0 6px 24px #0003;
+    backdrop-filter: var(--glass-filter);
+  }
+  .bottom-nav > button:not(.quick-add-mobile) {
+    font-size: 10.5px;
+    border-radius: 18px;
+  }
+  .app-shell .main-footer {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 520px) {
+  .garage-summary .summary-icon,
+  .distance-scale {
+    display: none;
+  }
+  .garage-summary small:first-child {
+    padding: 0;
+  }
+  .garage-summary strong {
+    font-size: clamp(17px, 4.7vw, 21px);
+    margin-top: 4px;
+  }
+  .garage-summary > div {
+    padding: 11px 12px;
+  }
+  .garage-summary small {
+    font-size: 11px;
+  }
+  .fleet-portraits img {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root,
+  :root[data-theme] {
+    --glass: var(--panel);
+    --glass-filter: none;
+    --frost: var(--panel);
+    --light-field: none;
+    --bezel: none;
+    --reflection: none;
+  }
+  .main-wrapper:before {
+    display: none;
+  }
+  .vehicle-content:before {
+    mask-image: none;
+    background: var(--panel);
+  }
+  .sheet-overlay,
+  .vehicle-badge,
+  .vehicle-more.icon-button,
+  .cover-arrow {
+    backdrop-filter: none;
+  }
+  .vehicle-badge,
+  .vehicle-more.icon-button,
+  .cover-arrow {
+    background: #101412;
+  }
+}

@@ -17,6 +17,9 @@ it("precaches unvisited lazy modules and fonts, versions their content and exclu
   try {
     mkdirSync(join(root, "dist/assets/fonts"), { recursive: true });
     mkdirSync(join(root, "public"));
+    mkdirSync(join(root, "dist/fonts"));
+    for (const family of ["Onest", "Unbounded"])
+      writeFileSync(join(root, "dist/fonts", family + ".woff2"), "font");
     const worker = readFileSync(new URL("../public/sw.js", import.meta.url));
     writeFileSync(join(root, "public/sw.js"), worker);
     writeFileSync(
@@ -46,6 +49,8 @@ it("precaches unvisited lazy modules and fonts, versions their content and exclu
         "/assets/entry.js",
         "/assets/settings.js",
         "/assets/fonts/local.woff2",
+        "/fonts/Onest.woff2",
+        "/fonts/Unbounded.woff2",
       ]),
     );
     expect(first.PRECACHE).not.toContain("/private-document.pdf");
@@ -56,7 +61,10 @@ it("precaches unvisited lazy modules and fonts, versions their content and exclu
       join(root, "dist/assets/settings.js"),
       "// changed lazy module",
     );
-    expect(build().VERSION).not.toBe(first.VERSION);
+    const second = build();
+    expect(second.VERSION).not.toBe(first.VERSION);
+    writeFileSync(join(root, "dist/fonts/Onest.woff2"), "new font");
+    expect(build().VERSION).not.toBe(second.VERSION);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

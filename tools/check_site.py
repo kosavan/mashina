@@ -1,10 +1,22 @@
 """Check guide language links, local resources and the shipped file boundary."""
+
 from html.parser import HTMLParser
 import json
+import re
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-from site_guides import BASE, PUBLIC_ASSETS, REPO, ROOT, demo_path, guides, local_link, sitemap
+from site_guides import (
+    BASE,
+    HOME,
+    PUBLIC_ASSETS,
+    REPO,
+    ROOT,
+    demo_path,
+    guides,
+    local_link,
+    sitemap,
+)
 
 FIXED_FILES = {"style.css", "sitemap.xml", ".nojekyll"}
 
@@ -12,6 +24,7 @@ FIXED_FILES = {"style.css", "sitemap.xml", ".nojekyll"}
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.headings = 0
         self.links = []
         self.ids = set()
         self.alternates = {}
@@ -21,12 +34,15 @@ class Page(HTMLParser):
         self.description = False
         self.robots = False
         self.lang = None
+        self.preview = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if "id" in attrs:
             assert attrs["id"] not in self.ids, attrs["id"]
             self.ids.add(attrs["id"])
+        if tag == "h1":
+            self.headings += 1
         if tag == "html":
             self.lang = attrs.get("lang")
         if tag in ("a", "link", "img", "video", "source"):
@@ -39,6 +55,8 @@ class Page(HTMLParser):
             code = attrs["hreflang"]
             assert code not in self.alternates, code
             self.alternates[code] = attrs["href"]
+        if tag == "meta" and attrs.get("property") == "og:image":
+            self.preview = attrs.get("content")
         if tag == "meta" and attrs.get("name") == "description":
             self.description = bool(attrs.get("content"))
         if tag == "meta" and attrs.get("name") == "robots":
@@ -48,7 +66,10 @@ class Page(HTMLParser):
                 self.in_schema = True
             else:
                 self.links.append(attrs["src"])
-                assert attrs["src"] in {"../../assets/fuel-calculator.js", "../../assets/fill-up.js"}
+                assert attrs["src"] in {
+                    "../../assets/fuel-calculator.js",
+                    "../../assets/fill-up.js",
+                }
 
     def handle_endtag(self, tag):
         if tag == "script":
@@ -59,18 +80,29 @@ class Page(HTMLParser):
             self.schema += data
 
 
-def check():
+def check(output=ROOT / "dist-site"):
     source, groups, downloads = guides()
-    output = ROOT / "dist-site"
     allowed = {*source, *downloads, *PUBLIC_ASSETS, *FIXED_FILES}
     pages = {}
+    css = (ROOT / "site/style.css").read_text(encoding="utf-8")
+    assets = re.findall(r'url\(["\']?([^)"\']+)', css)
+    assert "fonts/Onest.woff2" in assets and "fonts/Unbounded.woff2" in assets
+    assert set(assets) <= PUBLIC_ASSETS.keys(), assets
     for filename, html in source.items():
         page = Page()
         page.feed(html)
         location = "" if filename == "index.html" else filename
         assert page.canonical == BASE + location and page.description and page.robots, filename
         alternates = groups[filename]
-        expected = {lang: BASE + path for lang, path in alternates.items()}
+        assert page.headings == 1, filename
+        assert (
+            page.preview
+            and page.preview.startswith(BASE)
+            and page.preview[len(BASE) :] in PUBLIC_ASSETS
+        )
+        expected = {
+            lang: BASE + ("" if path == "index.html" else path) for lang, path in alternates.items()
+        }
         if alternates:
             assert alternates[page.lang] == filename, filename
             expected["x-default"] = expected["en"]
@@ -81,13 +113,18 @@ def check():
         else:
             assert local_link(filename, demo_path(page.lang)) in page.links, filename
         if "self-hosted-lubelogger-alternatives" in filename:
-            assert any(link.startswith(f"{REPO}/blob/main/docs/integrations.") for link in page.links), filename
+            assert any(
+                link.startswith(f"{REPO}/blob/main/docs/integrations.") for link in page.links
+            ), filename
         pages[filename] = page
 
-    schema = json.loads(pages["index.html"].schema)
-    assert schema["@type"] == "SoftwareApplication" and schema["url"] == BASE
-    assert schema["license"].endswith("/LICENSE")
-    assert "aggregateRating" not in schema and "review" not in schema
+    for lang, path in HOME.items():
+        page = pages[path]
+        assert page.lang == lang and {"features", "install", "faq", "fill-up-demo"} <= page.ids
+        schema = json.loads(page.schema)
+        assert schema["@type"] == "SoftwareApplication" and schema["url"] == page.canonical
+        assert schema["license"].endswith("/LICENSE") and schema["screenshot"] == page.preview
+        assert "aggregateRating" not in schema and "review" not in schema
 
     for filename, page in pages.items():
         for link in page.links:
@@ -96,7 +133,7 @@ def check():
             if not full_url.startswith(BASE):
                 assert full_url.startswith("https://"), (filename, link)
                 continue
-            local = urlsplit(full_url[len(BASE):])
+            local = urlsplit(full_url[len(BASE) :])
             target = local.path or "index.html"
             assert target in allowed, (filename, link)
             if local.fragment:
@@ -105,6 +142,7 @@ def check():
         assert (ROOT / path).is_file(), path
 
     if output.exists():
+        assert (output / "style.css").read_text(encoding="utf-8") == css
         actual = {p.relative_to(output).as_posix() for p in output.rglob("*") if p.is_file()}
         assert actual == allowed, (allowed - actual, actual - allowed)
         for name, path in PUBLIC_ASSETS.items():
@@ -112,12 +150,18 @@ def check():
         for name, html in source.items():
             assert (output / name).read_text(encoding="utf-8") == html, name
         for name, content in downloads.items():
-            assert (output / name).read_text(encoding="utf-8-sig").splitlines() == content.splitlines(), name
+            assert (output / name).read_text(
+                encoding="utf-8-sig"
+            ).splitlines() == content.splitlines(), name
         xml = (output / "sitemap.xml").read_text(encoding="utf-8")
         assert xml == sitemap(source)
         tree = ET.fromstring(xml)
-        assert {node.text for node in tree.findall(".//{*}loc")} == {page.canonical for page in pages.values()}
-    print(f"Verified canonical URLs, reciprocal language links and asset boundary for {len(pages)} pages.")
+        assert {node.text for node in tree.findall(".//{*}loc")} == {
+            page.canonical for page in pages.values()
+        }
+    print(
+        f"Verified canonical URLs, reciprocal language links and asset boundary for {len(pages)} pages."
+    )
 
 
 if __name__ == "__main__":

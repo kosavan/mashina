@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Box, Plus, Route, ShoppingBasket } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Sheet } from "./components/ui/dialog";
 import { useApp } from "./context";
@@ -165,9 +166,13 @@ export default function GarageDetails({
         tabIndex={-1}
       >
         <div className="section-heading">
-          <h3>{tr("Расходники и запас")}</h3>
+          <h3>
+            <Box aria-hidden="true" size={20} />
+            {tr("Расходники и запас")}
+          </h3>
           {canEdit && (
             <Button size="sm" onClick={() => editSupply()}>
+              <Plus aria-hidden="true" size={16} />
               {tr("Добавить расходник")}
             </Button>
           )}
@@ -213,25 +218,27 @@ export default function GarageDetails({
           <p className="muted">{tr("Расходников пока нет")}</p>
         )}
         {data.supplies.length > 0 && (
-          <ul className="ownership-records">
+          <ul className="vehicle-stock">
             {data.supplies.map((item) => (
               <li key={item.id}>
-                <strong>{item.name}</strong>
-                {item.part_number && <span> · {item.part_number}</span>}
-                <p>
-                  {tr("В наличии: {0} {1}", [
-                    number(
-                      (units(item.stock) -
-                        item.uses.reduce(
-                          (sum, use) => sum + units(use.quantity),
-                          0,
-                        )) /
-                        1000,
-                      3,
-                    ),
-                    item.unit,
-                  ])}
-                </p>
+                <div>
+                  <strong>{item.name}</strong>
+                  {item.part_number && <span> · {item.part_number}</span>}
+                  <p>
+                    {tr("В наличии: {0} {1}", [
+                      number(
+                        (units(item.stock) -
+                          item.uses.reduce(
+                            (sum, use) => sum + units(use.quantity),
+                            0,
+                          )) /
+                          1000,
+                        3,
+                      ),
+                      item.unit,
+                    ])}
+                  </p>
+                </div>
                 {canEdit && (
                   <Button
                     variant="outline"
@@ -245,8 +252,11 @@ export default function GarageDetails({
             ))}
           </ul>
         )}
-        <h4>{tr("Купить к обслуживанию")}</h4>
-        <ul>
+        <h4>
+          <ShoppingBasket aria-hidden="true" size={17} />
+          {tr("Купить к обслуживанию")}
+        </h4>
+        <ul className="vehicle-shopping">
           {data.supplies
             .filter((item) => item.shopping)
             .map((item) => (
@@ -287,9 +297,13 @@ export default function GarageDetails({
         tabIndex={-1}
       >
         <div className="section-heading">
-          <h3>{tr("Поездки")}</h3>
+          <h3>
+            <Route aria-hidden="true" size={20} />
+            {tr("Поездки")}
+          </h3>
           {canEdit && (
             <Button size="sm" onClick={() => editTrip()}>
+              <Plus aria-hidden="true" size={16} />
               {tr("Добавить поездку")}
             </Button>
           )}
@@ -308,23 +322,26 @@ export default function GarageDetails({
               );
           }
           return (
-            <article key={item.id}>
-              <h4>{item.name}</h4>
-              <p>
-                {dateOnly(item.start)} — {dateOnly(item.end)}
-              </p>
-              {[...totals].map(([currency, total]) => (
-                <p key={currency}>
-                  {money(total, currency)}
-                  {item.people > 1 &&
-                    ` · ${tr("На человека ≈ {0}", [money(Math.round(total / item.people), currency)])}`}
+            <article key={item.id} className="vehicle-trip">
+              <div>
+                <h4>{item.name}</h4>
+                <p>
+                  <time dateTime={item.start}>{dateOnly(item.start)}</time> —{" "}
+                  <time dateTime={item.end}>{dateOnly(item.end)}</time>
                 </p>
-              ))}
-              <p>
-                {tr("Связанные записи: {0}", [
-                  item.event_ids.filter((id) => byId.has(id)).length,
-                ])}
-              </p>
+                {[...totals].map(([currency, total]) => (
+                  <p key={currency}>
+                    <strong>{money(total, currency)}</strong>
+                    {item.people > 1 &&
+                      ` · ${tr("На человека ≈ {0}", [money(Math.round(total / item.people), currency)])}`}
+                  </p>
+                ))}
+                <p>
+                  {tr("Связанные записи: {0}", [
+                    item.event_ids.filter((id) => byId.has(id)).length,
+                  ])}
+                </p>
+              </div>
               {canEdit && (
                 <Button
                   variant="outline"

@@ -2,44 +2,163 @@
   min-width: 0;
 }
 
+.vehicle-profile .back-link {
+  font-size: 13px;
+  min-height: 44px;
+  margin-bottom: 10px;
+}
+
+.vehicle-profile .page-heading > .settings-actions {
+  gap: 8px;
+}
+
+.vehicle-profile .settings-panel .button {
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.vehicle-profile .settings-panel h3 {
+  font: 490 clamp(15px, 1.3vw, 19px)/1.4 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.vehicle-profile > .page-heading h1 {
+  overflow-wrap: anywhere;
+}
+
+.vehicle-profile .vehicle-hero {
+  min-width: 0;
+  padding: 7px;
+}
+
+.vehicle-profile .vehicle-hero > div {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  color: var(--muted);
+  background: radial-gradient(ellipse, var(--tint), transparent 70%);
+}
+
+.vehicle-profile .hero-zoom {
+  position: absolute;
+  inset: 0;
+}
+
+.vehicle-profile .hero-zoom:focus-visible {
+  outline-offset: -5px;
+}
+
+.vehicle-profile .hero-zoom img {
+  height: 100%;
+  max-height: none;
+}
+
+.vehicle-profile .vehicle-hero aside {
+  min-width: 0;
+  border: none;
+  padding: 19px 22px 19px 28px;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-profile .license-plate {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 630;
+  border: 1px solid var(--border);
+  background: var(--bezel);
+  padding: 5px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.045em;
+  white-space: normal;
+}
+
+.vehicle-profile .vehicle-hero aside > strong {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 490;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.vehicle-profile .vehicle-hero aside > strong small {
+  font: 520 15px var(--font-sans);
+}
+
+.vehicle-profile .vehicle-hero .text-link {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.vehicle-profile .vehicle-hero dl {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.vehicle-profile .vehicle-hero dl > div:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.vehicle-profile .vehicle-hero dd {
+  font-weight: 570;
+}
+
 .vehicle-upcoming-link {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
-  margin-block: 0.65rem 0;
-  padding: 0.5rem 0.7rem;
+  margin-block: 0.4rem 0;
+  padding: 0.6rem 0.8rem;
+  width: 100%;
+  font-size: 14px;
   border: 1px solid var(--border);
   border-radius: 0.65rem;
-  background: var(--panel-2);
+  background: var(--tint);
   color: var(--text);
   text-align: start;
 }
 
 .vehicle-upcoming-link svg {
   flex: none;
-  color: var(--muted);
+  color: var(--signal);
 }
 
 .vehicle-upcoming-link span {
+  flex: 1;
   overflow-wrap: anywhere;
 }
 
 .vehicle-jumps {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
   margin-block: 0 1.2rem;
 }
 
 .vehicle-jumps button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
   min-height: 44px;
   padding: 0.5rem 0.85rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 15px;
+  background: var(--glass);
+  box-shadow: var(--reflection);
+  backdrop-filter: var(--glass-filter);
   color: var(--text);
   text-align: start;
+}
+
+.vehicle-jumps svg {
+  flex: none;
+  color: var(--signal);
 }
 
 .vehicle-upcoming-link:hover,
@@ -52,84 +171,169 @@
   scroll-margin-block-start: 5.5rem;
 }
 
-.garage-heading + .garage-summary small {
-  white-space: normal;
+.vehicle-profile > .settings-panel {
+  margin-block: 16px;
+  padding: clamp(16px, 2vw, 28px);
+  gap: 14px;
 }
 
-.vehicle-grid .vehicle-next {
-  margin-top: 0.85rem;
-  padding-block: 0.7rem;
+.vehicle-profile > .settings-panel > .section-heading {
+  margin: 0;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
-.vehicle-grid .vehicle-next small {
+.vehicle-profile > .settings-panel .section-heading h3,
+#vehicle-supplies > h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vehicle-profile > .settings-panel .section-heading h3 svg,
+#vehicle-supplies > h4 svg {
+  flex: none;
+  color: var(--signal);
+}
+
+#vehicle-supplies > h4 {
+  margin-top: 6px;
+  padding-top: 16px;
+  width: 100%;
+  border-top: 1px solid var(--border);
+}
+
+.vehicle-profile > .settings-panel > label {
+  display: grid;
+  width: min(100%, 460px);
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.vehicle-profile > .settings-panel > label :is(input, select) {
+  min-width: 0;
+  width: 100%;
+}
+
+.vehicle-profile > .settings-panel > ul {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-profile > .settings-panel > ul:empty {
+  display: none;
+}
+
+.vehicle-stock > li,
+.vehicle-trip {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.vehicle-stock span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.vehicle-shopping label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.vehicle-shopping input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--signal);
+}
+
+.vehicle-trip strong {
   color: var(--text);
+  font-size: 18px;
 }
 
-.vehicle-grid .vehicle-next.danger small {
-  color: var(--danger);
+.vehicle-profile .garage-places-list li {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  margin: 0;
+  padding-block: 8px;
+}
+
+.vehicle-profile .garage-places-list .text-link {
+  min-height: 44px;
+  justify-self: start;
+  font-size: 14px;
+  text-align: start;
+}
+
+.vehicle-profile .garage-places-list li > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (min-width: 701px) and (max-width: 1180px) {
+  .vehicle-profile .vehicle-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vehicle-profile .vehicle-hero > div {
+    aspect-ratio: 2;
+    min-height: 0;
+  }
+  .vehicle-profile .vehicle-hero aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: center;
+    justify-items: start;
+    border-left: none;
+  }
+  .vehicle-profile .vehicle-hero aside > .eyebrow {
+    margin-top: 16px;
+  }
+  .vehicle-profile .vehicle-hero aside > dl {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    margin: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 1020px) {
+  .vehicle-jumps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 700px) {
-  .garage-heading .page-heading {
-    gap: 0.7rem;
-    margin-bottom: 0.3rem;
-  }
-
-  .garage-heading .page-heading .eyebrow,
-  .garage-heading .page-heading p {
-    display: none;
-  }
-
-  .garage-heading .page-heading h1 {
-    margin: 0;
-  }
-
-  .garage-heading .page-heading > .button {
-    min-height: 44px;
-    margin: 0;
-  }
-
-  .garage-heading + .garage-summary {
-    gap: 0.65rem 0.4rem;
-    padding-block: 0.85rem 0.9rem;
-  }
-
-  .garage-heading + .garage-summary small {
-    font-size: 10px;
-    margin-bottom: 0.15rem;
-  }
-
-  .garage-heading + .garage-summary strong {
-    white-space: normal;
-  }
-
-  .garage-summary .summary-icon {
-    width: 28px;
-    height: 28px;
-  }
-
-  .garage-summary + .section-heading {
-    margin-block: 0.8rem;
-  }
-
-  .vehicle-grid .vehicle-cover {
-    height: clamp(150px, 44vw, 240px);
-  }
-
-  .vehicle-grid .vehicle-content {
-    padding: 1rem 1rem 0;
-  }
-
-  .vehicle-grid .vehicle-title h2 {
-    font-size: 1.35rem;
-  }
-
   .vehicle-profile .back-link {
     margin-bottom: 0.75rem;
   }
 
   .vehicle-profile > .page-heading {
     margin-bottom: 1rem;
+  }
+
+  .vehicle-profile .page-heading > .settings-actions .button {
+    padding-inline: 12px;
+    font-size: 12px;
   }
 
   .vehicle-profile .vehicle-hero {
@@ -146,7 +350,7 @@
   }
 
   .vehicle-profile .vehicle-hero aside {
-    padding: 0.95rem 1rem;
+    padding: 1rem 0.65rem 0.7rem;
   }
 
   .vehicle-profile .vehicle-hero aside > .eyebrow {
@@ -162,8 +366,14 @@
     margin-top: 0.6rem;
   }
 
-  .vehicle-jumps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .vehicle-profile .garage-places-list li {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-block: 4px 12px;
+  }
+
+  .vehicle-jumps button {
+    padding-inline: 10px;
+    font-size: 13px;
   }
 }

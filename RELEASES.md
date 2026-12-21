@@ -1,3 +1,15 @@
+# MASHINA 1.22.0
+
+- See the garage, upcoming service and spending together. Local Onest and Unbounded fonts load offline in both themes.
+- Explore the redesigned vehicle pages, analytics, reports and quick entry forms.
+- Browse the new website, multilingual guides and interactive fill-up demo. The GitHub screenshots and 20-second walkthrough use the isolated demo garage.
+
+Schema 007, API payloads and offline queues stay compatible. See the [upgrade and rollback guide](docs/updating.md). [Validation notes](docs/release-validation-1.22.md) cover the standalone ZIP, container restore and remaining device checks.
+
+The iOS package requires signing. [Обновление и откат](docs/updating.ru.md#релиз-1220) · [Новый гараж](docs/roadmap.ru.md)
+
+---
+
 # MASHINA 1.21.0
 
 - Repeat everyday expenses, apply keyboard dictation to a form, reuse a fuel price or save a receipt for later review.

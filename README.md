@@ -1,70 +1,58 @@
 <p align="center">
-  <img src="design/identity/exports/mashina-header.svg" width="320" alt="MASHINA" />
+  <strong>English</strong> · <a href="README.ru.md">Russian</a> · <a href="README.de.md">Deutsch</a>
 </p>
 
-<p align="center">
-  <strong>A self-hosted car logbook that works offline.</strong><br />
-  Track service, fuel and costs on your phone. Keep your receipts and history on your server.
-</p>
+[![MASHINA — a self-hosted car logbook with offline entry. The garage shown uses fictional demo data.](docs/assets/en/mashina-overview.png)](https://kosavan.github.io/mashina/)
 
 <p align="center">
-  <strong><a href="https://kosavan.github.io/mashina/guides/en/demo.html">Try a fill-up without installing</a></strong> ·
-  <a href="https://kosavan.github.io/mashina/#fill-up-demo">Watch the app in 20 seconds</a> ·
+  <strong><a href="https://kosavan.github.io/mashina/guides/en/demo.html">Try a fill-up</a></strong> ·
+  <a href="https://kosavan.github.io/mashina/#fill-up-demo">Watch the 20-second demo</a><br />
   <a href="docs/container-image.md">Install with Docker</a> ·
   <a href="docs/standalone.md">Run without Docker</a>
 </p>
 
-<p align="center">
-  English · <a href="README.ru.md">Russian</a> · <a href="README.de.md">Deutsch</a> ·
-  <a href="https://github.com/kosavan/mashina/releases">Releases</a> ·
-  <a href="docs/roadmap.md">Roadmap</a> ·
-  <a href="docs/updating.md">Update</a> ·
-  <a href="docs/self-hosting.md">Hosting guide</a>
-</p>
+**MASHINA** is an open-source, self-hosted vehicle maintenance tracker. Log a fill-up on your phone, check when the oil was last changed and see what each car costs to run. Your records, photos and receipts stay on your server.
 
-**Coming from LubeLogger?** [Preview a CSV import](docs/integrations.md#lubelogger) before saving. **Using Home Assistant?** [Add six sensors per car](docs/integrations.md#home-assistant) or [use the dashboard card](docs/mashina-card.yaml).
+[1.22.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
 
-![MASHINA: capture, understand and maintain your vehicles. Actual product with isolated synthetic demo data.](docs/assets/en/mashina-overview.png)
+## Take a test drive
 
-[Everyday features in 1.21](docs/everyday.md) · [Work out your running costs](https://kosavan.github.io/mashina/car-cost.html) · [Compare self-hosted logbooks](https://kosavan.github.io/mashina/guides/en/self-hosted-lubelogger-alternatives.html)
+In the [browser demo](https://kosavan.github.io/mashina/guides/en/demo.html), enter 39 litres over 520 km. The result is **7.5 L/100 km**. Try a partial fill followed by a full tank to see how the calculation changes. Entries disappear when you reload the tab.
 
-If MASHINA fits your garage, use **Star** at the top of this page to find it again.
-
-## A garage worth keeping up to date
-
-MASHINA is a modern, open-source, self-hosted vehicle maintenance tracker and car
-logbook. Keep service history, repairs, mileage, fuel and expenses on your own
-server, with a mobile-friendly interface and private local storage.
-
-- **Every vehicle, one history.** Photos, ownership, mileage, service, parts and private documents.
-- **Quick fuel and expense entry.** Exact money, itemized costs, receipts and vehicle-specific defaults.
-- **Analytics you can trust.** Full-to-full fuel consumption, separate purchase/sale values and clear missing-data states.
-- **Bodywork with a memory.** [Interactive damage map](docs/body-damage.md), before/after photos, repair status and linked service history.
-- **Tires deserve their own space.** Mounting history, manufacture codes, dated tread measurements and care guidance.
-- **Built for your phone.** Dark/light themes, touch-friendly controls and an installable PWA. English, German, Russian, Simplified Chinese, Hindi, Spanish, Arabic and French UI, selectable at setup and in Settings. See [languages](docs/languages.md) and the [German update guide](docs/updating.de.md).
-- **Local by default.** Durable offline entries, safe synchronization, SQLite + local files and complete backup/restore.
-
-Sharing, budgets, sale-history PDFs and reviewed CSV imports are included. Notifications and a scoped API/local MCP are optional. Service addresses stay local; external maps load only when you choose. No required cloud, paid API or telemetry.
-
-## Try it before adding your own data
-
-In the [browser example](https://kosavan.github.io/mashina/guides/en/demo.html), log 39 litres over 520 km or try a partial fill followed by a full tank. Entries stay in the tab and disappear on reload.
-
-For the full app, start MASHINA and choose **Explore the demo garage** (select English first) on the welcome screen. Explore two fictional vehicles, costs, fuel, tires and service history. Each demo session has its own temporary database and files, isolated from your real garage.
+For the full app, select **English → Explore the demo garage** on your installation's welcome screen. Each demo session has two fictional vehicles, a temporary database and its own files, isolated from your personal garage.
 
 <details>
-<summary>See the actual garage and analytics</summary>
+<summary><strong>See the garage and a single car’s running costs</strong></summary>
 
-![Garage with fictional demo cars](docs/assets/en/garage.png)
-![Analytics calculated from isolated demo history](docs/assets/en/analytics.png)
+![The two demo cars, with mileage and upcoming service](docs/assets/en/garage.png)
+
+![Spending and fuel analytics for the demo Volvo XC60](docs/assets/en/analytics.png)
 
 </details>
 
-## Self-host in a few commands
+## A record for every car
 
-Use the [pre-built container](docs/container-image.md) with Docker Engine or Docker Desktop, or install [without Docker](docs/standalone.md) as a background service on Linux, macOS or Windows.
+| From your phone | What you can do |
+| --- | --- |
+| [At the pump](docs/fuel-capture.md) | Enter any two of volume, price per litre and total. MASHINA calculates the third and tracks consumption between full tanks. |
+| [At the workshop](docs/everyday.md) | Prepare a checklist, record parts and labour, attach receipts and set reminders by date or mileage. |
+| [After a dent](docs/body-damage.md) | Mark the damage on a body diagram, attach before and after photos and link the repair. |
+| [At a tire change](docs/tires-and-locations.md) | Keep mounting dates, manufacture codes, tread measurements and care notes for each set. |
+| [At the end of the month](https://kosavan.github.io/mashina/car-cost.html) | Review spending by category and currency. Purchase and sale amounts stay separate from running costs. |
 
-Linux with Docker Engine + Compose:
+You can also share a vehicle, track budgets, review bank CSV imports and export a PDF history for a buyer. The installable app includes light and dark themes and [eight interface languages](docs/languages.md).
+
+**Moving from LubeLogger?** Keep the original export and [review your CSV before importing](docs/integrations.md#lubelogger). [Compare self-hosted logbooks](https://kosavan.github.io/mashina/guides/en/self-hosted-lubelogger-alternatives.html).
+
+**Using Home Assistant?** [Add six sensors per car](docs/integrations.md#home-assistant) or [use the dashboard card](docs/mashina-card.yaml).
+
+## Install on your own server
+
+Use the [pre-built container](docs/container-image.md) with Docker Engine or Docker Desktop, or [run without Docker](docs/standalone.md) on Linux, macOS or Windows. If you already have a garage, follow the [backup, update and rollback guide](docs/updating.md).
+
+### Build from source on Linux
+
+With Docker Engine and Compose installed, run the following commands. The last one creates your administrator account interactively.
 
 ~~~sh
 git clone https://github.com/kosavan/mashina.git
@@ -76,100 +64,86 @@ docker compose up -d --build
 docker compose exec mashina /app/.venv/bin/python -m backend.cli create-admin
 ~~~
 
-Open **http://localhost:8000**. Your data live in **./data**. Use HTTPS for remote access and iPhone PWA installation.
+Open **http://localhost:8000**. Keep the **./data** directory and your private **.env** file. Use HTTPS for remote access and iPhone PWA installation.
 
-See the [mobile client guide](docs/mobile-clients.md) for PWA installation,
-Android APKs and iOS IPA self-signing.
+[Deployment and backups](docs/self-hosting.md) · [macOS and Windows](docs/testing-release.md) · [PWA, Android APK and iOS self-signing](docs/mobile-clients.md) · [German update guide](docs/updating.de.md)
 
-**[Full deployment & backup guide](docs/self-hosting.md)** · **[macOS Terminal / Windows PowerShell](docs/testing-release.md)**
+## Everyday questions
 
-## Questions from car owners
+<details>
+<summary><strong>What works offline?</strong></summary>
 
-### How do I track car maintenance?
+You can save entries on your device. Keep the app open when you reconnect so pending entries can sync. New attachments and receipt recognition need a connection to your server. Wait for synchronization before clearing browser data. Physical iPhone validation is still pending.
 
-Add your vehicle, then record each service with its date, odometer reading, parts
-and cost. Attach receipts, review the history and set date or mileage reminders.
-See the [installation guide](docs/self-hosting.md) to start your own garage.
+MASHINA uses SQLite and local files with full backup and restore. It requires no cloud account or paid API and sends no telemetry. External maps open only when you choose a place. Notifications, scoped API access and local MCP are optional.
 
-### How do I remember when I last changed my oil?
+</details>
 
-Save the oil change as a service entry and search your vehicle history for it.
-The recorded date, mileage and parts stay together. Set the next reminder using
-your vehicle's service schedule; estimated mileage is not a measured reading.
+<details>
+<summary><strong>When did I last change the oil?</strong></summary>
 
-### Can I use miles, GBP and litres per 100 km together?
+Save each oil change as a service entry with its date, odometer reading, parts and cost. Search the vehicle history to see the last change. Set the next reminder from the service schedule. Estimated mileage and measured readings are shown separately.
 
-Yes. In **Settings**, choose **GBP** as the default currency, **Miles (mi)**
-for distance, **Liters (L)** for fuel volume and **L / 100 km** for fuel
-consumption. You can set a different currency for each vehicle. Changes to
-the default currency leave the currencies on saved records intact.
+</details>
 
-### Where do I find upcoming registration and insurance renewals?
+<details>
+<summary><strong>Can I use miles, GBP and litres per 100 km together?</strong></summary>
 
-Open **Registration and insurance** and select a vehicle. The section shows
-the current expiration dates and previous payments. Registration records can
-also include the inspection result and its report. The same payments appear
-in spending analytics.
+In **Settings**, choose **GBP** as the default currency, **Miles (mi)** for distance, **Liters (L)** for fuel volume and **L / 100 km** for consumption. Each car can have a different currency. Changing the default leaves the currencies on saved records intact.
 
-### How do I import existing fuel records from a spreadsheet?
+</details>
 
-Save the spreadsheet as UTF-8 CSV and open **Maintenance → Import**. Check the
-suggested column mapping, choose the date format and set the default currency
-for rows without one. For a fuel-only file, choose **Fill-up** as the default
-record type. Include the odometer reading in kilometres and fuel volume in
-litres where applicable. Review the amounts and dates before confirming the
-import.
+<details>
+<summary><strong>Where are registration and insurance renewals?</strong></summary>
 
-### What can I do from the vehicle and maintenance screens?
+Open **Registration and insurance** and select a car to see expiration dates and past payments. Registration records can also include the inspection result and its report. The same payments appear in spending analytics.
 
-Use the service checklist to prepare a visit, then save the work and export its
-report. Pin a part from service history, mark it for purchase, or link a used
-quantity to a service record. Group existing expenses into a trip to see the
-totals by currency. On the places map, open the external map only for a place
-you choose. Vehicle owners can also explicitly request VIN suggestions from
-NHTSA vPIC and choose which fields to save.
+</details>
 
-### Is this a self-hosted alternative to vehicle maintenance apps?
+<details>
+<summary><strong>Can I import fuel records from a spreadsheet?</strong></summary>
 
-Yes. MASHINA runs on your own computer or server with Docker. It stores your
-garage in SQLite and local files, supports complete backups and includes a
-phone-friendly PWA. You manage HTTPS and backups. Some actions, including photo
-uploads, require a connection; physical iPhone validation remains open.
+Save a UTF-8 CSV and open **Maintenance → Import**. Check the suggested columns and date format. Set the currency for rows without one. For a fuel-only file, choose **Fill-up** as the default record type. Include kilometre readings and litres where applicable. Review amounts and dates before confirming.
 
-### MASHINA and LubeLogger
+</details>
 
-Both projects cover self-hosted maintenance and fuel tracking. Compare the
-workflows you actually need, rather than assuming feature parity.
+<details>
+<summary><strong>Can I track a workshop visit, parts or a trip?</strong></summary>
 
-| Consideration | MASHINA | LubeLogger |
-|---|---|---|
-| Main stack | React / FastAPI / SQLite | ASP.NET Core; LiteDB and PostgreSQL dependencies |
+Save the work from a service checklist and export the visit report. Pin a part from service history, mark it for purchase or link a used quantity to a service record. Group existing expenses into a trip for totals by currency. Vehicle owners can request VIN suggestions from NHTSA vPIC and choose which fields to keep.
+
+</details>
+
+<details>
+<summary><strong>How does MASHINA compare with LubeLogger?</strong></summary>
+
+Both support self-hosted maintenance and fuel tracking. Try the workflows that matter to you.
+
+| | MASHINA | LubeLogger |
+| --- | --- | --- |
+| Stack | React, FastAPI, SQLite | ASP.NET Core, LiteDB and PostgreSQL dependencies |
 | Installation | Docker or standalone on Linux, macOS and Windows | Docker image or standalone Windows executable |
-| Try it | [Browser fill-up example](https://kosavan.github.io/mashina/guides/en/demo.html) and an isolated demo inside your installation | Public hosted demo linked from its README |
+| Demo | [Browser fill-up](https://kosavan.github.io/mashina/guides/en/demo.html) and an isolated garage on your installation | Hosted demo linked from its README |
 | License | MIT | MIT |
 
-MASHINA emphasizes a mobile PWA, durable offline entries, a body-damage map and
-dedicated tire history. This does not assert that LubeLogger lacks those features.
-LubeLogger facts were checked against its
-[official repository](https://github.com/hargata/lubelog) on 2026-10-12; consult
-its current documentation before choosing. The [1.20.0 guide](docs/integrations.md) covers the LubeLogger CSV preset, Home Assistant and odometer updates. Keep the original export.
+LubeLogger details were checked against its [official repository](https://github.com/hargata/lubelog) on 2026-10-12. Consult its current documentation before choosing. The [1.20.0 integration guide](docs/integrations.md) covers the LubeLogger CSV preset, Home Assistant and odometer updates.
 
-## License
+</details>
 
-MASHINA's original code is available under the [MIT license](LICENSE).
-Third-party components and assets retain their respective licenses.
+## Development
 
-## Under the hood
+The frontend uses React, TypeScript and Vite. The FastAPI backend uses SQLite/WAL and local attachments. The modular monolith runs in one non-root application container on a small home server.
 
-React + TypeScript + Vite · FastAPI · SQLite/WAL · local attachments. A modular monolith in one non-root application container, designed for a small home server.
+[Development and tests](docs/development.md) · [Architecture](specs/001-mashina-platform) · [API and MCP](docs/machine-access.md) · [Roadmap](docs/roadmap.md)
 
-**[Development & tests](docs/development.md)** · **[Architecture](specs/001-mashina-platform)** · **[Fuel capture](docs/fuel-capture.md)** · **[Tires & service locations](docs/tires-and-locations.md)** · **[API & MCP](docs/machine-access.md)**
+Local OCR supports cropping, rotation, up to three PDF pages and review of simple invoice line items. The garage uses private previews and keeps original photos intact. Complex invoices, specialised dashboard recognition, natural-language search, an expense-entry bot, OBD-II and reviewed VIN/parts lookup remain on the roadmap.
 
-[Roadmap: shipped, next and research](docs/roadmap.md). Local OCR includes crop/rotation, up to three PDF pages and reviewed simple invoice line items. Garage cards use compact private previews without changing original photos.
-complex invoice layouts, specialized dashboard recognition, natural-language search,
-an expense-entry bot, OBD-II and reviewed VIN/parts lookup are planned.
-For existing installations, follow the [backup, update and rollback guide](docs/updating.md).
+If MASHINA fits your garage, use **Star** at the top of the repository to find it again.
 
-Built with [Spec Kit](https://github.com/github/spec-kit); identity developed with [logo-design-skill](https://github.com/kaankiziltug/logo-design-skill), infographic authored with [Hyperframes](https://github.com/heygen-com/hyperframes).
+## License and credits
+
+MASHINA's original code is available under the [MIT license](LICENSE). Third-party components and assets retain their licenses, including [Onest](frontend/public/fonts/Onest-OFL.txt) and [Unbounded](frontend/public/fonts/Unbounded-OFL.txt).
+
+Built with [Spec Kit](https://github.com/github/spec-kit). The identity was developed with [logo-design-skill](https://github.com/kaankiziltug/logo-design-skill) and the original infographic with [Hyperframes](https://github.com/heygen-com/hyperframes).
 
 Vibecoded with love ❤️

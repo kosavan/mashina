@@ -2,7 +2,7 @@
 
 English · [Russian](discoverability.ru.md) · [Roadmap](roadmap.md)
 
-Prepared 2026-10-12. Source preparation is not publication, indexing or directory
+Updated for MASHINA 1.22.0. Source preparation is not publication, indexing or directory
 acceptance. Search engines and AI assistants do not guarantee inclusion.
 
 ## GitHub settings
@@ -14,7 +14,7 @@ Keep the MASHINA name. Suggested About description:
 Topics: `self-hosted`, `car-maintenance`, `vehicle-maintenance`, `car-logbook`,
 `automotive`, `docker`, `pwa`, `fuel-consumption`. Preserve other relevant topics.
 After successful publication, set Website to `https://kosavan.github.io/mashina/`.
-Use the existing synthetic-data overview for the repository social preview.
+Use the [1.22.0 cover](assets/en/mashina-overview.png) for the repository social preview. The screenshot uses only fictional demo data.
 These files do not change account settings automatically.
 
 ## Publish and verify
@@ -34,9 +34,10 @@ python tools/check_migrations.py
 python tools/check_secrets.py
 ```
 
-After deployment verify HTTP 200 for the home page, guide URLs and sitemap.
-Inspect canonical and reciprocal language links on the guides and JSON-LD on
-the home page. The build generates the sitemap from the published URLs.
+After deployment verify HTTP 200 for both home pages (`/` and `ru/index.html`
+under the project URL), guide URLs and sitemap. Inspect canonical and reciprocal
+language links on the guides and JSON-LD on both home pages. The build
+generates the sitemap from the published URLs.
 There are no remote fonts or tracking. The fuel calculator runs locally in the
 browser and sends no input to a server.
 

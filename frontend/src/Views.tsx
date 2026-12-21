@@ -22,6 +22,7 @@ const VinLookup = lazy(() => import("./VinLookup"));
 const GarageDetails = lazy(() => import("./GarageDetails"));
 import {
   ArrowUpRight,
+  ArrowDownRight,
   ArrowRight,
   Plus,
   CarFront,
@@ -106,7 +107,7 @@ export function PageHeading({
       <div>
         <div className="eyebrow">{tr(eyebrow)}</div>
         <Heading>{title}</Heading>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
       {action}
     </header>
@@ -131,7 +132,7 @@ export function Empty({
         <Icon size={31} />
       </span>
       <h3>{title}</h3>
-      <p>{description}</p>
+      {description && <p>{description}</p>}
       {onClick && (
         <Button onClick={onClick}>
           <Plus size={17} />
@@ -382,7 +383,7 @@ function GarageTools() {
                   type="button"
                   className="accent-choice"
                   aria-label={tr("Цвет акцента") + " " + (i + 1)}
-                  style={{ background: color || "#c0eb81" }}
+                  style={{ background: color || "#c1ee79" }}
                   aria-pressed={layout.data.accent === color}
                   onClick={() => layout.update({ accent: color })}
                 >
@@ -455,17 +456,30 @@ export function Garage() {
     };
   });
   const max = Math.max(1, ...months.map((m) => m.value));
+  const activeCars = state.vehicles.filter((v) => v.status === "active");
+  const previews = activeCars
+    .slice(0, 3)
+    .map((v) => vehicleImage(v, true))
+    .filter(Boolean);
   return (
     <>
       <div className="garage-heading">
         <PageHeading
-          eyebrow={tr("ВАШИ АВТОМОБИЛИ. ВАША ИСТОРИЯ.")}
+          eyebrow={new Intl.DateTimeFormat(intlLocale(), {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          }).format(new Date())}
           title={tr("Мой гараж")}
-          description={tr("Всё важное о ваших автомобилях — в одном месте.")}
+          description=""
           action={
-            <Button variant="outline" onClick={() => open("vehicle")}>
-              <Plus size={17} />
-              {tr("Добавить автомобиль")}
+            <Button
+              variant="outline"
+              aria-label={tr("Добавить автомобиль")}
+              onClick={() => open("vehicle")}
+            >
+              <Plus size={18} />
+              <span>{tr("Добавить автомобиль")}</span>
             </Button>
           }
         />
@@ -478,9 +492,22 @@ export function Garage() {
           <div>
             <small>{tr("Автомобилей в гараже")}</small>
             <strong>
-              {state.vehicles.filter((v) => v.status === "active").length}
+              {activeCars.length}
               <span>{tr("авто")}</span>
             </strong>
+            {previews.length > 0 && (
+              <span className="fleet-portraits" aria-hidden="true">
+                {previews.map((src, i) => (
+                  <img
+                    src={src || undefined}
+                    alt=""
+                    key={i}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ))}
+              </span>
+            )}
           </div>
         </div>
         <div>
@@ -490,8 +517,21 @@ export function Garage() {
           <div>
             <small>{tr("Расходы в этом месяце")}</small>
             <strong>{money(sumEvents(month, globalCur), globalCur)}</strong>
+            {months.some((m) => m.value > 0) && (
+              <span
+                className="spend-trace"
+                role="img"
+                aria-label={months
+                  .map((m) => m.name + " " + money(m.value, globalCur))
+                  .join(", ")}
+              >
+                {months.map((m, i) => (
+                  <i key={i} style={{ height: (100 * m.value) / max + "%" }} />
+                ))}
+              </span>
+            )}
             {months[4].value > 0 && (
-              <small>
+              <small className="last-month">
                 {months[4].name} · {money(months[4].value, globalCur)}
               </small>
             )}
@@ -513,6 +553,7 @@ export function Garage() {
               )}
               <span>{distanceShort(dUnit)}</span>
             </strong>
+            <span className="distance-scale" aria-hidden="true" />
           </div>
         </div>
         <div>
@@ -530,6 +571,7 @@ export function Garage() {
                   }}
                 >
                   {tr("Требует внимания")}
+                  <ArrowUpRight aria-hidden="true" size={16} />
                 </button>
               ) : (
                 tr("Требует внимания")
@@ -547,15 +589,14 @@ export function Garage() {
       <div className="section-heading">
         <div className="tabs">
           <button
+            aria-pressed={tab === "active"}
             className={tab === "active" ? "active" : ""}
             onClick={() => setTab("active")}
           >
-            {tr("В гараже")}{" "}
-            <span>
-              {state.vehicles.filter((v) => v.status === "active").length}
-            </span>
+            {tr("В гараже")} <span>{activeCars.length}</span>
           </button>
           <button
+            aria-pressed={tab === "archive"}
             className={tab === "archive" ? "active" : ""}
             onClick={() => setTab("archive")}
           >
@@ -573,7 +614,7 @@ export function Garage() {
         </p>
       )}
       <section className="vehicle-grid">
-        {cars.map((v) => {
+        {cars.map((v, index) => {
           const events = activeEvents(state, v.id);
           const carCur = defaultCurrency(state, v);
           const next = state.reminders
@@ -601,9 +642,7 @@ export function Garage() {
                   setPage("vehicle");
                 }}
               >
-                <div
-                  className={`vehicle-cover ${v.demo_image?.includes("porsche") ? "warm" : ""}`}
-                >
+                <div className={`vehicle-cover ${image ? "has-photo" : ""}`}>
                   {image ? (
                     <img
                       src={image}
@@ -618,6 +657,9 @@ export function Garage() {
                     </div>
                   )}
                   <span className="vehicle-badge">
+                    <span aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     {v.status === "active"
                       ? tr("В ГАРАЖЕ")
                       : v.status === "sold"
@@ -627,11 +669,6 @@ export function Garage() {
                   <span className="cover-arrow">
                     <ArrowUpRight size={20} />
                   </span>
-                  <div className="cover-caption">
-                    {v.demo_image
-                      ? "MASHINA / DEMO COLLECTION"
-                      : v.brand || tr("ВАШ АВТОМОБИЛЬ")}
-                  </div>
                 </div>
                 <div className="vehicle-content">
                   <div className="vehicle-title">
@@ -1399,6 +1436,7 @@ export function VehiclePage() {
             onClick={() => jumpToVehicleSection(id)}
           >
             {tr(label)}
+            <ArrowDownRight aria-hidden="true" size={16} />
           </button>
         ))}
       </nav>

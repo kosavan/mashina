@@ -1,0 +1,42 @@
+name: Attach verified MASHINA 1.22.1 offline images
+on:
+  push:
+    branches: [codex/offline-1-22-1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  offline:
+    if: github.repository == 'kosavan/mashina' && github.actor == 'kosavan'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: kosavan/mashina
+      TAG: v1.22.1
+      RELEASE_COMMIT: c8f6960a041fc62aefeca6d83eb2304c4641c765
+      RUN_ID: '51122078441'
+    steps:
+      - name: Verify the stable release and successful container run
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$RELEASE_COMMIT"
+          gh api "repos/$GH_REPO/releases/tags/$TAG" | jq -e '(.draft == false) and (.prerelease == false)'
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e '.conclusion=="success" and .event=="release" and .path==".github/workflows/publish-image.yml" and .head_sha==env.RELEASE_COMMIT'
+      - name: Verify both archives by digest and upload missing files only
+        run: |
+          set -euo pipefail
+          while read -r arch id hash; do
+            file="mashina-$arch.tar.gz"
+            gh api "repos/$GH_REPO/actions/artifacts/$id" | jq -e --arg arch "$arch" '(.workflow_run.id|tostring)==env.RUN_ID and .name==("mashina-verified-"+$arch) and .workflow_run.head_sha==env.RELEASE_COMMIT'
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$arch.zip"
+            unzip -p "$arch.zip" "$file" > "$file"
+            echo "$hash  $file" | sha256sum --check
+            if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "$file"; then
+              gh release upload "$TAG" "$file"
+            fi
+            gh api "repos/$GH_REPO/releases/tags/$TAG" | jq -e --arg file "$file" --arg digest "sha256:$hash" 'any(.assets[]; .name==$file and .digest==$digest and .state=="uploaded")'
+          done <<'FILES'
+          amd64 17573242725 b7cec275473b025e437f186f5f0b3e6148ea671f821c78995f0e7d89f2c2c26b
+          arm64 17574900593 c8332636d0ea94ddaf9e2d5b9f9d98e2cc6a2cf44035b730a61cd8d1ab0a8d0b
+          FILES

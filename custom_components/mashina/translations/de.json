@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MASHINA",
+        "data": {
+          "url": "Server-URL",
+          "token": "Schlüssel mit Lesezugriff"
+        }
+      },
+      "reauth_confirm": {
+        "title": "MASHINA",
+        "data": {
+          "token": "Schlüssel mit Lesezugriff"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Prüfe die Server-URL und die Verfügbarkeit der API",
+      "invalid_auth": "Prüfe den Zugriffsschlüssel"
+    },
+    "abort": {
+      "already_configured": "Server bereits eingerichtet",
+      "reauth_successful": "Zugriffsschlüssel aktualisiert"
+    }
+  }
+}

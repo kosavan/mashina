@@ -5,6 +5,7 @@
 [![MASHINA — бортжурнал на своём сервере с записью без интернета. На экране вымышленный демогараж.](docs/assets/ru/mashina-overview.png)](https://kosavan.github.io/mashina/ru/)
 
 <p align="center">
+  <a href="https://t.me/mashinademobot?startapp"><img src="docs/assets/ru/telegram.svg" alt="Попробовать MASHINA в Telegram" height="40" /></a><br />
   <strong><a href="https://kosavan.github.io/mashina/guides/ru/demo.html">Демо без установки</a></strong> ·
   <a href="https://kosavan.github.io/mashina/ru/#fill-up-demo">Видео за 20 секунд</a><br />
   <a href="docs/container-image.ru.md">Установка с Docker</a> ·
@@ -16,6 +17,8 @@
 [1.22.0](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
 
 ## Пробная поездка
+
+Откройте [@mashinademobot](https://t.me/mashinademobot?startapp) в Telegram. [Добавьте мойку Volvo XC60](https://kosavan.github.io/mashina/guides/ru/telegram-demo.html) или [исправьте цену заправки](https://kosavan.github.io/mashina/guides/ru/correcting-logbook-entries.html) и проверьте графики. У каждого аккаунта свой демогараж с Volvo и Porsche 911. Интерфейс доступен на русском и английском. Используйте вымышленные данные. Сброс вернёт исходные записи.
 
 Откройте [пример в браузере](https://kosavan.github.io/mashina/guides/ru/demo.html). За 520 км ушло 39 литров, значит расход составил **7,5 л/100 км**. Попробуйте сначала заправиться частично, затем до полного бака. Записи исчезнут при перезагрузке вкладки.
 

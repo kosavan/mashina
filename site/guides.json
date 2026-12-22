@@ -7,6 +7,8 @@
       "skip": "Skip to content",
       "install": "Install MASHINA",
       "tryDemo": "Try a fill-up",
+      "tryTelegram": "Try it in Telegram",
+      "telegramNote": "The demo garage is available in English and Russian. Use fictional data only.",
       "star": "Star on GitHub",
       "importGuide": "Import a LubeLogger CSV",
       "guideTitle": "Car costs, maintenance and fuel economy",
@@ -156,6 +158,64 @@
             ]
           }
         ]
+      },
+      "telegram": {
+        "title": "How to try MASHINA in Telegram without installing it",
+        "description": "Log a car wash for the Volvo XC60, check how it changes your expenses and compare the result with the Porsche 911 in the demo garage.",
+        "sections": [
+          {
+            "heading": "Open the demo garage",
+            "paragraphs": [
+              "Open @mashinademobot in Telegram. If you land in the chat, tap Start, then Open demo garage. You can use the Mini App in English or Russian without creating a MASHINA account. The EN or RU button at the top switches languages.",
+              "Both cars come with fictional histories. Use made-up details for this exercise. Telegram saves your changes separately for each account. Sharing the demo link lets a friend open their own garage."
+            ]
+          },
+          {
+            "heading": "Compare the two cars",
+            "paragraphs": [
+              "In Analytics, select All time. Choose the Porsche 911, then the Volvo XC60. Note the first figure, Expenses over period, in rubles for each car. Leave the Volvo selected."
+            ]
+          },
+          {
+            "heading": "Add an 800-ruble car wash",
+            "paragraphs": [
+              "Tap the plus button and choose Expense. Check that the form shows Volvo XC60. Keep today’s date, enter 800 in RUB, choose Car wash and detailing and type “Test wash” in the description. Leave the odometer blank and tap Save.",
+              "Check the same period in Analytics. The Volvo total should be up by ₽800. Switch to the Porsche and compare its total with the figure you noted earlier. It should be unchanged. You can find the payment by its description in History."
+            ]
+          },
+          {
+            "heading": "Start over or install MASHINA",
+            "paragraphs": [
+              "Tap Reset and confirm with Reset demo. This clears all your demo edits and restores both sample cars. To keep records for your own car, tap Install for the full setup guide. The Mini App has no connection to your own MASHINA database."
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "How to fix a fill-up entry and check your fuel spending",
+        "description": "A price error of ₽0.90 per litre adds ₽39.60 to a 44-litre fill-up. Follow the receipt through to the total in MASHINA.",
+        "sections": [
+          {
+            "heading": "Find the right fill-up",
+            "paragraphs": [
+              "Open the demo in Telegram to try this without installing MASHINA. Use only fictional data. In Analytics, select the Volvo XC60 and All time. In the original garage, Fuel spending is ₽71,372.20.",
+              "In History, find the Volvo fill-up at 59,130 km. The entry shows 44 litres at ₽68.90 per litre, a total of ₽3,031.60. Suppose the receipt shows ₽68 per litre."
+            ]
+          },
+          {
+            "heading": "Correct the price on the existing entry",
+            "paragraphs": [
+              "Tap the pencil next to the fill-up. Clear the amount, leave the volume at 44 litres and enter 68 as the price per litre. MASHINA calculates ₽2,992. Check the preview and save once. Adding a second entry would count the purchase twice."
+            ]
+          },
+          {
+            "heading": "Check what changed",
+            "paragraphs": [
+              "Select the same car and period in Analytics. Fuel spending should now be ₽71,332.60, down by precisely ₽39.60. Average consumption stays at 9.55 L/100 km because the volume and distance stayed the same.",
+              "In your own logbook, match the receipt by date, station and odometer reading. If the total still looks wrong, check the currency filter and look for a duplicate entry."
+            ]
+          }
+        ]
       }
     }
   },
@@ -167,6 +227,8 @@
       "skip": "Перейти к содержанию",
       "install": "Установить MASHINA",
       "tryDemo": "Записать заправку",
+      "tryTelegram": "Попробовать в Telegram",
+      "telegramNote": "Демогараж доступен на русском и английском. Используйте только вымышленные данные.",
       "star": "Поставить звезду на GitHub",
       "importGuide": "Импорт CSV из LubeLogger",
       "guideTitle": "Расходы на автомобиль, ТО и расход топлива",
@@ -317,6 +379,64 @@
             ]
           }
         ]
+      },
+      "telegram": {
+        "title": "Как попробовать MASHINA в Telegram без установки",
+        "description": "Запишите мойку Volvo XC60, проверьте, как изменилась сумма расходов, и сравните её с расходами на Porsche 911 в демогараже.",
+        "sections": [
+          {
+            "heading": "Откройте демогараж",
+            "paragraphs": [
+              "Откройте @mashinademobot в Telegram. Если вы попали в чат, нажмите «Запустить», затем «Открыть демогараж». Регистрироваться в MASHINA не нужно. Мини-приложение доступно на русском и английском языках. Переключатель RU или EN находится вверху экрана.",
+              "У обеих машин уже есть вымышленная история. Для пробы тоже используйте только вымышленные данные. Telegram сохраняет изменения отдельно для каждого аккаунта. Если отправить ссылку другу, он откроет свой демогараж."
+            ]
+          },
+          {
+            "heading": "Сравните расходы на две машины",
+            "paragraphs": [
+              "Откройте «Аналитику» и выберите «Всё время». Посмотрите сначала Porsche 911, затем Volvo XC60. Для каждой машины запишите сумму в рублях из первой карточки «Расходы за период». Оставьте выбранной Volvo."
+            ]
+          },
+          {
+            "heading": "Добавьте мойку за 800 рублей",
+            "paragraphs": [
+              "Нажмите «+» и выберите «Расход». Проверьте, что в форме указана Volvo XC60. Оставьте сегодняшнюю дату, введите 800 ₽ и выберите категорию «Мойка и детейлинг». В описании напишите «Тестовая мойка». Поле пробега оставьте пустым и нажмите «Сохранить».",
+              "Проверьте тот же период в «Аналитике». Расходы на Volvo должны вырасти на 800 ₽. Переключитесь на Porsche и сравните сумму с той, которую записали вначале. Она должна остаться прежней. Саму запись можно найти в «Истории» по описанию."
+            ]
+          },
+          {
+            "heading": "Верните исходные данные или установите MASHINA",
+            "paragraphs": [
+              "Нажмите «Сбросить» и подтвердите действие кнопкой «Сбросить демо». Все ваши изменения в демогараже удалятся, и обе машины вернутся к исходному состоянию. Чтобы вести историю своей машины, нажмите «Установить». Откроется инструкция по установке полной версии. Демо не подключается к вашей базе MASHINA."
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "Как найти и исправить ошибку в заправке и проверить расходы",
+        "description": "Лишние 90 копеек в цене литра прибавят к чеку за 44 литра 39,60 ₽. Проследим, как исправление одной записи меняет итог в MASHINA.",
+        "sections": [
+          {
+            "heading": "Найдите заправку по пробегу",
+            "paragraphs": [
+              "Пример можно повторить в демогараже Telegram без установки MASHINA. Используйте только вымышленные данные. В «Аналитике» выберите Volvo XC60 и период «Всё время». В исходном гараже в строке «На топливо» будет 71 372,20 ₽.",
+              "Откройте «Историю» и найдите заправку Volvo на пробеге 59 130 км. В записи указаны 44 л по 68,90 ₽ за литр, всего 3 031,60 ₽. Допустим, в чеке цена литра — 68 ₽."
+            ]
+          },
+          {
+            "heading": "Исправьте цену в самой записи",
+            "paragraphs": [
+              "Нажмите на карандаш рядом с заправкой. Очистите поле «Сумма», оставьте 44 л и введите 68 в поле цены за литр. MASHINA рассчитает итог автоматически. Убедитесь, что получилось 2 992 ₽, и сохраните запись. Если добавить заправку заново, покупка попадёт в расходы дважды."
+            ]
+          },
+          {
+            "heading": "Сверьте итог и расход топлива",
+            "paragraphs": [
+              "В «Аналитике» снова выберите ту же машину и тот же период. Теперь на топливо потрачено 71 332,60 ₽, ровно на 39,60 ₽ меньше. Средний расход останется 9,55 л/100 км, ведь объём топлива и пройденное расстояние не изменились.",
+              "В своём бортжурнале сверяйте запись с чеком по дате, АЗС и пробегу. Если итог по-прежнему не сходится, проверьте валюту в фильтрах и поищите вторую запись по тому же чеку."
+            ]
+          }
+        ]
       }
     }
   },
@@ -328,6 +448,8 @@
       "skip": "Zum Inhalt",
       "install": "MASHINA installieren",
       "tryDemo": "Tankvorgang ausprobieren",
+      "tryTelegram": "In Telegram ausprobieren",
+      "telegramNote": "Die Demo-Garage ist auf Englisch und Russisch verfügbar. Verwende nur fiktive Daten.",
       "star": "Stern auf GitHub vergeben",
       "importGuide": "CSV aus LubeLogger importieren",
       "guideTitle": "Autokosten, Wartung und Kraftstoffverbrauch",
@@ -477,6 +599,64 @@
             ]
           }
         ]
+      },
+      "telegram": {
+        "title": "MASHINA ohne Installation in Telegram ausprobieren",
+        "description": "Buche eine Autowäsche für den Volvo XC60 und prüfe im Vergleich mit dem Porsche 911, wie sich die Ausgaben in der Demogarage ändern.",
+        "sections": [
+          {
+            "heading": "Die Demogarage öffnen",
+            "paragraphs": [
+              "Öffne @mashinademobot in Telegram. Falls du zuerst im Chat landest, tippe auf „Start“ und dann auf „Open demo garage“. Du brauchst kein eigenes MASHINA-Konto. Die Mini-App unterstützt Englisch und Russisch. Oben wechselst du mit EN oder RU die Sprache.",
+              "Die Einträge beider Autos sind erfunden. Verwende auch für deinen Test nur fiktive Daten. Telegram speichert die Änderungen für jedes Konto getrennt. Wer deinen Demolink öffnet, bekommt eine eigene Garage."
+            ]
+          },
+          {
+            "heading": "Die Ausgaben beider Autos vergleichen",
+            "paragraphs": [
+              "Wähle unter „Analytics“ den Zeitraum „All time“. Rufe zuerst den Porsche 911 und dann den Volvo XC60 auf. Notiere dir für beide Fahrzeuge den Betrag in Rubel auf der ersten Karte „Expenses over period“. Lass den Volvo ausgewählt."
+            ]
+          },
+          {
+            "heading": "Eine Autowäsche für 800 Rubel eintragen",
+            "paragraphs": [
+              "Tippe auf das Pluszeichen und wähle „Expense“. Prüfe, ob im Formular der Volvo XC60 steht. Behalte das heutige Datum bei, trage 800 RUB ein und wähle „Car wash and detailing“. Gib als Beschreibung „Testwäsche“ ein. Lass den Kilometerstand leer und tippe auf „Save“.",
+              "Sieh dir unter „Analytics“ denselben Zeitraum an. Die Ausgaben für den Volvo sollten um 800 Rubel gestiegen sein. Wechsle zum Porsche. Seine Summe sollte weiterhin deinem ersten Wert entsprechen. Unter „History“ findest du die Wäsche anhand der Beschreibung wieder."
+            ]
+          },
+          {
+            "heading": "Die Demo zurücksetzen oder MASHINA installieren",
+            "paragraphs": [
+              "Tippe auf „Reset“ und bestätige mit „Reset demo“. Damit löschst du alle deine Änderungen und setzt beide Demoautos auf den Ausgangsstand zurück. Über „Install“ gelangst du zur Installationsanleitung für die Vollversion. Die Mini-App hat keine Verbindung zu deiner eigenen MASHINA-Datenbank."
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "Einen falschen Literpreis im Tankbuch korrigieren und die Kosten prüfen",
+        "description": "Schon 0,90 ₽ zu viel pro Liter machen bei 44 Litern 39,60 ₽ aus. So prüfst du in MASHINA, wie sich die Korrektur auf die Gesamtkosten auswirkt.",
+        "sections": [
+          {
+            "heading": "Den Tankvorgang über den Kilometerstand finden",
+            "paragraphs": [
+              "Du kannst das Beispiel in der Telegram-Demo ausprobieren, ohne MASHINA zu installieren. Verwende dort nur erfundene Daten. Wähle in der Auswertung den Volvo XC60 und den gesamten Zeitraum. In der unveränderten Demogarage liegen die Kraftstoffausgaben bei 71.372,20 ₽.",
+              "Suche im Verlauf die Tankfüllung des Volvo bei 59.130 km. Eingetragen sind 44 Liter zu je 68,90 ₽, insgesamt 3.031,60 ₽. Angenommen, auf dem Beleg stehen 68 ₽ pro Liter."
+            ]
+          },
+          {
+            "heading": "Den Literpreis im vorhandenen Eintrag ändern",
+            "paragraphs": [
+              "Tippe auf den Stift neben dem Eintrag. Leere das Feld für den Gesamtbetrag, lass die 44 Liter stehen und gib als Literpreis 68 ein. MASHINA berechnet den Betrag automatisch. Prüfe, ob 2.992 ₽ angezeigt werden, und speichere die Änderung. Ein neuer Eintrag würde die Tankfüllung doppelt zählen."
+            ]
+          },
+          {
+            "heading": "Kosten und Verbrauch prüfen",
+            "paragraphs": [
+              "Wähle in der Auswertung wieder dasselbe Auto und denselben Zeitraum. Die Kraftstoffausgaben betragen jetzt 71.332,60 ₽, genau 39,60 ₽ weniger. Der Durchschnittsverbrauch bleibt bei 9,55 l/100 km, denn Tankmenge und Strecke sind gleich geblieben.",
+              "Gleiche im eigenen Fahrtenbuch Datum, Tankstelle und Kilometerstand mit dem Beleg ab. Stimmt die Summe immer noch nicht, prüfe den Währungsfilter und suche nach doppelten Einträgen."
+            ]
+          }
+        ]
       }
     }
   },
@@ -488,6 +668,8 @@
       "skip": "Aller au contenu",
       "install": "Installer MASHINA",
       "tryDemo": "Simuler un plein",
+      "tryTelegram": "Essayer dans Telegram",
+      "telegramNote": "Le garage de démonstration est disponible en anglais et en russe. Utilisez uniquement des données fictives.",
       "star": "Mettre une étoile sur GitHub",
       "importGuide": "Importer un CSV de LubeLogger",
       "guideTitle": "Budget auto, entretien et consommation",
@@ -637,6 +819,64 @@
             ]
           }
         ]
+      },
+      "telegram": {
+        "title": "Comment essayer MASHINA dans Telegram sans l’installer",
+        "description": "Enregistrez un lavage pour le Volvo XC60 et comparez l’évolution de ses dépenses avec celles de la Porsche 911 dans le garage de démonstration.",
+        "sections": [
+          {
+            "heading": "Ouvrir le garage de démonstration",
+            "paragraphs": [
+              "Ouvrez @mashinademobot dans Telegram. Si la conversation s’affiche, appuyez sur « Démarrer », puis sur « Open demo garage ». Vous pouvez essayer MASHINA sans créer de compte supplémentaire. La mini-application est disponible en anglais et en russe. Le bouton EN ou RU en haut de l’écran permet de changer de langue.",
+              "Les deux véhicules ont déjà un historique fictif. Utilisez uniquement des données inventées pour cet essai. Telegram enregistre les modifications séparément pour chaque compte. Si vous partagez le lien, la personne qui le reçoit ouvre son propre garage."
+            ]
+          },
+          {
+            "heading": "Comparer les dépenses des deux véhicules",
+            "paragraphs": [
+              "Dans « Analytics », sélectionnez « All time » pour afficher tout l’historique. Choisissez la Porsche 911, puis le Volvo XC60. Pour chaque véhicule, relevez le montant en roubles sur la première carte « Expenses over period ». Gardez le Volvo sélectionné."
+            ]
+          },
+          {
+            "heading": "Ajouter un lavage à 800 roubles",
+            "paragraphs": [
+              "Appuyez sur « + », puis sur « Expense ». Vérifiez que le formulaire indique Volvo XC60. Conservez la date du jour, saisissez 800 RUB et choisissez « Car wash and detailing ». Écrivez « Lavage test » dans la description. Laissez le kilométrage vide et appuyez sur « Save ».",
+              "Dans « Analytics », vérifiez les totaux sur la même période. Celui du Volvo devrait avoir augmenté de 800 roubles. Celui de la Porsche devrait correspondre au montant relevé au départ. Vous pouvez retrouver le lavage dans « History » grâce à sa description."
+            ]
+          },
+          {
+            "heading": "Réinitialiser la démo ou installer MASHINA",
+            "paragraphs": [
+              "Appuyez sur « Reset » et confirmez avec « Reset demo ». Toutes vos modifications sont effacées et les deux véhicules retrouvent leur historique initial. Pour suivre votre propre véhicule, ouvrez le guide d’installation de la version complète avec « Install ». La démo n’a aucun accès à votre base de données MASHINA."
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "Corriger une erreur de plein et vérifier ses dépenses de carburant",
+        "description": "Avec 44 litres, une erreur de 0,90 ₽ par litre ajoute 39,60 ₽ au montant du plein. Voici comment vérifier la correction dans MASHINA.",
+        "sections": [
+          {
+            "heading": "Retrouver le plein grâce au kilométrage",
+            "paragraphs": [
+              "Vous pouvez faire cet exercice dans la démo sur Telegram sans installer MASHINA. Utilisez uniquement des données fictives. Dans les statistiques, choisissez le Volvo XC60 et toute la période disponible. Dans le garage d’origine, les dépenses de carburant s’élèvent à 71 372,20 ₽.",
+              "Dans l’historique, retrouvez le plein du Volvo à 59 130 km. La fiche indique 44 litres à 68,90 ₽ le litre, soit 3 031,60 ₽. Supposons que le ticket indique 68 ₽ le litre."
+            ]
+          },
+          {
+            "heading": "Modifier le prix sur la fiche du plein",
+            "paragraphs": [
+              "Touchez le crayon à côté du plein. Effacez le montant total, gardez les 44 litres et saisissez 68 pour le prix au litre. MASHINA calcule le montant automatiquement. Vérifiez que vous obtenez 2 992 ₽, puis enregistrez. Créer une autre fiche compterait le même achat deux fois."
+            ]
+          },
+          {
+            "heading": "Vérifier les dépenses et la consommation",
+            "paragraphs": [
+              "Reprenez la même voiture et la même période dans les statistiques. Les dépenses de carburant passent à 71 332,60 ₽, soit exactement 39,60 ₽ de moins. La consommation moyenne reste de 9,55 L/100 km puisque le volume de carburant et la distance parcourue sont identiques.",
+              "Dans votre propre carnet de bord, repérez le plein à l’aide de la date, de la station et du kilométrage. Si l’écart persiste, vérifiez la devise sélectionnée et cherchez un éventuel doublon."
+            ]
+          }
+        ]
       }
     }
   },
@@ -648,6 +888,8 @@
       "skip": "Ir al contenido",
       "install": "Instalar MASHINA",
       "tryDemo": "Simular una carga de combustible",
+      "tryTelegram": "Probar en Telegram",
+      "telegramNote": "El garaje de prueba está disponible en inglés y ruso. Usa solo datos ficticios.",
       "star": "Dar una estrella en GitHub",
       "importGuide": "Importar un CSV de LubeLogger",
       "guideTitle": "Gastos del auto, mantenimiento y consumo",
@@ -797,6 +1039,64 @@
             ]
           }
         ]
+      },
+      "telegram": {
+        "title": "Cómo probar MASHINA en Telegram sin instalarla",
+        "description": "Registra un lavado del Volvo XC60 y compara sus gastos con los del Porsche 911 en el garaje de prueba.",
+        "sections": [
+          {
+            "heading": "Abre el garaje de prueba",
+            "paragraphs": [
+              "Abre @mashinademobot en Telegram. Si aparece el chat, pulsa «Iniciar» y después «Open demo garage». No necesitas crear una cuenta de MASHINA. La miniaplicación está disponible en inglés y ruso. Puedes cambiar de idioma con el botón EN o RU de la parte superior.",
+              "Los dos coches tienen un historial ficticio. Utiliza solo datos inventados para la prueba. Telegram guarda los cambios por separado para cada cuenta. Si compartes el enlace, quien lo reciba abrirá su propio garaje."
+            ]
+          },
+          {
+            "heading": "Compara los gastos de los dos coches",
+            "paragraphs": [
+              "En «Analytics», selecciona «All time» para ver todo el historial. Elige primero el Porsche 911 y luego el Volvo XC60. Para cada uno, anota el importe en rublos de la primera tarjeta, «Expenses over period». Deja seleccionado el Volvo."
+            ]
+          },
+          {
+            "heading": "Añade un lavado de 800 rublos",
+            "paragraphs": [
+              "Pulsa «+» y elige «Expense». Comprueba que en el formulario aparezca el Volvo XC60. Mantén la fecha de hoy, introduce 800 RUB y elige la categoría «Car wash and detailing». Escribe «Lavado de prueba» en la descripción. Deja el kilometraje en blanco y pulsa «Save».",
+              "En «Analytics», consulta el mismo periodo. Los gastos del Volvo deberían haber aumentado en 800 rublos. Cambia al Porsche y comprueba que el importe siga siendo el que anotaste al principio. Puedes localizar el lavado en «History» por su descripción."
+            ]
+          },
+          {
+            "heading": "Restablece la demo o instala MASHINA",
+            "paragraphs": [
+              "Pulsa «Reset» y confirma con «Reset demo». Se borrarán todos tus cambios y ambos coches recuperarán su historial inicial. Para llevar el registro de tu vehículo, pulsa «Install» y consulta la guía de instalación de la versión completa. La demo no se conecta a tu base de datos de MASHINA."
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "Cómo corregir un repostaje y comprobar el gasto en combustible",
+        "description": "Un error de 0,90 ₽ por litro suma 39,60 ₽ de más en un repostaje de 44 litros. Comprueba cómo cambia el total al corregir el registro en MASHINA.",
+        "sections": [
+          {
+            "heading": "Localiza el repostaje por el kilometraje",
+            "paragraphs": [
+              "Puedes repetir el ejemplo en la demo de Telegram sin instalar MASHINA. Usa solo datos ficticios. En el apartado de análisis, selecciona el Volvo XC60 y todo el periodo disponible. En el garaje original, el gasto en combustible asciende a 71.372,20 ₽.",
+              "Busca en el historial el repostaje del Volvo a los 59.130 km. El registro indica 44 litros a 68,90 ₽ por litro, un total de 3.031,60 ₽. Supongamos que en el recibo figura un precio de 68 ₽ por litro."
+            ]
+          },
+          {
+            "heading": "Corrige el precio en el registro original",
+            "paragraphs": [
+              "Pulsa el lápiz junto al repostaje. Borra el importe total, deja los 44 litros e introduce 68 como precio por litro. MASHINA calcula el importe automáticamente. Comprueba que aparezcan 2.992 ₽ y guarda los cambios. Si añades otro registro, contarás dos veces la misma compra."
+            ]
+          },
+          {
+            "heading": "Comprueba el gasto y el consumo",
+            "paragraphs": [
+              "Vuelve al análisis y elige el mismo coche y el mismo periodo. El gasto en combustible baja a 71.332,60 ₽, exactamente 39,60 ₽ menos. El consumo medio sigue en 9,55 L/100 km porque el volumen de combustible y la distancia recorrida siguen siendo los mismos.",
+              "En tu propio registro, identifica el repostaje por la fecha, la gasolinera y el kilometraje. Si el total sigue sin cuadrar, revisa la moneda seleccionada y busca posibles duplicados."
+            ]
+          }
+        ]
       }
     }
   },
@@ -808,6 +1108,8 @@
       "skip": "सामग्री पर जाएँ",
       "install": "MASHINA इंस्टॉल करें",
       "tryDemo": "ईंधन भरने की एंट्री आज़माएँ",
+      "tryTelegram": "Telegram पर आज़माएँ",
+      "telegramNote": "डेमो गैराज अंग्रेज़ी और रूसी में उपलब्ध है। इसमें सिर्फ़ काल्पनिक जानकारी डालें।",
       "star": "GitHub पर स्टार दें",
       "importGuide": "LubeLogger से CSV इम्पोर्ट करें",
       "guideTitle": "कार का खर्च, सर्विस और माइलेज",
@@ -957,6 +1259,64 @@
             ]
           }
         ]
+      },
+      "telegram": {
+        "title": "बिना इंस्टॉल किए Telegram में MASHINA कैसे आज़माएँ",
+        "description": "डेमो गैराज में Volvo XC60 की धुलाई का खर्च दर्ज करें। फिर देखें कि उसके कुल खर्च में क्या बदलाव आया और Porsche 911 के खर्च से उसकी तुलना करें।",
+        "sections": [
+          {
+            "heading": "डेमो गैराज खोलें",
+            "paragraphs": [
+              "Telegram में @mashinademobot खोलें। अगर पहले चैट खुलती है, तो “Start” और फिर “Open demo garage” पर टैप करें। MASHINA का अलग खाता बनाने की ज़रूरत नहीं है। मिनी ऐप अंग्रेज़ी और रूसी में उपलब्ध है। ऊपर दिए गए EN या RU बटन से भाषा बदल सकते हैं।",
+              "दोनों कारों का इतिहास काल्पनिक है। इसे आज़माने के लिए आप भी केवल काल्पनिक जानकारी भरें। Telegram हर खाते के बदलाव अलग रखता है। अगर आप किसी दोस्त को डेमो का लिंक भेजते हैं, तो उसे अपना अलग गैराज मिलेगा।"
+            ]
+          },
+          {
+            "heading": "दोनों कारों के खर्च की तुलना करें",
+            "paragraphs": [
+              "“Analytics” में “All time” चुनें ताकि पूरा इतिहास दिखे। पहले Porsche 911 और फिर Volvo XC60 चुनें। दोनों के लिए “Expenses over period” वाले पहले कार्ड में रूबल में दिखाई गई रकम लिख लें। Volvo को चुना रहने दें।"
+            ]
+          },
+          {
+            "heading": "धुलाई के 800 रूबल दर्ज करें",
+            "paragraphs": [
+              "“+” पर टैप करें और “Expense” चुनें। देख लें कि फ़ॉर्म में Volvo XC60 चुनी गई है। आज की तारीख रहने दें, रकम में 800 RUB दर्ज करें और “Car wash and detailing” श्रेणी चुनें। विवरण में “धुलाई का उदाहरण” लिखें। ओडोमीटर का ख़ाना खाली छोड़ें और “Save” पर टैप करें।",
+              "“Analytics” में उसी अवधि का खर्च दोबारा देखें। Volvo का कुल खर्च 800 रूबल बढ़ना चाहिए। अब Porsche चुनें। इसकी रकम पहले जितनी ही होनी चाहिए। “History” में विवरण से धुलाई की एंट्री ढूँढ सकते हैं।"
+            ]
+          },
+          {
+            "heading": "डेमो रीसेट करें या MASHINA इंस्टॉल करें",
+            "paragraphs": [
+              "“Reset” पर टैप करें और “Reset demo” से पुष्टि करें। डेमो में आपके सभी बदलाव मिट जाएँगे और दोनों कारों का मूल इतिहास वापस आ जाएगा। अपनी कार का रिकॉर्ड रखने के लिए “Install” पर टैप करें। इससे पूरा संस्करण इंस्टॉल करने की गाइड खुलेगी। डेमो का आपके अपने MASHINA डेटाबेस से कोई कनेक्शन नहीं है।"
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "ईंधन की एंट्री में गलती कैसे सुधारें और खर्च कैसे जाँचें",
+        "description": "अगर एक लीटर की कीमत 0.90 ₽ ज़्यादा दर्ज हो जाए, तो 44 लीटर का खर्च 39.60 ₽ बढ़ जाता है। आइए MASHINA में यह गलती सुधारकर कुल खर्च जाँचें।",
+        "sections": [
+          {
+            "heading": "ओडोमीटर की रीडिंग से सही एंट्री ढूँढें",
+            "paragraphs": [
+              "आप MASHINA इंस्टॉल किए बिना Telegram पर डेमो में यह उदाहरण आज़मा सकते हैं। डेमो में सिर्फ़ काल्पनिक जानकारी डालें। एनालिटिक्स में Volvo XC60 चुनें और पूरी अवधि का हिसाब देखें। डेमो में कोई बदलाव करने से पहले ईंधन का कुल खर्च 71,372.20 ₽ है।",
+              "इतिहास में Volvo की वह एंट्री ढूँढें जिसमें ओडोमीटर की रीडिंग 59,130 किमी है। इसमें 44 लीटर ईंधन का दाम 68.90 ₽ प्रति लीटर और कुल रकम 3,031.60 ₽ दर्ज है। मान लें कि रसीद पर दाम 68 ₽ प्रति लीटर है।"
+            ]
+          },
+          {
+            "heading": "उसी एंट्री में प्रति लीटर दाम सुधारें",
+            "paragraphs": [
+              "एंट्री के पास पेंसिल के निशान पर टैप करें। कुल रकम वाला खाना खाली करें, मात्रा 44 लीटर ही रखें और प्रति लीटर दाम में 68 लिखें। MASHINA अपने आप रकम निकाल देगा। जब 2,992 ₽ दिखे तो बदलाव सेव करें। नई एंट्री बनाने से एक ही खरीद का खर्च दो बार जुड़ जाएगा।"
+            ]
+          },
+          {
+            "heading": "खर्च और ईंधन की खपत जाँचें",
+            "paragraphs": [
+              "एनालिटिक्स में फिर से वही कार और वही अवधि चुनें। अब ईंधन का कुल खर्च 71,332.60 ₽ होगा, यानी ठीक 39.60 ₽ कम। ईंधन की मात्रा और तय दूरी वही हैं, इसलिए औसत खपत भी 9.55 लीटर प्रति 100 किमी ही रहेगी।",
+              "अपनी गाड़ी के रिकॉर्ड में तारीख, पेट्रोल पंप और ओडोमीटर की रीडिंग देखकर सही एंट्री पहचानें। अगर रकम अब भी मेल न खाए तो चुनी हुई मुद्रा जाँचें और देखें कि एक ही रसीद दो बार तो दर्ज नहीं हुई।"
+            ]
+          }
+        ]
       }
     }
   },
@@ -968,6 +1328,8 @@
       "skip": "انتقل إلى المحتوى",
       "install": "تثبيت MASHINA",
       "tryDemo": "جرّب تسجيل تعبئة الوقود",
+      "tryTelegram": "جرّب التطبيق على تيليجرام",
+      "telegramNote": "يتوفر المرآب التجريبي باللغتين الإنجليزية والروسية. استخدم بيانات وهمية فقط.",
       "star": "امنح المشروع نجمة على GitHub",
       "importGuide": "استيراد ملف CSV من LubeLogger",
       "guideTitle": "تكاليف السيارة وصيانتها واستهلاك الوقود",
@@ -1117,6 +1479,64 @@
             ]
           }
         ]
+      },
+      "telegram": {
+        "title": "كيف تجرّب MASHINA في تيليجرام من دون تثبيته؟",
+        "description": "سجّل تكلفة غسل سيارة Volvo XC60 في المرآب التجريبي، ثم قارن التغيّر في مصاريفها بمصاريف سيارة Porsche 911.",
+        "sections": [
+          {
+            "heading": "افتح المرآب التجريبي",
+            "paragraphs": [
+              "افتح البوت @mashinademobot في تيليجرام. إذا ظهرت المحادثة أولًا، اضغط على «بدء» ثم على «Open demo garage». يمكنك التجربة من دون إنشاء حساب في MASHINA. يتوفر التطبيق المصغّر بالإنجليزية والروسية، ويمكنك التبديل بينهما من زر EN أو RU أعلى الشاشة.",
+              "سجلّ السيارتين افتراضي. استخدم بيانات وهمية فقط عند التجربة. يحفظ تيليجرام التعديلات لكل حساب على حدة. إذا شاركت رابط التجربة مع صديق، فسيفتح مرآبه الخاص."
+            ]
+          },
+          {
+            "heading": "قارن مصاريف السيارتين",
+            "paragraphs": [
+              "افتح «Analytics» واختر «All time» لعرض السجلّ كاملًا. اختر Porsche 911 أولًا ثم Volvo XC60. دوّن لكل سيارة المبلغ بالروبل في البطاقة الأولى «Expenses over period». اترك سيارة فولفو محددة."
+            ]
+          },
+          {
+            "heading": "أضف تكلفة غسل السيارة بمبلغ 800 روبل",
+            "paragraphs": [
+              "اضغط على علامة «+» واختر «Expense». تأكد من أن السيارة المحددة في النموذج هي Volvo XC60. أبقِ تاريخ اليوم وأدخل 800 بعملة الروبل (RUB). اختر فئة «Car wash and detailing» واكتب «غسيل تجريبي» في الوصف. اترك خانة عدّاد المسافة فارغة ثم اضغط على «Save».",
+              "راجع الفترة نفسها في «Analytics». يُفترض أن تزيد مصاريف فولفو بمقدار 800 روبل. اختر الآن سيارة بورشه وتحقق من أن مجموع مصاريفها يطابق المبلغ الذي دوّنته في البداية. يمكنك العثور على عملية الغسيل في «History» بالبحث عن الوصف."
+            ]
+          },
+          {
+            "heading": "أعِد ضبط التجربة أو ثبّت MASHINA",
+            "paragraphs": [
+              "اضغط على «Reset» وأكّد بالضغط على «Reset demo». سيؤدي ذلك إلى حذف جميع تعديلاتك في المرآب التجريبي واستعادة السجلّ الأصلي للسيارتين. لتسجيل مصاريف سيارتك، اضغط على «Install» لفتح دليل تثبيت النسخة الكاملة. لا يتصل التطبيق التجريبي بقاعدة بيانات MASHINA الخاصة بك."
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "كيف تصحّح خطأ في سجل تعبئة الوقود وتراجع النفقات؟",
+        "description": "إذا زاد سعر اللتر المسجّل بمقدار 0.90 روبل، زادت تكلفة تعبئة 44 لترًا بمقدار 39.60 روبل. راجع أثر التصحيح في إجمالي نفقاتك في MASHINA.",
+        "sections": [
+          {
+            "heading": "اعثر على التعبئة من قراءة العداد",
+            "paragraphs": [
+              "يمكنك تجربة الخطوات في النسخة التجريبية على تيليجرام دون تثبيت MASHINA. استخدم بيانات وهمية فقط. في التحليلات، اختر سيارة Volvo XC60 وحدّد الفترة كاملة. قبل إجراء أي تعديل، يبلغ إجمالي نفقات الوقود في هذا المثال 71,372.20 روبل.",
+              "ابحث في السجل عن تعبئة فولفو عند قراءة 59,130 كم. ستجد 44 لترًا بسعر 68.90 روبل للتر، بإجمالي 3,031.60 روبل. لنفترض أن سعر اللتر على الإيصال هو 68 روبلًا."
+            ]
+          },
+          {
+            "heading": "عدّل سعر اللتر في السجل نفسه",
+            "paragraphs": [
+              "اضغط على رمز القلم بجوار التعبئة. امسح المبلغ الإجمالي، واترك الكمية عند 44 لترًا، ثم أدخل 68 في خانة سعر اللتر. يحسب MASHINA المبلغ تلقائيًا. تأكّد من ظهور 2,992 روبلًا واحفظ التعديل. إذا أضفت تعبئة جديدة فستُحتسب التكلفة مرتين."
+            ]
+          },
+          {
+            "heading": "راجع النفقات ومعدّل الاستهلاك",
+            "paragraphs": [
+              "ارجع إلى التحليلات واختر السيارة نفسها والفترة ذاتها. سينخفض إجمالي نفقات الوقود إلى 71,332.60 روبل، بفارق 39.60 روبل بالضبط. وسيبقى متوسط الاستهلاك 9.55 لتر لكل 100 كم لأن كمية الوقود والمسافة المقطوعة لم تتغيّرا.",
+              "عند مراجعة سجل سيارتك، استعن بالتاريخ واسم المحطة وقراءة العداد لتحديد التعبئة. إذا بقي فرق في المبلغ، فتحقّق من العملة المختارة وابحث عن أي إدخال مكرّر للإيصال نفسه."
+            ]
+          }
+        ]
       }
     }
   },
@@ -1128,6 +1548,8 @@
       "skip": "跳到正文",
       "install": "安装 MASHINA",
       "tryDemo": "试记一次加油",
+      "tryTelegram": "在 Telegram 中试用",
+      "telegramNote": "演示车库支持英语和俄语。请只填写虚构数据。",
       "star": "在 GitHub 上点星",
       "importGuide": "导入 LubeLogger 的 CSV 文件",
       "guideTitle": "用车成本、保养与油耗指南",
@@ -1274,6 +1696,64 @@
             "heading": "每套轮胎单独记录",
             "paragraphs": [
               "安装时记下日期、里程、尺寸、位置与胎纹深度。之后尽量在同一位置复测。MASHINA 可以保存轮胎安装历史与带日期的胎纹测量值。"
+            ]
+          }
+        ]
+      },
+      "telegram": {
+        "title": "如何在 Telegram 里免安装试用 MASHINA",
+        "description": "在演示车库里给 Volvo XC60 记一笔洗车费，看看总支出如何变化，再与 Porsche 911 的支出对比。",
+        "sections": [
+          {
+            "heading": "打开演示车库",
+            "paragraphs": [
+              "在 Telegram 里打开 @mashinademobot。如果先进入了聊天窗口，点按“开始”，再点按“Open demo garage”。无需另行注册 MASHINA 账号。小程序支持英语和俄语，可通过顶部的 EN 或 RU 按钮切换。",
+              "两辆车都有虚构的用车记录。试用时也请只填写虚构信息。Telegram 会按账号分别保存改动。把演示链接分享给朋友后，对方打开的是自己的车库。"
+            ]
+          },
+          {
+            "heading": "比较两辆车的支出",
+            "paragraphs": [
+              "进入“Analytics”，选择“All time”查看全部记录。先选 Porsche 911，再选 Volvo XC60，分别记下第一张卡片“Expenses over period”上显示的卢布金额。接下来保持选中 Volvo。"
+            ]
+          },
+          {
+            "heading": "记一笔 800 卢布的洗车费",
+            "paragraphs": [
+              "点按“+”，选择“Expense”。确认表单中的车型是 Volvo XC60。日期保留为今天，金额填 800，币种选卢布（RUB），类别选“Car wash and detailing”。在描述栏填入“测试洗车”，里程表读数留空，然后点按“Save”。",
+              "回到“Analytics”查看同一时段的数据。Volvo 的总支出应增加 800 卢布。切换到 Porsche，核对它的总支出是否与先前记下的金额一致。还可以在“History”里搜索“测试洗车”，找到刚才的记录。"
+            ]
+          },
+          {
+            "heading": "重置演示车库或安装 MASHINA",
+            "paragraphs": [
+              "点按“Reset”，再点按“Reset demo”确认。演示车库中的所有改动都会被清除，两辆车将恢复到初始状态。如果想记录自己车辆的开销，点按“Install”即可查看完整版安装指南。演示版不会连接到你自己的 MASHINA 数据库。"
+            ]
+          }
+        ]
+      },
+      "correction": {
+        "title": "怎样找出并更正加油记录中的错误，核对油费",
+        "description": "每升单价多记 0.90 卢布，加 44 升油就会多算 39.60 卢布。用 MASHINA 里的一个例子，看看更正记录后该怎样核对总油费。",
+        "sections": [
+          {
+            "heading": "按里程表读数找到这次加油",
+            "paragraphs": [
+              "打开 Telegram 演示版即可跟着操作，无需安装 MASHINA。请只使用虚构数据。在分析页面选择 Volvo XC60，将时间范围设为全部时间。演示车库的原始记录显示，这辆车的总油费为 71,372.20 卢布。",
+              "在历史记录中找到这辆沃尔沃里程表读数为 59,130 公里时的加油记录。这次加了 44 升，每升 68.90 卢布，合计 3,031.60 卢布。假设小票上的单价是每升 68 卢布。"
+            ]
+          },
+          {
+            "heading": "直接修改原记录中的单价",
+            "paragraphs": [
+              "点按记录旁的铅笔图标，清空总金额，保留 44 升的加油量，在每升单价栏输入 68。MASHINA 会自动计算金额。确认显示 2,992 卢布后保存。如果再添加一条记录，同一笔油费就会计算两次。"
+            ]
+          },
+          {
+            "heading": "核对总油费和平均油耗",
+            "paragraphs": [
+              "回到分析页面，选择同一辆车和相同的时间范围。现在总油费为 71,332.60 卢布，正好减少了 39.60 卢布。加油量和行驶距离都没变，平均油耗仍是每百公里 9.55 升。",
+              "核对自己的用车账本时，可以根据日期、加油站和里程表读数找到对应记录。如果总额仍然对不上，请检查筛选时选择的币种，并确认同一张小票是否重复记账。"
             ]
           }
         ]

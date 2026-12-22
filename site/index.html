@@ -42,7 +42,7 @@
         <h1>$first<br><em>$second</em></h1>
         <p class="intro">$intro</p>
         <div class="actions">
-          <a class="button" href="${root}guides/$lang/demo.html">$tryDemo <span aria-hidden="true">→</span></a>
+          $telegramButton
           <a href="#fill-up-demo" class="watch">
             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
               <circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="1.5"/>
@@ -50,7 +50,7 @@
             </svg>$watch
           </a>
         </div>
-        <p class="note">$note</p>
+        <p class="note">$note · <a href="${root}guides/$lang/demo.html">$browserDemo</a></p>
       </div>
       <a class="hero-car" href="${root}guides/$lang/demo.html">
         <img src="${root}assets/volvo-demo.webp" width="1400" height="788" fetchpriority="high" alt="">
@@ -125,6 +125,8 @@
       <div>
         <p class="eyebrow">$start</p>
         <h2>$how</h2>
+        <p><a href="$telegramGuide">$exploreTelegram →</a></p>
+        <p><a href="$correctionGuide">$fixFillUp →</a></p>
         <p><a href="${root}$costLink">$calculate →</a></p>
         <p><a href="${root}guides/$lang/index.html">$allGuides →</a></p>
       </div>

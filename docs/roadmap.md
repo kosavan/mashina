@@ -2,6 +2,10 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## Telegram demo and hands-on guides
+
+[Open the demo garage in Telegram](https://t.me/mashinademobot?startapp) to try MASHINA with a fictional Volvo XC60 and Porsche 911. Each account can edit and reset its own data. This separate Mini App runs in English and Russian on Telegram Serverless. It has no connection to an installed MASHINA database. The site has two walkthroughs in eight languages covering [your first expense](https://kosavan.github.io/mashina/guides/en/telegram-demo.html) and [correcting a fuel price](https://kosavan.github.io/mashina/guides/en/correcting-logbook-entries.html).
+
 ## 1.22.0 · Garage redesign
 
 The garage brings vehicles, spending, distance and reminders together in four cards. Both themes keep the green Apex M identity, translucent controls and locally bundled Unbounded and Onest fonts. Vehicle pages, analytics, reports, the [site](../site/index.html), multilingual guides and three GitHub introductions share the new design. The Android connection screen and widget have also been updated.

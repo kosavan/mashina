@@ -5,6 +5,7 @@
 [![MASHINA — a self-hosted car logbook with offline entry. The garage shown uses fictional demo data.](docs/assets/en/mashina-overview.png)](https://kosavan.github.io/mashina/)
 
 <p align="center">
+  <a href="https://t.me/mashinademobot?startapp"><img src="docs/assets/en/telegram.svg" alt="Try MASHINA in Telegram" height="40" /></a><br />
   <strong><a href="https://kosavan.github.io/mashina/guides/en/demo.html">Try a fill-up</a></strong> ·
   <a href="https://kosavan.github.io/mashina/#fill-up-demo">Watch the 20-second demo</a><br />
   <a href="docs/container-image.md">Install with Docker</a> ·
@@ -16,6 +17,8 @@
 [1.22.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
 
 ## Take a test drive
+
+Open [@mashinademobot](https://t.me/mashinademobot?startapp) in Telegram. [Add a car wash to the Volvo XC60](https://kosavan.github.io/mashina/guides/en/telegram-demo.html) or [correct a fuel price](https://kosavan.github.io/mashina/guides/en/correcting-logbook-entries.html) and check the charts. Each Telegram account gets its own resettable demo garage with a Volvo and a Porsche 911. The Mini App is available in English and Russian. Use fictional data only.
 
 In the [browser demo](https://kosavan.github.io/mashina/guides/en/demo.html), enter 39 litres over 520 km. The result is **7.5 L/100 km**. Try a partial fill followed by a full tank to see how the calculation changes. Entries disappear when you reload the tab.
 

@@ -230,6 +230,30 @@ button {
   font-size: 1.3em;
   line-height: 1;
 }
+.telegram svg {
+  flex: none;
+}
+.telegram-invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: center;
+  margin-block: 28px;
+}
+.actions .telegram-invite {
+  width: 100%;
+  margin: 0;
+}
+.telegram-invite p,
+.telegram-invite small {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.telegram-invite p {
+  flex: 1 1 16rem;
+  max-width: 46ch;
+}
 [hidden] {
   display: none !important;
 }
@@ -435,6 +459,11 @@ footer .wordmark {
 }
 .watch {
   text-decoration: none;
+}
+.landing .note a {
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
 }
 .hero-car {
   display: grid;

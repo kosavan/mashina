@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 BASE = "https://kosavan.github.io/mashina/"
 REPO = "https://github.com/kosavan/mashina"
+DEMO_BOT = "mashinademobot"
+TELEGRAM = f"https://t.me/{DEMO_BOT}?startapp"
 LOCALES = ("en", "ru", "de", "fr", "es", "hi", "ar", "zh-Hans")
 TOPICS = {
     "fuel": "fuel-consumption-calculator",
@@ -21,6 +23,8 @@ TOPICS = {
     "cost": "car-running-costs",
     "compare": "self-hosted-lubelogger-alternatives",
     "tires": "tire-pressure-and-history",
+    "telegram": "telegram-demo",
+    "correction": "correcting-logbook-entries",
 }
 HOME = {"en": "index.html", "ru": "ru/index.html"}
 LEGACY_COST = {"en": "car-cost.html", "ru": "stoimost-vladeniya.html"}
@@ -80,6 +84,22 @@ def canonical(page):
     return BASE if page == "index.html" else BASE + page
 
 
+def telegram_button(ui):
+    return f"""<a class="button telegram" href="{TELEGRAM}" rel="noreferrer">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none"
+           stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M21 3 2 11l7 3 4 7 8-18ZM9 14 21 3"/>
+      </svg>{escape(ui["tryTelegram"])}
+    </a>"""
+
+
+def telegram_invite(ui):
+    return f"""<div class="telegram-invite">
+      {telegram_button(ui)}
+      <p>{escape(ui["telegramNote"])}</p>
+    </div>"""
+
+
 def home_pages(content):
     texts = loads((SITE / "home.json").read_text(encoding="utf-8"))
     template = Template((SITE / "index.html").read_text(encoding="utf-8"))
@@ -123,6 +143,9 @@ def home_pages(content):
             importAnchor="#переход-с-lubelogger" if ru else "#lubelogger",
             guideId=f"vehicle-logbook-guide{suffix}",
             costLink=LEGACY_COST[lang],
+            telegramButton=telegram_button(labels),
+            telegramGuide=local_link(page, article_path(lang, "telegram")),
+            correctionGuide=local_link(page, article_path(lang, "correction")),
             otherGuideId="vehicle-logbook-guide" if ru else "vehicle-logbook-guide-ru",
         )
     return pages
@@ -220,15 +243,15 @@ def calculator(page, ui):
 """
 
 
-def actions(lang, page, ui, *, demo=True):
+def actions(lang, page, ui, *, demo=True, telegram=False):
     install = "container-image.ru.md" if lang == "ru" else "container-image.md"
     links = []
     if demo:
         links.append((local_link(page, demo_path(lang)), ui["tryDemo"]))
     links.extend([(f"{REPO}/blob/main/docs/{install}", ui["install"]), (REPO, ui["star"])])
-    anchors = []
+    anchors = [telegram_invite(ui)] if telegram else []
     for i, (url, label) in enumerate(links):
-        primary = ' class="button"' if i == 0 else ""
+        primary = ' class="button"' if i == 0 and not telegram else ""
         anchors.append(f'<a{primary} href="{url}">{escape(label)}</a>')
     return '<div class="actions">' + "".join(anchors) + "</div>"
 
@@ -274,6 +297,7 @@ def demo_page(lang, content, paths, copy):
         <a href="{local_link(page, HOME.get(lang, HOME["en"]))}#fill-up-demo">{t["video"]} →</a>
       </div>
     </div>
+    {telegram_invite(ui)}
     <div class="setup">
       <h2>{t["setup"]}</h2>
       {actions(lang, page, ui, demo=False)}
@@ -285,6 +309,7 @@ def demo_page(lang, content, paths, copy):
 
 def article(lang, topic, content, paths):
     locale = content[lang]
+    demo_walkthrough = topic in ("telegram", "correction")
     ui = locale["ui"]
     page = article_path(lang, topic)
     entry = locale["articles"][topic]
@@ -302,6 +327,12 @@ def article(lang, topic, content, paths):
             f"<h1>{escape(entry['title'])}</h1>",
             f'<p class="intro">{escape(entry["description"])}</p>',
         ]
+        if demo_walkthrough:
+            chunks.append(
+                f'<div class="telegram-invite">{telegram_button(ui)}'
+                '<small dir="ltr"><span lang="en">English</span> · '
+                '<span lang="ru">Русский</span></small></div>'
+            )
         if topic == "fuel":
             chunks.append(calculator(page, ui))
         if topic == "log":
@@ -315,11 +346,16 @@ def article(lang, topic, content, paths):
             )
         for part in entry["sections"]:
             chunks.append(f"<h2>{escape(part['heading'])}</h2>")
-            chunks.extend(f"<p>{escape(paragraph)}</p>" for paragraph in part["paragraphs"])
+            for paragraph in part["paragraphs"]:
+                text = escape(paragraph)
+                if lang == "ar" and topic == "telegram":
+                    # Keep the @ before the username in right-to-left text.
+                    text = text.replace(f"@{DEMO_BOT}", f'<bdi dir="ltr">@{DEMO_BOT}</bdi>')
+                chunks.append(f"<p>{text}</p>")
     if topic in SOURCES:
         source_links = " · ".join(f'<a href="{url}">{name}</a>' for name, url in SOURCES[topic])
         chunks.append(f"<h2>{escape(ui['sources'])}</h2><p>{source_links}</p>")
-    chunks.append(actions(lang, page, ui))
+    chunks.append(actions(lang, page, ui, telegram=not demo_walkthrough))
     number = list(TOPICS).index(topic) + 1
     content_html = "\n".join(chunks)
     body = f"""
@@ -360,6 +396,7 @@ def guides():
         <p class="eyebrow signal">{escape(ui["articles"])}</p>
         <h1>{escape(ui["guideTitle"])}</h1>
         <p class="intro">{escape(ui["guideDescription"])}</p>
+        {telegram_invite(ui)}
         <ul class="guide-index">{links}</ul>
         {actions(lang, page, ui)}"""
         pages[page] = document(

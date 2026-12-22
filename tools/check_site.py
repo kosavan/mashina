@@ -9,11 +9,17 @@ from xml.etree import ElementTree as ET
 from site_guides import (
     BASE,
     HOME,
+    LOCALES,
     PUBLIC_ASSETS,
     REPO,
     ROOT,
+    SITE,
+    TELEGRAM,
+    TOPICS,
+    article_path,
     demo_path,
     guides,
+    index_path,
     local_link,
     sitemap,
 )
@@ -35,6 +41,8 @@ class Page(HTMLParser):
         self.robots = False
         self.lang = None
         self.preview = None
+        self.telegram_labels = []
+        self.in_telegram_button = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -45,6 +53,10 @@ class Page(HTMLParser):
             self.headings += 1
         if tag == "html":
             self.lang = attrs.get("lang")
+        if tag == "a" and attrs.get("href") == TELEGRAM:
+            assert {"button", "telegram"} <= set(attrs.get("class", "").split())
+            self.in_telegram_button = True
+            self.telegram_labels.append("")
         if tag in ("a", "link", "img", "video", "source"):
             self.links.append(attrs.get("href", attrs.get("src", "")))
         if tag == "video" and "poster" in attrs:
@@ -72,16 +84,23 @@ class Page(HTMLParser):
                 }
 
     def handle_endtag(self, tag):
+        if tag == "a":
+            self.in_telegram_button = False
         if tag == "script":
             self.in_schema = False
 
     def handle_data(self, data):
+        if self.in_telegram_button:
+            self.telegram_labels[-1] += data
         if self.in_schema:
             self.schema += data
 
 
 def check(output=ROOT / "dist-site"):
     source, groups, downloads = guides()
+    content = json.loads((SITE / "guides.json").read_text(encoding="utf-8"))
+    assert TELEGRAM == "https://t.me/mashinademobot?startapp"
+    assert {"telegram", "correction"} <= TOPICS.keys()
     allowed = {*source, *downloads, *PUBLIC_ASSETS, *FIXED_FILES}
     pages = {}
     css = (ROOT / "site/style.css").read_text(encoding="utf-8")
@@ -108,6 +127,8 @@ def check(output=ROOT / "dist-site"):
             expected["x-default"] = expected["en"]
         assert page.alternates == expected, filename
         assert REPO in page.links, filename
+        label = content[page.lang]["ui"]["tryTelegram"]
+        assert label and [s.strip() for s in page.telegram_labels] == [label], filename
         if filename == demo_path(page.lang):
             assert "../../assets/fill-up.js" in page.links and "fill-up" in page.ids, filename
         else:
@@ -118,8 +139,20 @@ def check(output=ROOT / "dist-site"):
             ), filename
         pages[filename] = page
 
+    for lang in LOCALES:
+        index = index_path(lang)
+        for topic in TOPICS:
+            article = article_path(lang, topic)
+            assert local_link(index, article) in pages[index].links, article
+            assert local_link(article, index) in pages[article].links, article
+            assert set(pages[article].alternates) == {*LOCALES, "x-default"}, article
+            if topic in ("telegram", "correction"):
+                assert source[article].index(TELEGRAM) < source[article].index("<h2>"), article
+
     for lang, path in HOME.items():
         page = pages[path]
+        for topic in ("telegram", "correction"):
+            assert local_link(path, article_path(lang, topic)) in page.links, path
         assert page.lang == lang and {"features", "install", "faq", "fill-up-demo"} <= page.ids
         schema = json.loads(page.schema)
         assert schema["@type"] == "SoftwareApplication" and schema["url"] == page.canonical

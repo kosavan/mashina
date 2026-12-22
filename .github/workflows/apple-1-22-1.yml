@@ -1,0 +1,61 @@
+name: MASHINA 1.22.1 Apple checks
+
+on:
+  push:
+    branches: [codex/apple-1-22-1]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RELEASE_COMMIT: c8f6960a041fc62aefeca6d83eb2304c4641c765
+
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_COMMIT }}
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash mobile/build-ios.sh
+      - run: git rev-parse HEAD > dist/mobile/revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mashina-ios-unsigned
+          path: |
+            dist/mobile/*.ipa
+            dist/mobile/revision.txt
+          if-no-files-found: error
+          overwrite: true
+
+  standalone:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_COMMIT }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test "$(uname -m)" = arm64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: mashina-standalone
+          path: dist
+          github-token: ${{ github.token }}
+          run-id: 51113916717
+      - run: |
+          echo '0307005c01d78319ffde798e5ac60a6e155d659fbabbacde1351489a0d5ec534  dist/mashina-standalone.zip' | shasum -a 256 -c -
+          python tools/check_standalone.py dist/mashina-standalone.zip

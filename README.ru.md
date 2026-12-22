@@ -4,34 +4,19 @@
 
 [![MASHINA — бортжурнал на своём сервере с записью без интернета. На экране вымышленный демогараж.](docs/assets/ru/mashina-overview.png)](https://kosavan.github.io/mashina/ru/)
 
+**MASHINA — автомобильный бортжурнал с открытым кодом для своего сервера.** Запишите заправку с телефона, проверьте дату замены масла и узнайте, во сколько обходится каждая машина. Записи, фото и чеки хранятся на вашем сервере. Полная версия работает без Telegram.
+
 <p align="center">
-  <a href="https://t.me/mashinademobot?startapp"><img src="docs/assets/ru/telegram.svg" alt="Попробовать MASHINA в Telegram" height="40" /></a><br />
-  <strong><a href="https://kosavan.github.io/mashina/guides/ru/demo.html">Демо без установки</a></strong> ·
-  <a href="https://kosavan.github.io/mashina/ru/#fill-up-demo">Видео за 20 секунд</a><br />
-  <a href="docs/container-image.ru.md">Установка с Docker</a> ·
+  <strong><a href="docs/container-image.ru.md">Установить с Docker</a></strong> ·
   <a href="docs/standalone.ru.md">Без Docker</a>
 </p>
 
-**MASHINA** — автомобильный бортжурнал с открытым кодом. Запишите заправку с телефона, найдите последнюю замену масла и посмотрите, во сколько обходится каждая машина. История, фотографии и чеки хранятся на вашем сервере.
+<p align="center">
+  <a href="https://t.me/mashinademobot?startapp"><img src="docs/assets/ru/telegram.svg" alt="Открыть демо в Telegram" height="40" /></a><br />
+  Демо с вымышленными данными не связано с вашим сервером.
+</p>
 
 [1.22.0](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
-
-## Пробная поездка
-
-Откройте [@mashinademobot](https://t.me/mashinademobot?startapp) в Telegram. [Добавьте мойку Volvo XC60](https://kosavan.github.io/mashina/guides/ru/telegram-demo.html) или [исправьте цену заправки](https://kosavan.github.io/mashina/guides/ru/correcting-logbook-entries.html) и проверьте графики. У каждого аккаунта свой демогараж с Volvo и Porsche 911. Интерфейс доступен на русском и английском. Используйте вымышленные данные. Сброс вернёт исходные записи.
-
-Откройте [пример в браузере](https://kosavan.github.io/mashina/guides/ru/demo.html). За 520 км ушло 39 литров, значит расход составил **7,5 л/100 км**. Попробуйте сначала заправиться частично, затем до полного бака. Записи исчезнут при перезагрузке вкладки.
-
-После установки выберите **«Посмотреть демогараж»** на экране входа. У каждого сеанса своя временная база с двумя вымышленными машинами и отдельными файлами. Личный гараж останется без изменений.
-
-<details>
-<summary><strong>Посмотреть гараж и расходы на одну машину</strong></summary>
-
-![Две машины в демогараже, пробег и ближайшее ТО](docs/assets/ru/garage.png)
-
-![Расходы и заправки Volvo XC60 из демогаража](docs/assets/ru/analytics.png)
-
-</details>
 
 ## История каждого автомобиля
 
@@ -70,6 +55,23 @@ docker compose exec mashina /app/.venv/bin/python -m backend.cli create-admin
 Откройте **http://localhost:8000**. Сохраняйте каталог **./data** и приватный файл **.env**. Для удалённого доступа и установки на iPhone нужен HTTPS.
 
 [Установка на Mac и Windows](docs/testing-release.ru.md) · [PWA, Android APK и подпись iOS](docs/mobile-clients.ru.md) · [Развёртывание и резервные копии, EN](docs/self-hosting.md) · [Обновление, DE](docs/updating.de.md)
+
+## Пробная поездка
+
+В **Telegram** у каждого аккаунта свой демогараж с Volvo XC60 и Porsche 911. [Добавьте мойку Volvo](https://kosavan.github.io/mashina/guides/ru/telegram-demo.html) или [исправьте цену заправки](https://kosavan.github.io/mashina/guides/ru/correcting-logbook-entries.html) и проверьте графики. Используйте только вымышленные данные. Сброс вернёт исходные записи. Демо доступно на русском и английском.
+
+Посмотрите [20-секундное видео](https://kosavan.github.io/mashina/ru/#fill-up-demo) или откройте [пример в браузере](https://kosavan.github.io/mashina/guides/ru/demo.html). За 520 км ушло 39 литров, значит расход составил **7,5 л/100 км**. Попробуйте сначала заправиться частично, затем до полного бака. Записи исчезнут при перезагрузке вкладки.
+
+**На своём сервере** выберите **«Посмотреть демогараж»** на экране входа. У каждого сеанса своя временная база с отдельными файлами. Личный гараж останется без изменений.
+
+<details>
+<summary><strong>Посмотреть гараж и расходы на одну машину</strong></summary>
+
+![Две машины в демогараже, пробег и ближайшее ТО](docs/assets/ru/garage.png)
+
+![Расходы и заправки Volvo XC60 из демогаража](docs/assets/ru/analytics.png)
+
+</details>
 
 ## Вопросы владельцев
 

@@ -2,7 +2,9 @@
 
 Русский · [English](roadmap.md) · [Обновление](updating.ru.md)
 
-## Демо в Telegram и практические инструкции
+## Установка на свой сервер и демо в Telegram
+
+На сайте и в описаниях GitHub рядом с демо есть ссылки на [установку полной версии бортжурнала](container-image.ru.md). Приложение на своём сервере работает без Telegram.
 
 [В демогараже Telegram](https://t.me/mashinademobot?startapp) можно попробовать MASHINA на примере вымышленных Volvo XC60 и Porsche 911. У каждого аккаунта свои изменения и сброс. Отдельное мини-приложение на русском и английском работает в Telegram Serverless без доступа к базе установленной MASHINA. На сайте появились две инструкции на восьми языках о том, [как добавить первый расход](https://kosavan.github.io/mashina/guides/ru/telegram-demo.html) и [как исправить цену заправки](https://kosavan.github.io/mashina/guides/ru/correcting-logbook-entries.html).
 

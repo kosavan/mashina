@@ -39,20 +39,20 @@
     <section class="landing">
       <div class="pitch">
         <p class="eyebrow signal">$kicker</p>
-        <h1>$first<br><em>$second</em></h1>
+        <h1>$first<br> <em>$second</em></h1>
         <p class="intro">$intro</p>
         <div class="actions">
           $telegramButton
-          <a href="#fill-up-demo" class="watch">
-            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="1.5"/>
-              <path d="M10 8v8l6-4Z" fill="currentColor"/>
-            </svg>$watch
+          <a href="#install" class="install-link">
+            $installHere
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 3v14m-6-6 6 6 6-6"/>
+            </svg>
           </a>
         </div>
-        <p class="note">$note · <a href="${root}guides/$lang/demo.html">$browserDemo</a></p>
+        <p class="note">$note</p>
       </div>
-      <a class="hero-car" href="${root}guides/$lang/demo.html">
+      <a class="hero-car" href="${root}guides/$lang/demo.html" aria-label="$browserDemo">
         <img src="${root}assets/volvo-demo.webp" width="1400" height="788" fetchpriority="high" alt="">
         <span class="instruments">
           <span><small>$vehicle</small>Volvo XC60</span>
@@ -67,7 +67,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h1M6 17.5h1"/></svg>
         <h2>$host</h2>
         <a href="$docs/container-image$ext">$docker</a>
-        <a href="$docs/standalone$ext">Linux, macOS $or Windows</a>
+        <a href="$docs/standalone$ext">$standalone</a>
       </div>
       <div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V5a2 2 0 0 1 2-2h10l6 6v10a2 2 0 0 1-2 2h-6M15 3v6h6M2 17h9m-4-4 4 4-4 4"/></svg>
@@ -125,6 +125,7 @@
       <div>
         <p class="eyebrow">$start</p>
         <h2>$how</h2>
+        <p><a href="#fill-up-demo">$watch →</a></p>
         <p><a href="$telegramGuide">$exploreTelegram →</a></p>
         <p><a href="$correctionGuide">$fixFillUp →</a></p>
         <p><a href="${root}$costLink">$calculate →</a></p>
@@ -140,17 +141,17 @@
     <section id="faq">
       <h2>$faq</h2>
       <div>
-        <details open><summary>$q1</summary><p>$a1</p></details>
+        <details open><summary>$q4</summary><p>$a4 <a href="$telegramGuide">$exploreTelegram →</a></p></details>
+        <details><summary>$q1</summary><p>$a1</p></details>
         <details><summary>$q2</summary><p>$a2</p></details>
         <details><summary>$q3</summary><p>$a3 <a href="${root}guides/$lang/self-hosted-lubelogger-alternatives.html">$compare →</a></p></details>
-        <details><summary>$q4</summary><p>$a4 <a href="${root}guides/$lang/demo.html">$tryDemo →</a></p></details>
         <details><summary>$q5</summary><p>$a5</p></details>
       </div>
     </section>
     <section class="closing">
       <h2>$close</h2>
       <div class="actions">
-        <a class="button" href="#install">$install</a>
+        <a class="button" href="#install">$installFull</a>
         <a href="$repo">$star ↗</a>
       </div>
     </section>

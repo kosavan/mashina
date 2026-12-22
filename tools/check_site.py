@@ -1,5 +1,6 @@
 """Check guide language links, local resources and the shipped file boundary."""
 
+from html import escape
 from html.parser import HTMLParser
 import json
 import re
@@ -99,6 +100,7 @@ class Page(HTMLParser):
 def check(output=ROOT / "dist-site"):
     source, groups, downloads = guides()
     content = json.loads((SITE / "guides.json").read_text(encoding="utf-8"))
+    home_text = json.loads((SITE / "home.json").read_text(encoding="utf-8"))
     assert TELEGRAM == "https://t.me/mashinademobot?startapp"
     assert {"telegram", "correction"} <= TOPICS.keys()
     allowed = {*source, *downloads, *PUBLIC_ASSETS, *FIXED_FILES}
@@ -127,8 +129,13 @@ def check(output=ROOT / "dist-site"):
             expected["x-default"] = expected["en"]
         assert page.alternates == expected, filename
         assert REPO in page.links, filename
-        label = content[page.lang]["ui"]["tryTelegram"]
+        ui = content[page.lang]["ui"]
+        label = ui["tryTelegram"]
         assert label and [s.strip() for s in page.telegram_labels] == [label], filename
+        if filename not in HOME.values():
+            assert escape(ui["telegramNote"]) in html, filename
+            install = "container-image.ru.md" if page.lang == "ru" else "container-image.md"
+            assert f"{REPO}/blob/main/docs/{install}" in page.links, filename
         if filename == demo_path(page.lang):
             assert "../../assets/fill-up.js" in page.links and "fill-up" in page.ids, filename
         else:
@@ -151,6 +158,13 @@ def check(output=ROOT / "dist-site"):
 
     for lang, path in HOME.items():
         page = pages[path]
+        landing = source[path].split('<section class="landing">', 1)[1].split("</section>", 1)[0]
+        assert escape(home_text[lang]["note"]) in landing, path
+        assert landing.index(TELEGRAM) < landing.index('href="#install"'), path
+        assert ("демо" if lang == "ru" else "demo") in page.telegram_labels[0].lower(), path
+        suffix = ".ru.md" if lang == "ru" else ".md"
+        for doc in ("container-image", "standalone"):
+            assert f"{REPO}/blob/main/docs/{doc}{suffix}" in page.links, path
         for topic in ("telegram", "correction"):
             assert local_link(path, article_path(lang, topic)) in page.links, path
         assert page.lang == lang and {"features", "install", "faq", "fill-up-demo"} <= page.ids

@@ -143,6 +143,7 @@ def home_pages(content):
             importAnchor="#переход-с-lubelogger" if ru else "#lubelogger",
             guideId=f"vehicle-logbook-guide{suffix}",
             costLink=LEGACY_COST[lang],
+            installFull=escape(content[lang]["ui"]["install"]),
             telegramButton=telegram_button(labels),
             telegramGuide=local_link(page, article_path(lang, "telegram")),
             correctionGuide=local_link(page, article_path(lang, "correction")),
@@ -245,10 +246,10 @@ def calculator(page, ui):
 
 def actions(lang, page, ui, *, demo=True, telegram=False):
     install = "container-image.ru.md" if lang == "ru" else "container-image.md"
-    links = []
+    links = [(f"{REPO}/blob/main/docs/{install}", ui["install"])]
     if demo:
         links.append((local_link(page, demo_path(lang)), ui["tryDemo"]))
-    links.extend([(f"{REPO}/blob/main/docs/{install}", ui["install"]), (REPO, ui["star"])])
+    links.append((REPO, ui["star"]))
     anchors = [telegram_invite(ui)] if telegram else []
     for i, (url, label) in enumerate(links):
         primary = ' class="button"' if i == 0 and not telegram else ""
@@ -328,11 +329,7 @@ def article(lang, topic, content, paths):
             f'<p class="intro">{escape(entry["description"])}</p>',
         ]
         if demo_walkthrough:
-            chunks.append(
-                f'<div class="telegram-invite">{telegram_button(ui)}'
-                '<small dir="ltr"><span lang="en">English</span> · '
-                '<span lang="ru">Русский</span></small></div>'
-            )
+            chunks.append(telegram_invite(ui))
         if topic == "fuel":
             chunks.append(calculator(page, ui))
         if topic == "log":

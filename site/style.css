@@ -244,15 +244,12 @@ button {
   width: 100%;
   margin: 0;
 }
-.telegram-invite p,
-.telegram-invite small {
-  font-size: 0.94rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
 .telegram-invite p {
   flex: 1 1 16rem;
   max-width: 46ch;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--muted);
 }
 [hidden] {
   display: none !important;
@@ -438,14 +435,14 @@ footer .wordmark {
   z-index: 1;
 }
 .landing h1 {
-  font-size: clamp(2.5rem, 4.96vw, 4.35rem);
+  font-size: clamp(2.05rem, 4.25vw, 3.65rem);
   line-height: 1.1;
   letter-spacing: -0.024em;
   margin: 26px 0 22px;
   text-wrap: initial;
 }
 .landing:lang(ru) h1 {
-  font-size: clamp(2.3rem, 4.68vw, 4.05rem);
+  font-size: clamp(1.95rem, 3.68vw, 3.15rem);
 }
 .landing .intro {
   max-width: min(98%, 27em);
@@ -457,13 +454,16 @@ footer .wordmark {
 .landing .button {
   padding: 1em 1.5em;
 }
-.watch {
+.install-link {
+  color: var(--ink);
   text-decoration: none;
 }
-.landing .note a {
-  display: inline-block;
-  padding-block: 10px;
-  margin-block: -10px;
+.install-link svg {
+  color: var(--accent);
+}
+.landing .note {
+  max-width: 96%;
+  text-wrap: balance;
 }
 .hero-car {
   display: grid;
@@ -1184,11 +1184,11 @@ header,
   }
   .landing h1,
   .landing:lang(ru) h1 {
-    font-size: clamp(2.05rem, 10.25vw, 3.8rem);
+    font-size: clamp(1.86rem, 9.1vw, 3.65rem);
     margin: 18px 0 16px;
   }
   .landing:lang(ru) h1 {
-    font-size: clamp(1.95rem, 10.15vw, 3.65rem);
+    font-size: clamp(1.5rem, 7.75vw, 3.15rem);
   }
   .landing .actions {
     margin-top: 22px;
@@ -1434,6 +1434,21 @@ header,
     font-size: 0.69rem;
   }
 }
+@media (max-width: 485px), (min-width: 861px) and (max-width: 1160px) {
+  .landing .actions {
+    display: grid;
+    gap: 8px;
+  }
+  .install-link {
+    border-radius: 13px;
+    border: 1px solid var(--border);
+  }
+  .landing .note {
+    text-align: center;
+    text-wrap: balance;
+    margin-inline: auto;
+  }
+}
 @media (max-width: 450px) {
   header {
     gap: 8px;
@@ -1450,11 +1465,8 @@ header,
   .trial .button {
     padding-inline: 0.95em;
   }
-  .landing .actions {
-    gap: 16px;
-  }
   .landing .actions a {
-    font-size: 0.88rem;
+    font-size: 0.98rem;
     gap: 6px;
   }
   .landing .button {
@@ -1470,11 +1482,20 @@ header,
   .instruments small {
     font-size: 0.76rem;
   }
-  .landing .note {
-    font-size: 0.795rem;
-  }
   .go {
     width: 37px;
+  }
+}
+@media (max-width: 349px) {
+  .home header {
+    padding-inline: 10px;
+  }
+  .home header .github {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .home header nav a {
+    font-size: 0.75rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

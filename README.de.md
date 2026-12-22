@@ -4,34 +4,19 @@
 
 [![MASHINA — selbst gehostetes Fahrzeugtagebuch mit Offline-Eingabe. Zu sehen ist die fiktive Demo-Garage.](docs/assets/de/mashina-overview.png)](https://kosavan.github.io/mashina/)
 
+**MASHINA ist ein quelloffenes Fahrzeugtagebuch für deinen eigenen Server.** Trage Tankvorgänge am Smartphone ein, schlage den letzten Ölwechsel nach und vergleiche die laufenden Kosten deiner Fahrzeuge. Einträge, Fotos und Belege bleiben auf deinem Server. MASHINA funktioniert auch ohne Telegram.
+
 <p align="center">
-  <a href="https://t.me/mashinademobot?startapp"><img src="docs/assets/de/telegram.svg" alt="MASHINA in Telegram testen" height="40" /></a><br />
-  <strong><a href="https://kosavan.github.io/mashina/guides/de/demo.html">Tanken ausprobieren</a></strong> ·
-  <a href="https://kosavan.github.io/mashina/#fill-up-demo">20-Sekunden-Video</a><br />
-  <a href="docs/container-image.md">Mit Docker (EN)</a> ·
+  <strong><a href="docs/container-image.md">Docker-Setup (EN)</a></strong> ·
   <a href="docs/standalone.md">Ohne Docker (EN)</a>
 </p>
 
-**MASHINA** ist ein quelloffenes Fahrzeugtagebuch für deinen eigenen Server. Trage Tankvorgänge am Smartphone ein, schlage den letzten Ölwechsel nach und vergleiche die laufenden Kosten deiner Fahrzeuge. Belege, Fotos und Einträge bleiben bei dir.
+<p align="center">
+  <a href="https://t.me/mashinademobot?startapp"><img src="docs/assets/de/telegram.svg" alt="Telegram-Demo öffnen" height="40" /></a><br />
+  Die Demo läuft mit fiktiven Daten und ist von deinem Server getrennt.
+</p>
 
 [1.22.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
-
-## Probefahrt
-
-Öffne [@mashinademobot](https://t.me/mashinademobot?startapp) in Telegram. [Erfasse eine Autowäsche für den Volvo XC60](https://kosavan.github.io/mashina/guides/de/telegram-demo.html) oder [korrigiere einen Kraftstoffpreis](https://kosavan.github.io/mashina/guides/de/correcting-logbook-entries.html) und prüfe die Diagramme. Jedes Konto hat eine eigene Demogarage mit dem Volvo und einem Porsche 911. Die Mini App ist auf Englisch und Russisch verfügbar. Verwende nur fiktive Daten. Du kannst die Garage jederzeit zurücksetzen.
-
-Trage in der [Browser-Demo](https://kosavan.github.io/mashina/guides/de/demo.html) 39 Liter für 520 km ein. Das ergibt **7,5 l/100 km**. Probiere auch eine Teilbetankung vor der nächsten Volltankung aus. Beim Neuladen verschwinden die Einträge.
-
-Wähle nach der Installation auf dem Anmeldebildschirm **Deutsch → Demo-Garage erkunden**. Die beiden fiktiven Fahrzeuge und ihre Einträge liegen in einer eigenen temporären Datenbank, getrennt von deiner persönlichen Garage.
-
-<details>
-<summary><strong>Garage und Kosten eines Fahrzeugs ansehen</strong></summary>
-
-![Die Fahrzeuge in der Demo-Garage mit Kilometerstand und nächster Wartung](docs/assets/de/garage.png)
-
-![Ausgaben und Verbrauch des Volvo XC60 aus der Demo-Garage](docs/assets/de/analytics.png)
-
-</details>
 
 ## Für jedes Fahrzeug eine eigene Historie
 
@@ -78,6 +63,23 @@ docker compose exec mashina /app/.venv/bin/python -m backend.cli create-admin
 ~~~
 
 Der letzte Befehl erstellt das Eigentümerkonto interaktiv. Die öffentliche Registrierung ist geschlossen. Öffne **http://localhost:8000** und wähle **Deutsch**. Für Fernzugriff nutze einen HTTPS-Reverse-Proxy und konfiguriere `MASHINA_ORIGIN` sowie `MASHINA_SECURE_COOKIES=1`. [Installationsdetails auf Englisch](docs/self-hosting.md)
+
+## Probefahrt
+
+In der **Telegram-Demo** hat jedes Konto eine eigene Garage mit einem Volvo XC60 und einem Porsche 911. [Erfasse eine Autowäsche für den Volvo](https://kosavan.github.io/mashina/guides/de/telegram-demo.html) oder [korrigiere einen Kraftstoffpreis](https://kosavan.github.io/mashina/guides/de/correcting-logbook-entries.html) und prüfe die Diagramme. Verwende nur fiktive Daten. Du kannst die Garage jederzeit zurücksetzen. Die Demo ist auf Englisch und Russisch verfügbar.
+
+Sieh dir das [20-Sekunden-Video](https://kosavan.github.io/mashina/#fill-up-demo) an oder trage in der [Browser-Demo](https://kosavan.github.io/mashina/guides/de/demo.html) 39 Liter für 520 km ein. Das ergibt **7,5 l/100 km**. Probiere auch eine Teilbetankung vor der nächsten Volltankung aus. Beim Neuladen verschwinden die Einträge.
+
+**Auf deinem eigenen Server** wählst du auf dem Anmeldebildschirm **Deutsch → Demo-Garage erkunden**. Die beiden fiktiven Fahrzeuge und ihre Einträge liegen in einer eigenen temporären Datenbank, getrennt von deiner persönlichen Garage.
+
+<details>
+<summary><strong>Garage und Kosten eines Fahrzeugs ansehen</strong></summary>
+
+![Die Fahrzeuge in der Demo-Garage mit Kilometerstand und nächster Wartung](docs/assets/de/garage.png)
+
+![Ausgaben und Verbrauch des Volvo XC60 aus der Demo-Garage](docs/assets/de/analytics.png)
+
+</details>
 
 ## Häufige Fragen
 

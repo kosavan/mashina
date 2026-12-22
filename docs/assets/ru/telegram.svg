@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="244" height="40" viewBox="0 0 244 40" role="img" aria-labelledby="label">
-  <title id="label">Попробовать в Telegram</title>
-  <rect width="243" height="39" x=".5" y=".5" fill="#c1ee79" stroke="#96c74c" rx="19.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="40" viewBox="0 0 272 40" role="img" aria-labelledby="label">
+  <title id="label">Открыть демо в Telegram</title>
+  <rect width="271" height="39" x=".5" y=".5" fill="#c1ee79" stroke="#96c74c" rx="19.5"/>
   <path d="M32 11 13 19l7 3 4 7 8-18ZM20 22 32 11" fill="none" stroke="#101412" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="135" y="25.4" text-anchor="middle" fill="#101412" font-family="Onest, Arial, sans-serif" font-size="15" font-weight="600">Попробовать в Telegram</text>
+  <text x="150" y="25.4" text-anchor="middle" fill="#101412" font-family="Onest, Arial, sans-serif" font-size="15" font-weight="600">Открыть демо в Telegram</text>
 </svg>

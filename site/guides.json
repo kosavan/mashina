@@ -5,10 +5,10 @@
       "articles": "Articles",
       "languages": "Choose a language",
       "skip": "Skip to content",
-      "install": "Install MASHINA",
+      "install": "Install on your own server",
       "tryDemo": "Try a fill-up",
-      "tryTelegram": "Try it in Telegram",
-      "telegramNote": "The demo garage is available in English and Russian. Use fictional data only.",
+      "tryTelegram": "Open Telegram demo",
+      "telegramNote": "The demo uses fictional data and is available in English and Russian. Install the full version of MASHINA on your own server.",
       "star": "Star on GitHub",
       "importGuide": "Import a LubeLogger CSV",
       "guideTitle": "Car costs, maintenance and fuel economy",
@@ -160,8 +160,8 @@
         ]
       },
       "telegram": {
-        "title": "How to try MASHINA in Telegram without installing it",
-        "description": "Log a car wash for the Volvo XC60, check how it changes your expenses and compare the result with the Porsche 911 in the demo garage.",
+        "title": "How to use the MASHINA demo in Telegram",
+        "description": "Explore the demo garage without installing anything. Log a car wash for the Volvo XC60 and compare its expenses with those of the Porsche 911.",
         "sections": [
           {
             "heading": "Open the demo garage",
@@ -184,9 +184,10 @@
             ]
           },
           {
-            "heading": "Start over or install MASHINA",
+            "heading": "Reset the demo or start your own logbook",
             "paragraphs": [
-              "Tap Reset and confirm with Reset demo. This clears all your demo edits and restores both sample cars. To keep records for your own car, tap Install for the full setup guide. The Mini App has no connection to your own MASHINA database."
+              "Tap Reset and confirm with Reset demo. This clears all your demo edits and restores both sample cars.",
+              "To keep a logbook for your own car, tap Install. The guide shows you how to set up MASHINA on your server. The Telegram demo cannot access your database or transfer entries to it."
             ]
           }
         ]
@@ -225,10 +226,10 @@
       "articles": "Статьи",
       "languages": "Выбрать язык",
       "skip": "Перейти к содержанию",
-      "install": "Установить MASHINA",
+      "install": "Установить на свой сервер",
       "tryDemo": "Записать заправку",
-      "tryTelegram": "Попробовать в Telegram",
-      "telegramNote": "Демогараж доступен на русском и английском. Используйте только вымышленные данные.",
+      "tryTelegram": "Открыть демо в Telegram",
+      "telegramNote": "В демоверсии на русском и английском все записи вымышлены. Полную версию MASHINA устанавливают на свой сервер.",
       "star": "Поставить звезду на GitHub",
       "importGuide": "Импорт CSV из LubeLogger",
       "guideTitle": "Расходы на автомобиль, ТО и расход топлива",
@@ -381,8 +382,8 @@
         ]
       },
       "telegram": {
-        "title": "Как попробовать MASHINA в Telegram без установки",
-        "description": "Запишите мойку Volvo XC60, проверьте, как изменилась сумма расходов, и сравните её с расходами на Porsche 911 в демогараже.",
+        "title": "Как попробовать демоверсию MASHINA в Telegram",
+        "description": "Сравните расходы на Volvo XC60 и Porsche 911 в демогараже. Добавьте мойку за 800 ₽ и проверьте, как изменились итоги по каждой машине.",
         "sections": [
           {
             "heading": "Откройте демогараж",
@@ -405,9 +406,10 @@
             ]
           },
           {
-            "heading": "Верните исходные данные или установите MASHINA",
+            "heading": "Сбросьте демо или заведите свой бортжурнал",
             "paragraphs": [
-              "Нажмите «Сбросить» и подтвердите действие кнопкой «Сбросить демо». Все ваши изменения в демогараже удалятся, и обе машины вернутся к исходному состоянию. Чтобы вести историю своей машины, нажмите «Установить». Откроется инструкция по установке полной версии. Демо не подключается к вашей базе MASHINA."
+              "Нажмите «Сбросить» и подтвердите действие кнопкой «Сбросить демо». Все ваши изменения в демогараже удалятся, и обе машины вернутся к исходному состоянию.",
+              "Чтобы вести бортжурнал своей машины, нажмите «Установить». Откроется инструкция по установке MASHINA на ваш сервер. Демо в Telegram не подключается к вашей базе и не переносит в неё записи."
             ]
           }
         ]
@@ -446,10 +448,10 @@
       "articles": "Ratgeber",
       "languages": "Sprache wählen",
       "skip": "Zum Inhalt",
-      "install": "MASHINA installieren",
+      "install": "Auf eigenem Server installieren",
       "tryDemo": "Tankvorgang ausprobieren",
-      "tryTelegram": "In Telegram ausprobieren",
-      "telegramNote": "Die Demo-Garage ist auf Englisch und Russisch verfügbar. Verwende nur fiktive Daten.",
+      "tryTelegram": "Demo in Telegram öffnen",
+      "telegramNote": "Die Demo ist auf Englisch und Russisch verfügbar und enthält fiktive Daten. Die Vollversion von MASHINA installierst du auf deinem eigenen Server.",
       "star": "Stern auf GitHub vergeben",
       "importGuide": "CSV aus LubeLogger importieren",
       "guideTitle": "Autokosten, Wartung und Kraftstoffverbrauch",
@@ -601,8 +603,8 @@
         ]
       },
       "telegram": {
-        "title": "MASHINA ohne Installation in Telegram ausprobieren",
-        "description": "Buche eine Autowäsche für den Volvo XC60 und prüfe im Vergleich mit dem Porsche 911, wie sich die Ausgaben in der Demogarage ändern.",
+        "title": "So nutzt du die MASHINA-Demo in Telegram",
+        "description": "Öffne die Demogarage ohne Installation. Trage eine Autowäsche für den Volvo XC60 ein und vergleiche seine Kosten mit denen des Porsche 911.",
         "sections": [
           {
             "heading": "Die Demogarage öffnen",
@@ -625,9 +627,10 @@
             ]
           },
           {
-            "heading": "Die Demo zurücksetzen oder MASHINA installieren",
+            "heading": "Die Demo zurücksetzen oder ein eigenes Fahrzeuglogbuch führen",
             "paragraphs": [
-              "Tippe auf „Reset“ und bestätige mit „Reset demo“. Damit löschst du alle deine Änderungen und setzt beide Demoautos auf den Ausgangsstand zurück. Über „Install“ gelangst du zur Installationsanleitung für die Vollversion. Die Mini-App hat keine Verbindung zu deiner eigenen MASHINA-Datenbank."
+              "Tippe auf „Reset“ und bestätige mit „Reset demo“. Damit löschst du alle deine Änderungen und setzt beide Demoautos auf den Ausgangsstand zurück.",
+              "Für dein eigenes Fahrzeuglogbuch tippst du auf „Install“. Die Anleitung zeigt dir, wie du MASHINA auf deinem Server einrichtest. Die Telegram-Demo hat keinen Zugriff auf deine Datenbank und überträgt keine Einträge dorthin."
             ]
           }
         ]
@@ -666,10 +669,10 @@
       "articles": "Guides",
       "languages": "Choisir la langue",
       "skip": "Aller au contenu",
-      "install": "Installer MASHINA",
+      "install": "Installer sur votre serveur",
       "tryDemo": "Simuler un plein",
-      "tryTelegram": "Essayer dans Telegram",
-      "telegramNote": "Le garage de démonstration est disponible en anglais et en russe. Utilisez uniquement des données fictives.",
+      "tryTelegram": "Ouvrir la démo dans Telegram",
+      "telegramNote": "La démo utilise des données fictives et propose une interface en anglais ou en russe. Vous installez la version complète de MASHINA sur votre propre serveur.",
       "star": "Mettre une étoile sur GitHub",
       "importGuide": "Importer un CSV de LubeLogger",
       "guideTitle": "Budget auto, entretien et consommation",
@@ -821,13 +824,13 @@
         ]
       },
       "telegram": {
-        "title": "Comment essayer MASHINA dans Telegram sans l’installer",
-        "description": "Enregistrez un lavage pour le Volvo XC60 et comparez l’évolution de ses dépenses avec celles de la Porsche 911 dans le garage de démonstration.",
+        "title": "Comment utiliser la démo de MASHINA dans Telegram",
+        "description": "Ouvrez le garage de démonstration sans rien installer. Enregistrez un lavage pour le Volvo XC60 et comparez ses dépenses avec celles de la Porsche 911.",
         "sections": [
           {
             "heading": "Ouvrir le garage de démonstration",
             "paragraphs": [
-              "Ouvrez @mashinademobot dans Telegram. Si la conversation s’affiche, appuyez sur « Démarrer », puis sur « Open demo garage ». Vous pouvez essayer MASHINA sans créer de compte supplémentaire. La mini-application est disponible en anglais et en russe. Le bouton EN ou RU en haut de l’écran permet de changer de langue.",
+              "Ouvrez @mashinademobot dans Telegram. Si la conversation s’affiche, appuyez sur « Démarrer », puis sur « Open demo garage ». La démo ne nécessite aucun compte MASHINA. La mini-application est disponible en anglais et en russe. Le bouton EN ou RU en haut de l’écran permet de changer de langue.",
               "Les deux véhicules ont déjà un historique fictif. Utilisez uniquement des données inventées pour cet essai. Telegram enregistre les modifications séparément pour chaque compte. Si vous partagez le lien, la personne qui le reçoit ouvre son propre garage."
             ]
           },
@@ -845,9 +848,10 @@
             ]
           },
           {
-            "heading": "Réinitialiser la démo ou installer MASHINA",
+            "heading": "Réinitialiser la démo ou créer votre carnet de bord",
             "paragraphs": [
-              "Appuyez sur « Reset » et confirmez avec « Reset demo ». Toutes vos modifications sont effacées et les deux véhicules retrouvent leur historique initial. Pour suivre votre propre véhicule, ouvrez le guide d’installation de la version complète avec « Install ». La démo n’a aucun accès à votre base de données MASHINA."
+              "Appuyez sur « Reset » et confirmez avec « Reset demo ». Toutes vos modifications sont effacées et les deux véhicules retrouvent leur historique initial.",
+              "Pour tenir le carnet de bord de votre voiture, appuyez sur « Install ». Le guide vous explique comment installer MASHINA sur votre serveur. La démo dans Telegram ne peut ni accéder à votre base de données ni y transférer vos essais."
             ]
           }
         ]
@@ -886,10 +890,10 @@
       "articles": "Guías",
       "languages": "Elegir idioma",
       "skip": "Ir al contenido",
-      "install": "Instalar MASHINA",
+      "install": "Instalar en tu propio servidor",
       "tryDemo": "Simular una carga de combustible",
-      "tryTelegram": "Probar en Telegram",
-      "telegramNote": "El garaje de prueba está disponible en inglés y ruso. Usa solo datos ficticios.",
+      "tryTelegram": "Abrir la demo en Telegram",
+      "telegramNote": "La demo usa datos ficticios y está disponible en inglés y ruso. La versión completa de MASHINA se instala en tu propio servidor.",
       "star": "Dar una estrella en GitHub",
       "importGuide": "Importar un CSV de LubeLogger",
       "guideTitle": "Gastos del auto, mantenimiento y consumo",
@@ -1041,8 +1045,8 @@
         ]
       },
       "telegram": {
-        "title": "Cómo probar MASHINA en Telegram sin instalarla",
-        "description": "Registra un lavado del Volvo XC60 y compara sus gastos con los del Porsche 911 en el garaje de prueba.",
+        "title": "Cómo usar la demo de MASHINA en Telegram",
+        "description": "Abre el garaje de prueba sin instalar nada. Registra un lavado del Volvo XC60 y compara sus gastos con los del Porsche 911.",
         "sections": [
           {
             "heading": "Abre el garaje de prueba",
@@ -1065,9 +1069,10 @@
             ]
           },
           {
-            "heading": "Restablece la demo o instala MASHINA",
+            "heading": "Restablece la demo o empieza a registrar los gastos de tu coche",
             "paragraphs": [
-              "Pulsa «Reset» y confirma con «Reset demo». Se borrarán todos tus cambios y ambos coches recuperarán su historial inicial. Para llevar el registro de tu vehículo, pulsa «Install» y consulta la guía de instalación de la versión completa. La demo no se conecta a tu base de datos de MASHINA."
+              "Pulsa «Reset» y confirma con «Reset demo». Se borrarán todos tus cambios y ambos coches recuperarán su historial inicial.",
+              "Para llevar el historial de tu coche, pulsa «Install». La guía explica cómo instalar MASHINA en tu servidor. La demo de Telegram no tiene acceso a tu base de datos ni transfiere los registros de prueba."
             ]
           }
         ]
@@ -1106,10 +1111,10 @@
       "articles": "गाइड",
       "languages": "भाषा चुनें",
       "skip": "सामग्री पर जाएँ",
-      "install": "MASHINA इंस्टॉल करें",
+      "install": "अपने सर्वर पर इंस्टॉल करें",
       "tryDemo": "ईंधन भरने की एंट्री आज़माएँ",
-      "tryTelegram": "Telegram पर आज़माएँ",
-      "telegramNote": "डेमो गैराज अंग्रेज़ी और रूसी में उपलब्ध है। इसमें सिर्फ़ काल्पनिक जानकारी डालें।",
+      "tryTelegram": "Telegram में डेमो खोलें",
+      "telegramNote": "अंग्रेज़ी और रूसी में उपलब्ध डेमो में सभी रिकॉर्ड काल्पनिक हैं। MASHINA का पूरा संस्करण अपने सर्वर पर इंस्टॉल करें।",
       "star": "GitHub पर स्टार दें",
       "importGuide": "LubeLogger से CSV इम्पोर्ट करें",
       "guideTitle": "कार का खर्च, सर्विस और माइलेज",
@@ -1261,8 +1266,8 @@
         ]
       },
       "telegram": {
-        "title": "बिना इंस्टॉल किए Telegram में MASHINA कैसे आज़माएँ",
-        "description": "डेमो गैराज में Volvo XC60 की धुलाई का खर्च दर्ज करें। फिर देखें कि उसके कुल खर्च में क्या बदलाव आया और Porsche 911 के खर्च से उसकी तुलना करें।",
+        "title": "Telegram में MASHINA का डेमो कैसे आज़माएँ",
+        "description": "बिना कुछ इंस्टॉल किए डेमो गैराज खोलें। Volvo XC60 की धुलाई का खर्च दर्ज करें और उसके कुल खर्च की तुलना Porsche 911 के खर्च से करें।",
         "sections": [
           {
             "heading": "डेमो गैराज खोलें",
@@ -1285,9 +1290,10 @@
             ]
           },
           {
-            "heading": "डेमो रीसेट करें या MASHINA इंस्टॉल करें",
+            "heading": "डेमो रीसेट करें या अपनी कार का रिकॉर्ड रखना शुरू करें",
             "paragraphs": [
-              "“Reset” पर टैप करें और “Reset demo” से पुष्टि करें। डेमो में आपके सभी बदलाव मिट जाएँगे और दोनों कारों का मूल इतिहास वापस आ जाएगा। अपनी कार का रिकॉर्ड रखने के लिए “Install” पर टैप करें। इससे पूरा संस्करण इंस्टॉल करने की गाइड खुलेगी। डेमो का आपके अपने MASHINA डेटाबेस से कोई कनेक्शन नहीं है।"
+              "“Reset” पर टैप करें और “Reset demo” से पुष्टि करें। डेमो में आपके सभी बदलाव मिट जाएँगे और दोनों कारों का मूल इतिहास वापस आ जाएगा।",
+              "अपनी कार का रिकॉर्ड रखने के लिए “Install” पर टैप करें। गाइड में बताया गया है कि अपने सर्वर पर MASHINA कैसे इंस्टॉल करें। Telegram डेमो की आपके डेटाबेस तक पहुँच नहीं है और डेमो की एंट्रियाँ उसमें नहीं जातीं।"
             ]
           }
         ]
@@ -1326,10 +1332,10 @@
       "articles": "الأدلة",
       "languages": "اختيار اللغة",
       "skip": "انتقل إلى المحتوى",
-      "install": "تثبيت MASHINA",
+      "install": "ثبّت على خادمك الخاص",
       "tryDemo": "جرّب تسجيل تعبئة الوقود",
-      "tryTelegram": "جرّب التطبيق على تيليجرام",
-      "telegramNote": "يتوفر المرآب التجريبي باللغتين الإنجليزية والروسية. استخدم بيانات وهمية فقط.",
+      "tryTelegram": "افتح النسخة التجريبية في تيليجرام",
+      "telegramNote": "تستخدم النسخة التجريبية بيانات وهمية وتتوفر بالإنجليزية والروسية. ثبّت النسخة الكاملة من MASHINA على خادمك الخاص.",
       "star": "امنح المشروع نجمة على GitHub",
       "importGuide": "استيراد ملف CSV من LubeLogger",
       "guideTitle": "تكاليف السيارة وصيانتها واستهلاك الوقود",
@@ -1481,8 +1487,8 @@
         ]
       },
       "telegram": {
-        "title": "كيف تجرّب MASHINA في تيليجرام من دون تثبيته؟",
-        "description": "سجّل تكلفة غسل سيارة Volvo XC60 في المرآب التجريبي، ثم قارن التغيّر في مصاريفها بمصاريف سيارة Porsche 911.",
+        "title": "كيف تستخدم النسخة التجريبية من MASHINA في تيليجرام؟",
+        "description": "افتح المرآب التجريبي من دون تثبيت أي برنامج. سجّل تكلفة غسل سيارة Volvo XC60 ثم قارن مصاريفها بمصاريف سيارة Porsche 911.",
         "sections": [
           {
             "heading": "افتح المرآب التجريبي",
@@ -1505,9 +1511,10 @@
             ]
           },
           {
-            "heading": "أعِد ضبط التجربة أو ثبّت MASHINA",
+            "heading": "أعِد ضبط النسخة التجريبية أو ابدأ سجلّ سيارتك",
             "paragraphs": [
-              "اضغط على «Reset» وأكّد بالضغط على «Reset demo». سيؤدي ذلك إلى حذف جميع تعديلاتك في المرآب التجريبي واستعادة السجلّ الأصلي للسيارتين. لتسجيل مصاريف سيارتك، اضغط على «Install» لفتح دليل تثبيت النسخة الكاملة. لا يتصل التطبيق التجريبي بقاعدة بيانات MASHINA الخاصة بك."
+              "اضغط على «Reset» وأكّد بالضغط على «Reset demo». سيؤدي ذلك إلى حذف جميع تعديلاتك في المرآب التجريبي واستعادة السجلّ الأصلي للسيارتين.",
+              "لتدوين مصاريف سيارتك وصيانتها، اضغط على «Install». يشرح الدليل كيفية تثبيت MASHINA على خادمك. لا يمكن للنسخة التجريبية في تيليجرام الوصول إلى قاعدة بياناتك أو نقل السجلات التجريبية إليها."
             ]
           }
         ]
@@ -1546,10 +1553,10 @@
       "articles": "用车指南",
       "languages": "选择语言",
       "skip": "跳到正文",
-      "install": "安装 MASHINA",
+      "install": "安装到自己的服务器",
       "tryDemo": "试记一次加油",
-      "tryTelegram": "在 Telegram 中试用",
-      "telegramNote": "演示车库支持英语和俄语。请只填写虚构数据。",
+      "tryTelegram": "在 Telegram 中打开演示版",
+      "telegramNote": "演示版使用虚构数据，支持英语和俄语。请将 MASHINA 完整版安装到自己的服务器上。",
       "star": "在 GitHub 上点星",
       "importGuide": "导入 LubeLogger 的 CSV 文件",
       "guideTitle": "用车成本、保养与油耗指南",
@@ -1701,8 +1708,8 @@
         ]
       },
       "telegram": {
-        "title": "如何在 Telegram 里免安装试用 MASHINA",
-        "description": "在演示车库里给 Volvo XC60 记一笔洗车费，看看总支出如何变化，再与 Porsche 911 的支出对比。",
+        "title": "如何在 Telegram 中体验 MASHINA 演示版",
+        "description": "无需安装即可打开演示车库。给 Volvo XC60 记一笔洗车费，看看总支出如何变化，再与 Porsche 911 的支出对比。",
         "sections": [
           {
             "heading": "打开演示车库",
@@ -1725,9 +1732,10 @@
             ]
           },
           {
-            "heading": "重置演示车库或安装 MASHINA",
+            "heading": "重置演示车库或开始记录自己的用车情况",
             "paragraphs": [
-              "点按“Reset”，再点按“Reset demo”确认。演示车库中的所有改动都会被清除，两辆车将恢复到初始状态。如果想记录自己车辆的开销，点按“Install”即可查看完整版安装指南。演示版不会连接到你自己的 MASHINA 数据库。"
+              "点按“Reset”，再点按“Reset demo”确认。演示车库中的所有改动都会被清除，两辆车将恢复到初始状态。",
+              "要记录自己车辆的开销和保养情况，请点按“Install”，查看如何在自己的服务器上安装 MASHINA。Telegram 演示版无法访问你的数据库，也不会将演示记录导入其中。"
             ]
           }
         ]

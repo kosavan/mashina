@@ -47,8 +47,11 @@ test("personal layout, search and system map on a narrow phone", async ({
 test("widget deep link opens one form, voice suggestions require review", async ({
   page,
 }) => {
+  // A widget launches a fresh WebView. A same-document hash change followed
+  // immediately by reload could consume the link before the new page opened.
+  await page.goto("about:blank");
   await page.goto("/#fuel");
-  await page.reload();
+  await expect(page.getByRole("dialog")).toHaveCount(1);
   await page.locator(".voice-entry summary").click();
   await page
     .locator(".voice-entry input")
@@ -60,6 +63,9 @@ test("widget deep link opens one form, voice suggestions require review", async 
   await expect(page.locator('input[name="odometer"]')).toHaveValue("84520");
   await expect(page.locator('input[name="station"]')).toHaveValue("Север");
   expect(new URL(page.url()).hash).toBe("");
+  await page.reload();
+  await expect(page.locator(".vehicle-card").first()).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 test("energy comparison uses explicit assumptions", async ({ page }) => {
   await page

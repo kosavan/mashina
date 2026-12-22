@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>English</strong> · <a href="README.ru.md">Russian</a> · <a href="README.de.md">Deutsch</a>
+  <strong>English</strong> · <a href="README.ru.md">Russian</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.zh.md">简体中文</a>
 </p>
 
 [![MASHINA — a self-hosted car logbook with offline entry. The garage shown uses fictional demo data.](docs/assets/en/mashina-overview.png)](https://kosavan.github.io/mashina/)
@@ -16,7 +16,7 @@
   The demo uses fictional data and runs separately from your server.
 </p>
 
-[1.22.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
+[1.22.1](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
 
 ## A record for every car
 

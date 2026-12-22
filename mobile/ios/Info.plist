@@ -27,8 +27,8 @@
             <dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict>
         </dict>
     </dict>
-    <key>NSCameraUsageDescription</key><string>Attach a photo to a MASHINA record.</string>
-    <key>NSPhotoLibraryUsageDescription</key><string>Attach a photo to a MASHINA record.</string>
+    <key>NSCameraUsageDescription</key><string>Take a photo to attach to a MASHINA entry.</string>
+    <key>NSPhotoLibraryUsageDescription</key><string>Select a photo to attach to a MASHINA entry.</string>
     <key>UIAppFonts</key>
     <array>
         <string>Onest410.ttf</string>

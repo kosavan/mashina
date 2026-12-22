@@ -1,5 +1,23 @@
 import { expect, test } from "vitest";
 import { spokenFields } from "./VoiceEntry";
+import { localeInfo, setLocale, type Locale } from "./i18n";
+import { distanceShort, volumeShort } from "./utils";
+
+test("the localized metric example yields the same suggestions in every language", async () => {
+  try {
+    for (const locale of Object.keys(localeInfo) as Locale[]) {
+      await setLocale(locale);
+      const example = `42 ${volumeShort("l")}, 2800 RUB, 84520 ${distanceShort("km")}`;
+      expect(spokenFields(example, "fuel", "RUB"), locale).toEqual({
+        liters: "42",
+        amount: "2800",
+        odometer: "84520",
+      });
+    }
+  } finally {
+    await setLocale("ru");
+  }
+});
 test("voice suggests only explicit measurements", () => {
   expect(
     spokenFields(

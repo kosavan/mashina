@@ -39,6 +39,15 @@ try {
 }
 export const getLocale = () => language;
 export const intlLocale = () => localeInfo[language].intl;
+// Push notifications may arrive after all tabs have closed. Send only the locale.
+export function updateWorkerLanguage() {
+  if (import.meta.env.PROD && typeof navigator !== "undefined") {
+    navigator.serviceWorker?.controller?.postMessage({
+      type: "mashina-locale",
+      locale: language,
+    });
+  }
+}
 export async function setLocale(value: Locale) {
   const request = ++localeRequest;
   if (value !== "ru" && !catalogs[value]) {
@@ -55,6 +64,25 @@ export async function setLocale(value: Locale) {
     document.documentElement.lang = value;
     document.documentElement.dir = value === "ar" ? "rtl" : "ltr";
     document.title = "MASHINA — " + localeInfo[value].title;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute(
+        "content",
+        tr(
+          "MASHINA — ваш персональный цифровой гараж. История, обслуживание и расходы под вашим контролем.",
+        ),
+      );
+    if (import.meta.env.PROD) {
+      document
+        .querySelector('link[rel="manifest"]')
+        ?.setAttribute(
+          "href",
+          value === "ru"
+            ? "/manifest.webmanifest"
+            : `/manifest.${value}.webmanifest`,
+        );
+    }
+    updateWorkerLanguage();
   }
   listeners.forEach((listener) => listener());
 }
@@ -88,10 +116,12 @@ const patterns = Object.keys(english)
   });
 export function tr(key: string, values: readonly unknown[] = []): string {
   const messages = language === "ru" ? {} : (catalogs[language] ?? {});
-  let text = language === "ru" ? key : messages[key];
+  const lookup = (id: string) =>
+    Object.hasOwn(messages, id) ? messages[id] : undefined;
+  let text = language === "ru" ? key : lookup(key);
   if (text === undefined) {
     const normalized = key.replace(/\s+/g, " ").trim();
-    if (messages[normalized])
+    if (lookup(normalized))
       text =
         (key.match(/^\s*/)?.[0] ?? "") +
         messages[normalized] +
@@ -103,7 +133,7 @@ export function tr(key: string, values: readonly unknown[] = []): string {
       if (match) {
         const parameters: string[] = [];
         pattern.indices.forEach((index, i) => {
-          parameters[index] = messages[match[i + 1]] ?? match[i + 1];
+          parameters[index] = lookup(match[i + 1]) ?? match[i + 1];
         });
         return (messages[pattern.key] ?? pattern.key).replace(
           /\{(\d+)\}/g,

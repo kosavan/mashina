@@ -63,7 +63,7 @@ export default function Notifications() {
     null,
   );
   const [current, setCurrent] = useState("");
-  const [deviceLabel, setDeviceLabel] = useState(tr("Это устройство"));
+  const [deviceLabel, setDeviceLabel] = useState<string>();
   const supported =
     typeof PushManager !== "undefined" &&
     "Notification" in window &&
@@ -235,7 +235,7 @@ export default function Notifications() {
                               {tr("Название устройства")}
                               <input
                                 maxLength={60}
-                                value={deviceLabel}
+                                value={deviceLabel ?? tr("Это устройство")}
                                 onChange={(event) =>
                                   setDeviceLabel(event.target.value)
                                 }
@@ -302,7 +302,8 @@ export default function Notifications() {
                                       method: "POST",
                                       body: JSON.stringify({
                                         ...subscription.toJSON(),
-                                        label: deviceLabel,
+                                        label:
+                                          deviceLabel ?? tr("Это устройство"),
                                       }),
                                     },
                                     session.csrf,
@@ -470,7 +471,7 @@ export default function Notifications() {
                             </small>
                           </div>
                           <p>
-                            {states[item.state] || tr("Неизвестное состояние")}
+                            {tr(states[item.state] || "Неизвестное состояние")}
                           </p>
                           {item.error_code === "expired" && (
                             <small>

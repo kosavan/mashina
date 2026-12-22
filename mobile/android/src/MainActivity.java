@@ -142,7 +142,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(16), 0, dp(8), 0);
+        bar.setPaddingRelative(dp(16), 0, dp(8), 0);
         TextView title = new TextView(this);
         title.setText(R.string.app_name);
         title.setTextColor(getColor(R.color.paper));
@@ -251,6 +251,7 @@ public final class MainActivity extends Activity {
         EditText address = new EditText(this);
         address.setSingleLine(true);
         address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        address.setTextDirection(View.TEXT_DIRECTION_LTR);
         address.setTypeface(getResources().getFont(R.font.onest));
         address.setHint("192.168.1.20:8000");
         address.setText(server);

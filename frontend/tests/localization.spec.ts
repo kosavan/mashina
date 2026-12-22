@@ -30,7 +30,7 @@ async function untranslated(page: import("@playwright/test").Page) {
 test("English demo covers navigation and language preference survives reload", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Имя пользователя", { exact: true }).fill("draft-owner");
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await expect(page.getByLabel("Username", { exact: true })).toHaveValue("draft-owner");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.getByRole("button", { name: "Explore the demo garage" }).click();
@@ -52,19 +52,19 @@ test("English demo covers navigation and language preference survives reload", a
     issues[name] = await untranslated(page);
   }
   expect(Object.fromEntries(Object.entries(issues).filter(([, values]) => values.length))).toEqual({});
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("ru");
+  await page.locator(".language-picker select").selectOption("ru");
   await expect(page.getByRole("heading", { name: "Настройки", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await page.locator(".sidebar").getByRole("button", { name: "Настройки", exact: true }).click();
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
 });
 
 test("English mobile expense keeps user text and syncs once after offline reload", async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await page.getByRole("button", { name: "Explore the demo garage" }).click();
   await expect(page.getByRole("heading", { name: "My garage", exact: true })).toBeVisible();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -116,7 +116,7 @@ test("real account locale changes offline, persists after sync and preserves veh
   // The administrator must retain access to backups in either language.
   await expect(page.getByRole("button", { name: "Скачать полный архив", exact: true })).toBeVisible();
   await context.setOffline(true);
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -128,7 +128,7 @@ test("real account locale changes offline, persists after sync and preserves veh
   await expect(page.getByRole("heading", { name: "История", exact: true }).first()).toBeVisible();
   await page.locator(".sidebar").getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("button", { name: "Download full backup", exact: true })).toBeVisible();
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("ru");
+  await page.locator(".language-picker select").selectOption("ru");
   await expect.poll(async () => (await (await page.request.get("/api/v1/state")).json()).settings.locale).toBe("ru");
   // Deterministically reconnect while the old offline sync request is still failing.
   // The online trigger must be serialized rather than silently discarded.
@@ -142,14 +142,14 @@ test("real account locale changes offline, persists after sync and preserves veh
     await held;
     await route.abort("internetdisconnected");
   }, { times: 1 });
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
   await requested;
   await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   release();
   await expect.poll(async () => (await (await page.request.get("/api/v1/state")).json()).settings.locale).toBe("en");
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("ru");
+  await page.locator(".language-picker select").selectOption("ru");
   await expect.poll(async () => (await (await page.request.get("/api/v1/state")).json()).settings.locale).toBe("ru");
 });
 
@@ -157,7 +157,7 @@ test("previously unvisited settings and analytics modules open offline", async (
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await page.getByRole("button", { name: "Explore the demo garage" }).click();
   await expect(page.getByRole("heading", { name: "My garage", exact: true })).toBeVisible();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -166,7 +166,7 @@ test("previously unvisited settings and analytics modules open offline", async (
   await context.setOffline(true);
   await page.locator(".sidebar").getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("ru");
+  await page.locator(".language-picker select").selectOption("ru");
   await expect(page.getByRole("heading", { name: "Настройки", exact: true })).toBeVisible();
   await page.locator(".sidebar").getByRole("button", { name: "Аналитика", exact: true }).click();
   await expect(page.locator(".page-heading")).toBeVisible();
@@ -177,7 +177,7 @@ for (const locale of ["en", "ru"] as const) {
   test(`localized README screenshots use one car (${locale})`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/");
-    await page.getByLabel("Язык / Language", { exact: true }).selectOption(locale);
+    await page.locator(".language-picker select").selectOption(locale);
     await page.getByRole("button", { name: locale === "en" ? "Explore the demo garage" : "Посмотреть демогараж" }).click();
     await expect(page.getByRole("heading", { name: locale === "en" ? "My garage" : "Мой гараж", exact: true })).toBeVisible();
     await page.screenshot({ path: `../.cache/screenshots/garage-${locale}.png`, fullPage: true });

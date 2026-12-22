@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.storage import Denied, dumps
 from backend.notification_transport import validate_subscription
+from backend.output_locale import translate, user_locale
 
 
 def digest(value):
@@ -91,7 +92,7 @@ class PushInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     endpoint: str = Field(max_length=4096)
     keys: PushKeys
-    label: str = Field(default="Это устройство", max_length=60)
+    label: str = Field(default="", max_length=60)
     expirationTime: int | None = None
 
 
@@ -169,6 +170,7 @@ def install_notifications(app, session, throttle):
         throttle(request, "push-subscribe", 30)
         info = validate_subscription(body.model_dump())
         actor, store = s["user_id"], s["store"]
+        label = body.label.strip() or translate("Это устройство", user_locale(store, actor))
         with store.transaction() as c:
             if not c.exec_driver_sql(
                 "SELECT public_key FROM notification_identity WHERE id=1"
@@ -196,7 +198,7 @@ def install_notifications(app, session, throttle):
                     actor,
                     digest(body.endpoint),
                     dumps(info),
-                    body.label.strip() or "Это устройство",
+                    label,
                     int(time.time()),
                 ),
             )

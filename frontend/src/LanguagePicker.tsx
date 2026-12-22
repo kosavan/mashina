@@ -20,7 +20,7 @@ export function LanguagePicker({
     <label className="language-picker">
       <span>{tr("Язык приложения")}</span>
       <select
-        aria-label="Язык / Language"
+        aria-label={tr("Язык / Language")}
         value={getLocale()}
         disabled={loading}
         onChange={async (event) => {

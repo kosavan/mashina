@@ -2,11 +2,13 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
-## Release 1.22.0
+## Release 1.22.1
 
-Sync available devices. Keep a verified full backup, the private configuration and your current image together. Once the tag is available in [Releases](https://github.com/kosavan/mashina/releases), use `TARGET_TAG=v1.22.0` in the steps below. Update the server and web client together. Schema 007 is unchanged from 1.21.0.
+Sync available devices. Keep a verified full backup, the private configuration and your current image together. Once the tag is available in [Releases](https://github.com/kosavan/mashina/releases), use `TARGET_TAG=v1.22.1` in the steps below. Update the server and web client together. Schema 007 is unchanged from 1.22.0. The updated image and standalone package include the fonts and text shaping dependencies for multilingual reports. Use the new package and its lockfile together.
 
-Verify that `/api/v1/health` reports version 1.22.0 and schema 007. Reopen the app online to refresh the offline shell and fonts. Check history, photos and queued edits. Preserve browser storage and drafts. For rollback, stop writes, preserve new entries separately and restore the previous image with its matching archive and settings.
+If you use Home Assistant, update the custom integration separately in HACS or replace the component folder from the release ZIP, then restart Home Assistant. Check the existing six sensors per car. Their unique IDs are unchanged. Keep your original configuration and previous component for rollback.
+
+Verify that `/api/v1/health` reports version 1.22.1 and schema 007. Reopen the app online to refresh the offline shell and fonts. Check history, photos and queued edits. Preserve browser storage and drafts. For rollback, stop writes, preserve new entries separately and restore the previous image with its matching archive and settings.
 
 ## Release 1.21.0
 

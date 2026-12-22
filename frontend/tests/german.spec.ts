@@ -19,7 +19,7 @@ async function noRussian(page: Page) {
 test("German demo covers navigation, forms, body map and language switching", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Имя пользователя", { exact: true }).fill("draft-owner");
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("de");
+  await page.locator(".language-picker select").selectOption("de");
   await expect(page.getByLabel("Benutzername", { exact: true })).toHaveValue("draft-owner");
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page).toHaveTitle("MASHINA — deine digitale Garage");
@@ -38,17 +38,21 @@ test("German demo covers navigation, forms, body map and language switching", as
   await page.getByRole("button", { name: "Volvo XC60 öffnen", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Karosserie und Schäden", exact: true })).toBeVisible();
   expect(await noRussian(page)).toEqual([]);
+  await page.locator(".event-main").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await noRussian(page)).toEqual([]);
+  await page.getByRole("button", { name: "Schließen", exact: true }).click();
   for (const name of ["Meine Garage", "Verlauf", "Kraftstoff", "Wartung", "Reifen", "Auswertung", "Dokumente", "Erinnerungen", "Einstellungen"]) {
     await page.locator(".sidebar").getByRole("button", { name, exact: true }).click();
     await expect(page.locator(".page-heading")).toBeVisible();
     expect(await noRussian(page)).toEqual([]);
   }
   await expect(page.getByText("Deutsch · ₽ · km · l", { exact: true })).toBeVisible();
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("ru");
+  await page.locator(".language-picker select").selectOption("ru");
   await expect(page.getByRole("heading", { name: "Настройки", exact: true })).toBeVisible();
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("de");
+  await page.locator(".language-picker select").selectOption("de");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
 });
@@ -56,7 +60,7 @@ test("German demo covers navigation, forms, body map and language switching", as
 test("German 360px offline expense survives reload and syncs exactly once", async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("de");
+  await page.locator(".language-picker select").selectOption("de");
   await page.getByRole("button", { name: "Demo-Garage erkunden" }).click();
   await expect(page.getByRole("heading", { name: "Meine Garage", exact: true })).toBeVisible();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -84,7 +88,7 @@ test("German setup and offline account preference preserve records and other set
   const required = (await (await page.request.get("/api/v1/setup")).json()).required;
   if (required) {
     await page.goto("/");
-    await page.getByLabel("Язык / Language", { exact: true }).selectOption("de");
+    await page.locator(".language-picker select").selectOption("de");
     await page.getByLabel("Benutzername", { exact: true }).fill("browser-owner");
     await page.getByLabel("Passwort", { exact: true }).fill("browser-test-password");
     await page.getByLabel(/^Einmaliger Einrichtungscode/).fill("browser-test-bootstrap-only");
@@ -106,7 +110,7 @@ test("German setup and offline account preference preserve records and other set
   await page.reload();
   await page.locator(".sidebar").getByRole("button", { name: "Настройки", exact: true }).click();
   await context.setOffline(true);
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("de");
+  await page.locator(".language-picker select").selectOption("de");
   await expect(page.getByRole("heading", { name: "Einstellungen", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Vollständige Sicherung herunterladen", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Design wechseln", exact: true }).click();

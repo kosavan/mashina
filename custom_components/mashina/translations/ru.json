@@ -23,5 +23,27 @@
       "already_configured": "Сервер уже подключён",
       "reauth_successful": "Ключ обновлён"
     }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "Пробег"
+      },
+      "next_service": {
+        "name": "Следующее ТО"
+      },
+      "remaining_km": {
+        "name": "Расстояние до ТО"
+      },
+      "remaining_days": {
+        "name": "Дней до ТО"
+      },
+      "overdue": {
+        "name": "Просроченные работы"
+      },
+      "last_fill": {
+        "name": "Последняя заправка"
+      }
+    }
   }
 }

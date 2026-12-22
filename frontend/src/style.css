@@ -3026,7 +3026,7 @@ input[type="checkbox"] {
   }
   .vehicle-more {
     opacity: 1;
-    right: 54px;
+    inset-inline-end: 54px;
     top: 18px;
     bottom: auto;
     width: 31px;
@@ -3319,7 +3319,7 @@ input[type="checkbox"] {
   }
   .vehicle-more {
     top: 18px;
-    right: 54px;
+    inset-inline-end: 54px;
     bottom: auto;
   }
   .dashboard-bottom {

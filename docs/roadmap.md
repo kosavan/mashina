@@ -2,6 +2,12 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## 1.22.1 · Eight languages
+
+Thanks to [@lejacobdev](https://github.com/lejacobdev) for the [German Home Assistant setup translation](https://github.com/kosavan/mashina/pull/62). This update covers setup, reauthentication and six sensor names per vehicle in all [eight languages](languages.md). It also adds translations for reports, readable CSV, reminders, calendar entries, the PWA, native clients, command-line tools and [the website](https://kosavan.github.io/mashina/).
+
+Schema 007, vehicle data, Home Assistant unique IDs and offline queues stay compatible. [Release files for 1.22.1](https://github.com/kosavan/mashina/releases/tag/v1.22.1) are published after checks pass on the release commit. Physical device and live HACS installation checks remain open.
+
 ## Self-hosting and the Telegram demo
 
 The website and GitHub introductions link to the [full logbook for your own server](container-image.md). You can use MASHINA without Telegram.
@@ -18,7 +24,7 @@ Schema 007 is unchanged. The [validation notes](release-validation-1.22.md) cove
 
 Implemented [quick entry and drafts, a personal garage, vehicle systems, cost scenarios, highlights and navigation improvements](everyday.md). Voice entry uses keyboard dictation. The diagram matches tags and keywords. Android adds a widget, incoming shares and a local lock. [Release 1.21.0](https://github.com/kosavan/mashina/releases/tag/v1.21.0) passed [checks on commit 8744df3](https://github.com/kosavan/mashina/actions/runs/50075433925), including container restore. The APK signing certificate matches 1.20.0. Native features still need physical device validation.
 
-Last reviewed: **2026-12-21**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-22**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 
 ## 1.20.0 — Integrations and migration
@@ -32,7 +38,7 @@ validation and future work are separate. Dates are not delivery promises.
 
 - The website provides [vehicle guides in eight languages](https://kosavan.github.io/mashina/guides/en/index.html) for fuel consumption, service schedules, logbook templates, ownership costs, tire pressure and self-hosted alternatives.
 
-- The project website includes a [vehicle logbook guide](https://kosavan.github.io/mashina/#vehicle-logbook-guide) in English and Russian.
+- The project website includes a [vehicle logbook guide](https://kosavan.github.io/mashina/#vehicle-logbook-guide) in all eight languages.
 - The website includes a [running-cost example](https://kosavan.github.io/mashina/car-cost.html) and a [mobile fill-up demo](https://kosavan.github.io/mashina/#fill-up-demo) using fictional data.
 - MASHINA 1.13.0 was submitted to Self-Host Weekly and [ZimaOS App Store](https://github.com/IceWhaleTech/CasaOS-AppStore/pull/1177). Listings depend on review by each publisher. A Runtipi community-store package is being evaluated.
 
@@ -143,7 +149,7 @@ Accepted [community request #20](https://github.com/kosavan/mashina/issues/20): 
 | Ownership tools | Sharing, budgets, regular costs, reviewed CSV, sale PDF | Explicit scope and disclosure |
 | OCR 1.5 | Receipts, invoices, dashboard photos, arbitrary screenshots | Local text OCR, selected PDF page, human review |
 | Optional integrations | Scoped REST, read-only MCP, notifications, opt-in map | Device/external delivery checks remain open |
-| UI | Eight-language setup/settings (RU/EN/DE/ZH/HI/ES/AR/FR), themes, isolated demo; EN/RU screenshots | PDF/export/notification localization is incomplete |
+| UI | Eight-language setup/settings (RU/EN/DE/ZH/HI/ES/AR/FR), themes, isolated demo; EN/RU screenshots | Further device and language testing |
 
 ## Maintenance 1.5.1
 
@@ -251,7 +257,7 @@ Optional local-only vision models may be evaluated later against CPU/RAM budgets
 
 ## Remaining product work
 
-1. Localize PDF/export content and notification payloads; then add more UI languages.
+1. Review language feedback and evaluate additional interface languages.
 2. Natural-language history search, optional expense-entry Telegram bot and OBD-II component.
 3. Passkeys and additional sign-in methods.
 4. Continue device/accessibility/performance and backup/restore verification alongside every slice.

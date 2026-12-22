@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Server</string>
+    <string name="connect">Verbinden</string>
+    <string name="connect_title">Mit MASHINA verbinden</string>
+    <string name="connect_help">Gib die lokale IP-Adresse oder den HTTPS-Link deines MASHINA-Servers ein. Lokale HTTP-Verbindungen sind unverschlüsselt.</string>
+    <string name="connecting">Server wird geprüft…</string>
+    <string name="bad_address">Gib eine private IPv4-Adresse oder einen HTTPS-Link ohne Pfad und Zugangsdaten ein.</string>
+    <string name="server_failed">MASHINA konnte nicht überprüft werden. Prüfe Adresse, Port und Netzwerkverbindung.</string>
+    <string name="server_tls_failed">Keine HTTPS-Verbindung möglich. Prüfe das Serverzertifikat und die vertrauenswürdige Zertifizierungsstelle in den Android-Einstellungen.</string>
+    <string name="page_failed">MASHINA konnte nicht geöffnet werden. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="loading">MASHINA wird geöffnet…</string>
+    <string name="download_unavailable">Öffne deinen Server im Browser, um diese Datei herunterzuladen.</string>
+    <string name="download_saved">Datei gespeichert.</string>
+    <string name="download_failed">Datei konnte nicht gespeichert werden. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="no_picker">Keine Dateiauswahl verfügbar.</string>
+    <string name="fuel">Tanken</string>
+    <string name="expense">Ausgabe</string>
+    <string name="odometer">Kilometer</string>
+    <string name="shared">Die geteilte Datei an diesen Eintrag auf %1$s anhängen?</string>
+    <string name="choose_other">Andere Datei</string>
+    <string name="protect">Schutz</string>
+    <string name="unlock">MASHINA entsperren</string>
+    <string name="lock_help">Beim Zurückkehren zur App per Biometrie oder Gerätecode entsperren?</string>
+</resources>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mic } from "lucide-react";
-import { tr, getLocale } from "./i18n";
+import { tr } from "./i18n";
+import { distanceShort, volumeShort } from "./utils";
 import type { OcrFields } from "./OcrReview";
 
 type Suggestions = OcrFields & { station?: string };
@@ -41,7 +42,7 @@ export function spokenFields(
       /(?:сумма|итого|amount|total|betrag|precio|金额|राशि|المبلغ)\s*[:=]?\s*(\d+(?:\.\d{1,2})?)(?![\d.])/u,
     )?.[1];
   const liters = text.match(
-    /(?:^|[^\d.])(\d+(?:\.\d{1,3})?)\s*(?:литр|л(?:\s|,|$)|lit|l\b|升|लीटर|لتر)/u,
+    /(?:^|[^\d.])(\d+(?:\.\d{1,3})?)\s*(?:литр|л(?:\s|,|$)|lit|l\b|升|लीटर|ली(?=\s|,|$)|لتر|ل(?=\s|,|$))/u,
   )?.[1];
   const odo =
     text.match(
@@ -77,9 +78,9 @@ export function VoiceEntry({
   if (!metric) delete fields.odometer;
   if (!litres) delete fields.liters;
   const example = [
-    kind === "fuel" && litres ? "42 L" : "",
+    kind === "fuel" && litres ? "42 " + volumeShort("l") : "",
     kind !== "odometer" ? "2800 " + currency : "",
-    metric ? "84520 km" : "",
+    metric ? "84520 " + distanceShort("km") : "",
   ]
     .filter(Boolean)
     .join(", ");
@@ -98,19 +99,15 @@ export function VoiceEntry({
           maxLength={240}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder={
-            getLocale() === "ru"
-              ? example.replace(" L", " л").replace(" km", " км")
-              : example
-          }
+          placeholder={example}
         />
       </label>
       <output>
         {[
           fields.station,
           fields.amount && fields.amount + " " + currency,
-          fields.liters && fields.liters + " L",
-          fields.odometer && fields.odometer + " km",
+          fields.liters && fields.liters + " " + volumeShort("l"),
+          fields.odometer && fields.odometer + " " + distanceShort("km"),
         ]
           .filter(Boolean)
           .join(" · ")}

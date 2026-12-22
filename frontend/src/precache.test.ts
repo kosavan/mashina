@@ -39,11 +39,28 @@ it("precaches unvisited lazy modules and fonts, versions their content and exclu
       expect(result.status, result.stderr).toBe(0);
       return runInNewContext(
         readFileSync(join(root, "dist/sw.js"), "utf8") +
-          ";({VERSION,PRECACHE})",
+          ";({VERSION,PRECACHE,REMINDERS})",
         { self: { addEventListener() {} } },
       );
     };
     const first = build();
+    for (const locale of ["en", "de", "fr", "es", "hi", "zh", "ar"]) {
+      const path = `/manifest.${locale}.webmanifest`;
+      expect(first.PRECACHE).toContain(path);
+      const manifest = JSON.parse(
+        readFileSync(join(root, "dist", path), "utf8"),
+      );
+      expect(manifest).toMatchObject({
+        id: "/",
+        start_url: "/",
+        scope: "/",
+        lang: locale,
+        short_name: "MASHINA",
+        dir: locale === "ar" ? "rtl" : "ltr",
+      });
+      expect(manifest.name + manifest.description).not.toMatch(/[а-яё]/i);
+      expect(first.REMINDERS[locale]).not.toMatch(/[а-яё]/i);
+    }
     expect(first.PRECACHE).toEqual(
       expect.arrayContaining([
         "/assets/entry.js",

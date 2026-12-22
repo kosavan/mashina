@@ -308,13 +308,6 @@ header nav {
 .tools {
   gap: 22px;
 }
-.switch {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.81rem;
-  min-width: 36px;
-  justify-content: center;
-}
 .github,
 .locale summary {
   gap: 10px;
@@ -416,6 +409,10 @@ footer .wordmark {
     radial-gradient(ellipse 43% 38% at 10% 88%, #23684461, transparent),
     var(--night);
 }
+html:lang(ar, hi) .landing h1 {
+  line-height: 1.35;
+  letter-spacing: normal;
+}
 .home header .wordmark::before {
   background-color: transparent;
   width: 1.22em;
@@ -441,7 +438,7 @@ footer .wordmark {
   margin: 26px 0 22px;
   text-wrap: initial;
 }
-.landing:lang(ru) h1 {
+.landing:lang(ru, de, fr, es, hi) h1 {
   font-size: clamp(1.95rem, 3.68vw, 3.15rem);
 }
 .landing .intro {
@@ -585,7 +582,7 @@ footer .wordmark {
 }
 .paths svg {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   width: 26px;
   stroke: var(--accent);
@@ -595,7 +592,7 @@ footer .wordmark {
   fill: none;
 }
 .paths > div + div svg {
-  left: clamp(20px, 2.7vw, 38px);
+  inset-inline-start: clamp(20px, 2.7vw, 38px);
 }
 .paths h2 {
   font-size: clamp(1.02rem, 1.35vw, 1.17rem);
@@ -1162,13 +1159,13 @@ header,
     padding-block: 8px 2px;
     gap: 2px;
   }
-  .home header nav {
+  .home header > nav {
     order: 1;
     width: 100%;
     justify-content: space-between;
     gap: 6px;
   }
-  .home header nav a,
+  .home header > nav a,
   .github {
     font-size: 0.9rem;
   }
@@ -1183,11 +1180,11 @@ header,
     margin-inline: auto;
   }
   .landing h1,
-  .landing:lang(ru) h1 {
+  .landing:lang(ru, de, fr, es, hi) h1 {
     font-size: clamp(1.86rem, 9.1vw, 3.65rem);
     margin: 18px 0 16px;
   }
-  .landing:lang(ru) h1 {
+  .landing:lang(ru, de, fr, es, hi) h1 {
     font-size: clamp(1.5rem, 7.75vw, 3.15rem);
   }
   .landing .actions {
@@ -1350,7 +1347,7 @@ header,
   .paths > div + div svg,
   .paths svg {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
   }
   .paths a {
     padding-block: 7px;
@@ -1449,6 +1446,11 @@ header,
     margin-inline: auto;
   }
 }
+@media (max-width: 540px) {
+  .home header .github {
+    display: none;
+  }
+}
 @media (max-width: 450px) {
   header {
     gap: 8px;
@@ -1472,7 +1474,7 @@ header,
   .landing .button {
     padding-inline: 1.15em;
   }
-  .home header nav a {
+  .home header > nav a {
     font-size: 0.79rem;
   }
   .instruments {
@@ -1494,7 +1496,7 @@ header,
     padding-inline: 8px;
     gap: 5px;
   }
-  .home header nav a {
+  .home header > nav a {
     font-size: 0.75rem;
   }
 }

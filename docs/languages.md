@@ -2,7 +2,7 @@
 
 English · [Russian](languages.ru.md) · [Deutsch introduction](../README.de.md)
 
-MASHINA 1.8.0 supports **English**, **Deutsch**, **Russian**, **Simplified Chinese**, **Hindi**, **Spanish**, **Arabic** and **French**. Arabic uses right-to-left layout. Russian remains
+MASHINA supports **English**, **Deutsch**, **Russian**, **Simplified Chinese**, **Hindi**, **Spanish**, **Arabic** and **French**. Arabic uses right-to-left layout. Russian remains
 the default. Choose a language before setup/sign-in/demo, or under
 **Settings → App language** (**Einstellungen → App-Sprache** in German).
 
@@ -19,9 +19,16 @@ All eight languages use their own date/number formatting; German uses `de-DE`. N
 IDs, custom categories, names, notes and files do not change. Demo presentation
 never rewrites its stored records or canonical financial categories.
 
-PDF, readable CSV and generic external notifications in 1.9 use the account language
-in RU/EN/DE, with English fallback for other UI languages. User content and machine
-JSON/legacy CSV keys are unchanged. See [output language scope](ocr-results-archives.md).
+From 1.22.1, sale PDFs, readable CSV files, calendar labels and generic external
+notifications support all eight languages. Reports embed local fonts, including
+Arabic, Devanagari and Simplified Chinese. User content and machine JSON/legacy
+CSV keys stay unchanged. See [output languages](ocr-results-archives.md).
+
+The Android and iOS wrappers follow the system or app language. The [Home Assistant
+integration](integrations.md#home-assistant) follows Home Assistant. The standalone
+launcher and admin commands use the system locale and fall back to English.
+Command names, file paths and machine-readable values stay stable.
+
 OCR still uses the bundled Russian/English Tesseract data; changing the interface
 language does not add recognition languages. No runtime translation service is used.
 

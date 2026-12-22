@@ -169,6 +169,40 @@ def test_stdio_modern_and_legacy_discovery_tools_errors_and_redaction():
 
 
 @pytest.mark.parametrize(
+    "language,description,unknown",
+    [
+        ("ru", "Выбранные автомобили", "Неизвестный инструмент"),
+        ("en", "Selected vehicles", "Unknown tool"),
+        ("de", "Ausgewählte Fahrzeuge", "Unbekanntes Werkzeug"),
+        ("es", "Vehículos seleccionados", "Herramienta desconocida"),
+        ("fr", "Véhicules sélectionnés", "Outil inconnu"),
+        ("zh", "所选车辆", "未知工具"),
+        ("ar", "السيارات المحددة", "أداة غير معروفة"),
+        ("hi", "चुने गए वाहन", "अज्ञात टूल"),
+    ],
+)
+def test_adapter_localizes_only_metadata_and_diagnostics(monkeypatch, language, description, unknown):
+    from backend.machine_protocol import Adapter
+
+    class Upstream:
+        async def get(self, path):
+            return [{"name": "Неизвестный инструмент"}]
+
+    monkeypatch.setenv("LC_ALL", language + ".UTF-8")
+    adapter = Adapter(Upstream())
+    messages = []
+    monkeypatch.setattr(adapter, "emit", messages.append)
+    asyncio.run(adapter.handle(1, "tools/list", {"_meta": META}))
+    vehicles = messages[0]["result"]["tools"][0]
+    assert vehicles["name"] == "mashina_vehicles"
+    assert vehicles["description"].startswith(description)
+    asyncio.run(adapter.handle(2, "tools/call", {"_meta": META, "name": "unknown"}))
+    assert messages[1]["error"] == {"code": -32602, "message": unknown}
+    result = asyncio.run(adapter.call({"name": "mashina_vehicles"}))
+    assert result["structuredContent"]["data"] == [{"name": "Неизвестный инструмент"}]
+
+
+@pytest.mark.parametrize(
     "response",
     [
         b"HTTP/1.1 302 Found\r\nLocation: http://invalid.example\r\nContent-Length: 0\r\n\r\n",

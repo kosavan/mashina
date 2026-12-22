@@ -225,7 +225,7 @@ export function CarePanel({
                 {editable && (
                   <Button onClick={() => edit(true)}>{tr("Добавить")}</Button>
                 )}
-                {error && <p role="alert">{error}</p>}
+                {error && <p role="alert">{tr(error)}</p>}
                 {!rows.length && <p className="muted">{tr("Нет данных")}</p>}
                 {group === "fluids" &&
                   fluids.map((f) => (

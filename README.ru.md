@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="README.md">English</a> · <strong>Русский</strong> · <a href="README.de.md">Deutsch</a>
+  <a href="README.md">English</a> · <strong>Русский</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.zh.md">简体中文</a>
 </p>
 
 [![MASHINA — бортжурнал на своём сервере с записью без интернета. На экране вымышленный демогараж.](docs/assets/ru/mashina-overview.png)](https://kosavan.github.io/mashina/ru/)
@@ -16,7 +16,7 @@
   Демо с вымышленными данными не связано с вашим сервером.
 </p>
 
-[1.22.0](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
+[1.22.1](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
 
 ## История каждого автомобиля
 

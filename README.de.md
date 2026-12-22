@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.ru.md">Russisch</a> · <strong>Deutsch</strong>
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <strong>Deutsch</strong> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.zh.md">简体中文</a>
 </p>
 
-[![MASHINA — selbst gehostetes Fahrzeugtagebuch mit Offline-Eingabe. Zu sehen ist die fiktive Demo-Garage.](docs/assets/de/mashina-overview.png)](https://kosavan.github.io/mashina/)
+[![MASHINA — selbst gehostetes Fahrzeugtagebuch mit Offline-Eingabe. Zu sehen ist die fiktive Demo-Garage.](docs/assets/de/mashina-overview.png)](https://kosavan.github.io/mashina/de/)
 
 **MASHINA ist ein quelloffenes Fahrzeugtagebuch für deinen eigenen Server.** Trage Tankvorgänge am Smartphone ein, schlage den letzten Ölwechsel nach und vergleiche die laufenden Kosten deiner Fahrzeuge. Einträge, Fotos und Belege bleiben auf deinem Server. MASHINA funktioniert auch ohne Telegram.
 
@@ -16,7 +16,7 @@
   Die Demo läuft mit fiktiven Daten und ist von deinem Server getrennt.
 </p>
 
-[1.22.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
+[1.22.1](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
 
 ## Für jedes Fahrzeug eine eigene Historie
 
@@ -29,6 +29,12 @@
 | [Am Monatsende](https://kosavan.github.io/mashina/guides/de/car-running-costs.html) | Prüfe Ausgaben, Budgets und wiederkehrende Zahlungen. Kauf und Verkauf werden getrennt erfasst. |
 
 Du kannst Fahrzeuge mit getrennten Eigentümer- und Fahrerrechten teilen, Bank-CSV-Dateien vor dem Import prüfen, Daten als JSON oder CSV exportieren und vollständige Sicherungen erstellen. API und MCP sind optional. [LubeLogger-Import und Home Assistant (EN)](docs/integrations.md)
+
+## Home Assistant
+
+Aktiviere die API und erstelle für die gewünschten Fahrzeuge einen Schlüssel mit Lesezugriff. Füge dieses Repository in HACS als benutzerdefinierte Integration hinzu, installiere sie und starte Home Assistant neu. Gib beim Einrichten von MASHINA die HTTPS-Adresse deines Servers ohne `/api` und den Schlüssel ein. Die Einrichtung und die sechs Sensornamen pro Fahrzeug verwenden die Sprache von Home Assistant. Die eindeutigen IDs bleiben beim Update erhalten.
+
+<a id="installation"></a>
 
 ## Installation mit Docker
 

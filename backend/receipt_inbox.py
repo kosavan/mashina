@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from backend.access import mutation_access, upload_access
 from backend.attachment_media import MAX_FILE, normalize_attachment
 from backend.domain import text
+from backend.output_locale import translate, user_locale
 from backend.storage import dumps
 
 PREFIX = "/api/v1/receipt-inbox/confirm"
@@ -83,5 +84,5 @@ def install_receipt_inbox(app, session):
         content, media = await run_in_threadpool(normalize_attachment, await file.read(MAX_FILE + 1))
         if media != "image/jpeg":
             raise ValueError("Выберите фотографию чека в формате JPEG, PNG или WebP")
-        original_name = text(file.filename, maximum=200) or "Чек"
+        original_name = text(file.filename, maximum=200) or translate("Чек", user_locale(store, owner))
         return await run_in_threadpool(_save_receipt, store, owner, operation, content, original_name)

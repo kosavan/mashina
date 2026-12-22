@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">الخادم</string>
+    <string name="connect">اتصال</string>
+    <string name="connect_title">الاتصال بمنصة MASHINA</string>
+    <string name="connect_help">أدخل عنوان IP المحلي أو رابط HTTPS لخادم MASHINA. اتصالات HTTP المحلية غير مشفّرة.</string>
+    <string name="connecting">جارٍ التحقق من الخادم…</string>
+    <string name="bad_address">أدخل عنوان IPv4 خاصًا أو رابط HTTPS من دون مسار أو بيانات تسجيل الدخول.</string>
+    <string name="server_failed">تعذّر التحقق من MASHINA. تحقق من العنوان والمنفذ والاتصال بالشبكة.</string>
+    <string name="server_tls_failed">تعذّر إنشاء اتصال HTTPS. تحقق من شهادة الخادم وجهة إصدار الشهادات الموثوق بها في إعدادات Android.</string>
+    <string name="page_failed">تعذّر فتح MASHINA. تحقق من الاتصال وحاول مجددًا.</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="loading">جارٍ فتح MASHINA…</string>
+    <string name="download_unavailable">افتح الخادم في متصفح لتنزيل هذا الملف.</string>
+    <string name="download_saved">تم حفظ الملف.</string>
+    <string name="download_failed">تعذّر حفظ الملف. تحقق من الاتصال وحاول مجددًا.</string>
+    <string name="no_picker">لا تتوفر أداة لاختيار الملفات.</string>
+    <string name="fuel">الوقود</string>
+    <string name="expense">مصروف</string>
+    <string name="odometer">العداد</string>
+    <string name="shared">هل تريد إرفاق الملف المُشارَك بهذا السجل على \u2066%1$s\u2069؟</string>
+    <string name="choose_other">ملف آخر</string>
+    <string name="protect">الخصوصية</string>
+    <string name="unlock">فتح قفل MASHINA</string>
+    <string name="lock_help">هل تريد طلب المصادقة بالقياسات الحيوية أو رمز الجهاز عند العودة إلى التطبيق؟</string>
+</resources>

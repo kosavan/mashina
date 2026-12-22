@@ -1,10 +1,6 @@
 import UIKit
 import WebKit
 
-private func message(_ english: String, _ russian: String) -> String {
-    Locale.preferredLanguages.first?.hasPrefix("ru") == true ? russian : english
-}
-
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {}
 
@@ -45,9 +41,7 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private var pageWasVisible = false
     private var statusAction: (() -> Void)?
     private var downloads: [ObjectIdentifier: URL] = [:]
-    private let serverPrompt = message(
-        "Enter a local IP address or the HTTPS link to your MASHINA server. Local HTTP connections are unencrypted.",
-        "Введите локальный IP или HTTPS-ссылку вашего сервера MASHINA. Локальное подключение по HTTP не шифруется.")
+    private let serverPrompt = String(localized: "connect_help")
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -67,7 +61,7 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
         title.accessibilityTraits.insert(.header)
 
         let settings = UIButton(type: .system)
-        settings.setTitle(message("Server", "Сервер"), for: .normal)
+        settings.setTitle(String(localized: "server"), for: .normal)
         settings.tintColor = accent
         settings.addAction(UIAction { [weak self] _ in self?.editServer() }, for: .touchUpInside)
         settings.widthAnchor.constraint(greaterThanOrEqualToConstant: 64).isActive = true
@@ -108,7 +102,7 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
         if server == nil {
             showStatus(serverPrompt,
-                       button: message("Connect", "Подключиться")) { [weak self] in self?.editServer() }
+                       button: String(localized: "connect")) { [weak self] in self?.editServer() }
         } else {
             openServer()
         }
@@ -145,17 +139,19 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     private func editServer(prefill: String? = nil, error: String? = nil) {
         guard !checking, presentedViewController == nil else { return }
-        let alert = UIAlertController(title: message("Connect to MASHINA", "Подключение к MASHINA"),
+        let alert = UIAlertController(title: String(localized: "connect_title"),
                                       message: error ?? serverPrompt, preferredStyle: .alert)
         alert.addTextField { field in
             field.text = prefill ?? self.server?.absoluteString
             field.placeholder = "192.168.1.20:8000"
             field.keyboardType = .URL
+            field.semanticContentAttribute = .forceLeftToRight
+            field.textAlignment = .left
             field.autocapitalizationType = .none
             field.autocorrectionType = .no
         }
-        alert.addAction(UIAlertAction(title: message("Cancel", "Отмена"), style: .cancel))
-        alert.addAction(UIAlertAction(title: message("Connect", "Подключиться"), style: .default) {
+        alert.addAction(UIAlertAction(title: String(localized: "cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "connect"), style: .default) {
             [weak self, weak alert] _ in
             guard let self, let address = alert?.textFields?.first?.text else { return }
             self.checkServer(address)
@@ -166,11 +162,9 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private func checkServer(_ input: String) {
         checking = true
         pageWasVisible = !status.isHidden
-        showStatus(message("Checking server…", "Проверяем сервер…"))
+        showStatus(String(localized: "connecting"))
         guard let candidate = ServerAddress.parse(input) else {
-            finishCheck(input, candidate: nil, error: message(
-                "Enter a private IPv4 address or an HTTPS link without a path or credentials.",
-                "Введите локальный IPv4-адрес или HTTPS-ссылку без пути и учётных данных."))
+            finishCheck(input, candidate: nil, error: String(localized: "bad_address"))
             return
         }
         let endpoint = candidate.appendingPathComponent("api").appendingPathComponent("v1")
@@ -184,9 +178,7 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
                 && !(object?["version"] as? String ?? "").isEmpty
                 && !(object?["schema"] as? String ?? "").isEmpty
             DispatchQueue.main.async {
-                self?.finishCheck(input, candidate: valid ? candidate : nil, error: message(
-                    "Could not verify MASHINA. Check the address, port and network connection.",
-                    "Не удалось проверить MASHINA. Проверьте адрес, порт и подключение к сети."))
+                self?.finishCheck(input, candidate: valid ? candidate : nil, error: String(localized: "server_failed"))
             }
         }.resume()
     }
@@ -201,10 +193,10 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
             if pageWasVisible {
                 status.isHidden = true
                 let alert = UIAlertController(title: error, message: nil, preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: "OK", style: .default))
+                alert.addAction(UIAlertAction(title: String(localized: "ok"), style: .default))
                 present(alert, animated: true)
             } else {
-                showStatus(error, button: message("Change address", "Изменить адрес")) { [weak self] in
+                showStatus(error, button: String(localized: "change_address")) { [weak self] in
                     self?.editServer(prefill: input, error: error)
                 }
             }
@@ -225,15 +217,14 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
         page.backgroundColor = background
         web = page
         attach(page, to: content.layoutMarginsGuide)
-        showStatus(message("Opening MASHINA…", "Открываем MASHINA…"))
+        showStatus(String(localized: "loading"))
         page.load(URLRequest(url: server))
     }
 
     private func pageFailed(_ page: WKWebView) {
         guard page === web, !checking else { return }
-        showStatus(message("Could not open MASHINA. Check the connection and try again.",
-                           "Не удалось открыть MASHINA. Проверьте подключение и попробуйте снова."),
-                   button: message("Try again", "Попробовать снова")) { [weak self] in self?.openServer() }
+        showStatus(String(localized: "page_failed"),
+                   button: String(localized: "retry")) { [weak self] in self?.openServer() }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -343,9 +334,9 @@ final class MashinaController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         if let url = downloads.removeValue(forKey: ObjectIdentifier(download)) { removeDownload(url) }
         guard presentedViewController == nil else { return }
-        let alert = UIAlertController(title: message("Download failed", "Не удалось скачать файл"),
+        let alert = UIAlertController(title: String(localized: "download_failed"),
                                       message: nil, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.addAction(UIAlertAction(title: String(localized: "ok"), style: .default))
         present(alert, animated: true)
     }
 

@@ -1,3 +1,15 @@
+# MASHINA 1.22.1
+
+- Set up Home Assistant, renew a read-only key and read all six sensor names per vehicle in English, Russian, German, French, Spanish, Arabic, Hindi or Simplified Chinese. Thank you to [@lejacobdev](https://github.com/lejacobdev) for contributing the German setup messages in [#62](https://github.com/kosavan/mashina/pull/62).
+- Use your language for sale PDFs, readable CSV exports, calendar entries and notifications. Reports include local fonts for Arabic, Hindi and Chinese.
+- Get translated prompts on Android and iOS, localized PWA installation details and offline validation messages. The website, getting-started instructions and command-line tools now cover the same eight languages.
+
+Schema 007, user-entered records, currency settings, sensor unique IDs and pending offline operations are preserved. Back up before updating. Update the Home Assistant component separately, then restart Home Assistant. The iOS package requires signing.
+
+[Validation](docs/release-validation-1.22.1.md) · [Languages](docs/languages.md) · [Home Assistant](docs/integrations.md#home-assistant) · [Update and rollback](docs/updating.md#release-1221) · [Обновление и откат](docs/updating.ru.md#релиз-1221)
+
+---
+
 # MASHINA 1.22.0
 
 - See the garage, upcoming service and spending together. Local Onest and Unbounded fonts load offline in both themes.
@@ -6,7 +18,7 @@
 
 Schema 007, API payloads and offline queues stay compatible. See the [upgrade and rollback guide](docs/updating.md). [Validation notes](docs/release-validation-1.22.md) cover the standalone ZIP, container restore and remaining device checks.
 
-The iOS package requires signing. [Обновление и откат](docs/updating.ru.md#релиз-1220) · [Новый гараж](docs/roadmap.ru.md)
+The iOS package requires signing. [Обновление и откат](docs/updating.ru.md) · [Новый гараж](docs/roadmap.ru.md)
 
 ---
 

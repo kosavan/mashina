@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 mobile/tests/check_locales.py
 
 version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -20,6 +21,10 @@ xcodebuild -project "$work/project/MASHINA.xcodeproj" -target MASHINA \
     CONFIGURATION_BUILD_DIR="$work/products" build
 
 app="$work/products/MASHINA.app"
+for source in mobile/ios/*.lproj; do
+    directory="$app/$(basename "$source")"
+    plutil -lint "$directory/Localizable.strings" "$directory/InfoPlist.strings"
+done
 # Bundle the same local fonts and licenses as the reports before distribution.
 cp backend/assets/fonts/{Onest410.ttf,Unbounded510.ttf,Onest-OFL.txt,Unbounded-OFL.txt} "$app/"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = ru.mashina.mobile

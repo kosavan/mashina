@@ -36,6 +36,16 @@ def container_guide_errors(docs: Path) -> list[str]:
 
 def check():
     errors = container_guide_errors(ROOT / "docs")
+    introductions = {path.name for path in ROOT.glob("README*.md")}
+    for locale in ("en", "ru", "de", "fr", "es", "ar", "hi", "zh"):
+        name = "README.md" if locale == "en" else f"README.{locale}.md"
+        intro = ROOT / name
+        if not intro.is_file():
+            errors.append(f"{name}: missing localized introduction")
+            continue
+        header = intro.read_text(encoding="utf-8-sig").split("</p>", 1)[0]
+        if {name, *re.findall(r'href="(README[^"]*\.md)"', header)} != introductions:
+            errors.append(f"{name}: incomplete language navigation")
     for path in ENGLISH:
         if path.name.endswith(".ru.md"):
             continue

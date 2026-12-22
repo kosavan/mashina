@@ -1,0 +1,14 @@
+"server" = "Server";
+"connect" = "Connect";
+"connect_title" = "Connect to MASHINA";
+"connect_help" = "Enter a local IP address or the HTTPS link to your MASHINA server. Local HTTP connections are unencrypted.";
+"connecting" = "Checking server…";
+"bad_address" = "Enter a private IPv4 address or an HTTPS link without a path or credentials.";
+"server_failed" = "Could not verify MASHINA. Check the address, port and network connection.";
+"page_failed" = "Could not open MASHINA. Check the connection and try again.";
+"retry" = "Try again";
+"loading" = "Opening MASHINA…";
+"cancel" = "Cancel";
+"change_address" = "Change address";
+"ok" = "OK";
+"download_failed" = "Download failed";

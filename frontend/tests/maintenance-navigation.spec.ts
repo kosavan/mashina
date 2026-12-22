@@ -65,8 +65,8 @@ test.describe("mobile maintenance navigation", () => {
     await page.getByRole("button",{name:"Импорт из LubeLogger"}).click();
     await page.getByLabel("Единицы в файле").selectOption("mi_us");
     await page.getByRole("button",{name:"Проверить строки"}).click();
-    await expect(page.locator(".csv-rows")).toContainText("1609 km");
-    await expect(page.locator(".csv-rows")).toContainText("37.854 L");
+    await expect(page.locator(".csv-rows")).toContainText("1609 км");
+    await expect(page.locator(".csv-rows")).toContainText("37.854 л");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360);
   });
 

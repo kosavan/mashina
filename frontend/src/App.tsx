@@ -118,6 +118,13 @@ interface Toast {
   action?: () => void;
 }
 
+function startDemo() {
+  return api<Session>("/demo", {
+    method: "POST",
+    body: JSON.stringify({ locale: getLocale() }),
+  });
+}
+
 function Auth({ onSession }: { onSession: (session: Session) => void }) {
   const [setup, setSetup] = useState(false);
   const [error, setError] = useState("");
@@ -152,7 +159,7 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
     setBusy(true);
     setError("");
     try {
-      onSession(await api<Session>("/demo", { method: "POST" }));
+      onSession(await startDemo());
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -704,7 +711,7 @@ export default function App() {
   }, [session, selected, state, modal]);
   async function resetDemo() {
     if (!confirm(tr("Сбросить изменения демонстрационного гаража?"))) return;
-    const next = await api<Session>("/demo", { method: "POST" });
+    const next = await startDemo();
     await clearLocal();
     client.clear();
     setSelected("");

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server">Serveur</string>
+    <string name="connect">Se connecter</string>
+    <string name="connect_title">Connexion à MASHINA</string>
+    <string name="connect_help">Saisissez l’adresse IP locale ou le lien HTTPS de votre serveur MASHINA. Les connexions HTTP locales ne sont pas chiffrées.</string>
+    <string name="connecting">Vérification du serveur…</string>
+    <string name="bad_address">Saisissez une adresse IPv4 privée ou un lien HTTPS sans chemin ni identifiants.</string>
+    <string name="server_failed">Impossible de vérifier MASHINA. Vérifiez l’adresse, le port et la connexion réseau.</string>
+    <string name="server_tls_failed">Connexion HTTPS impossible. Vérifiez le certificat du serveur et son autorité de certification de confiance dans les paramètres Android.</string>
+    <string name="page_failed">Impossible d’ouvrir MASHINA. Vérifiez la connexion et réessayez.</string>
+    <string name="retry">Réessayer</string>
+    <string name="loading">Ouverture de MASHINA…</string>
+    <string name="download_unavailable">Ouvrez votre serveur dans un navigateur pour télécharger ce fichier.</string>
+    <string name="download_saved">Fichier enregistré.</string>
+    <string name="download_failed">Impossible d’enregistrer le fichier. Vérifiez la connexion et réessayez.</string>
+    <string name="no_picker">Aucun sélecteur de fichiers disponible.</string>
+    <string name="fuel">Plein</string>
+    <string name="expense">Dépense</string>
+    <string name="odometer">Kilométrage</string>
+    <string name="shared">Joindre le fichier partagé à cette entrée sur %1$s ?</string>
+    <string name="choose_other">Autre fichier</string>
+    <string name="protect">Protection</string>
+    <string name="unlock">Déverrouiller MASHINA</string>
+    <string name="lock_help">Demander une authentification biométrique ou le code de l’appareil au retour dans l’application ?</string>
+</resources>

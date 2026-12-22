@@ -784,7 +784,7 @@ export default function BankImport() {
                                     ])}
                                   >
                                     <input
-                                      value={choice.category ?? "Прочее"}
+                                      value={choice.category ?? tr("Прочее")}
                                       maxLength={300}
                                       onChange={(e) =>
                                         changeChoice(row.row_id, {

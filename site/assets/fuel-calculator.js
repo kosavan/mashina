@@ -12,11 +12,12 @@ function calculate() {
   const km = distance.valueAsNumber * (units.value === "mi" ? 1.609344 : 1);
   const fuel = litres.valueAsNumber;
   const per100 = (100 * fuel) / km;
+  const labels = output.dataset;
   const measures = [
-    [per100, "L/100 km"],
-    [100 / per100, "km/L"],
-    [235.214583 / per100, "MPG (US)"],
-    [282.480936 / per100, "MPG (UK)"],
+    [per100, labels.litre + "/100 " + labels.km],
+    [100 / per100, labels.km + "/" + labels.litre],
+    [235.214583 / per100, labels.us],
+    [282.480936 / per100, labels.uk],
   ];
 
   if (

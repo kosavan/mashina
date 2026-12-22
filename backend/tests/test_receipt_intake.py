@@ -16,6 +16,25 @@ def photo():
     return {"file": ("receipt.png", buffer.getvalue(), "image/png")}
 
 
+def test_missing_receipt_filename_uses_language_and_retry_keeps_metadata(client):
+    vehicle_id = mutate(client, "vehicle", {"name": "Wash car"}).json()["record"]["id"]
+    body = {
+        "draft_id": str(uuid4()), "vehicle_id": vehicle_id, "amount": "17.25",
+        "occurred_at": "2025-10-12", "currency": "EUR",
+    }
+    _, content, mime = photo()["file"]
+    for locale in ("zh", "de"):
+        mutate(client, "settings", {"locale": locale})
+        client.post(
+            "/api/v1/receipt-inbox/confirm",
+            data=body,
+            files={"file": (" ", content, mime)},
+        ).raise_for_status()
+        [attachment] = client.get("/api/v1/state").json()["attachments"]
+        assert attachment["title"] == "收据"
+        assert attachment["document_type"] == "Чек"  # Stable type for older clients.
+
+
 def test_receipt_confirmation_is_atomic_private_and_idempotent(client, monkeypatch, tmp_path):
     vehicle_id = mutate(client, "vehicle", {"name": "Wash car"}).json()["record"]["id"]
     other, other_id = account(client, "receipt-driver")

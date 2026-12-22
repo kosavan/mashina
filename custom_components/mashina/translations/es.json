@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MASHINA",
+        "data": {
+          "url": "URL del servidor",
+          "token": "Clave de solo lectura"
+        }
+      },
+      "reauth_confirm": {
+        "title": "MASHINA",
+        "data": {
+          "token": "Clave de solo lectura"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Comprueba la URL del servidor y la disponibilidad de la API",
+      "invalid_auth": "Comprueba la clave de acceso"
+    },
+    "abort": {
+      "already_configured": "El servidor ya está configurado",
+      "reauth_successful": "Se ha actualizado la clave de acceso"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "Kilometraje"
+      },
+      "next_service": {
+        "name": "Próximo mantenimiento"
+      },
+      "remaining_km": {
+        "name": "Distancia hasta el mantenimiento"
+      },
+      "remaining_days": {
+        "name": "Días hasta el mantenimiento"
+      },
+      "overdue": {
+        "name": "Tareas vencidas"
+      },
+      "last_fill": {
+        "name": "Último repostaje"
+      }
+    }
+  }
+}

@@ -23,5 +23,27 @@
       "already_configured": "Server already configured",
       "reauth_successful": "Access key updated"
     }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "Odometer"
+      },
+      "next_service": {
+        "name": "Next service"
+      },
+      "remaining_km": {
+        "name": "Service distance"
+      },
+      "remaining_days": {
+        "name": "Service days"
+      },
+      "overdue": {
+        "name": "Overdue"
+      },
+      "last_fill": {
+        "name": "Last fill"
+      }
+    }
   }
 }

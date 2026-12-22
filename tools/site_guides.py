@@ -26,7 +26,7 @@ TOPICS = {
     "telegram": "telegram-demo",
     "correction": "correcting-logbook-entries",
 }
-HOME = {"en": "index.html", "ru": "ru/index.html"}
+HOME = {lang: "index.html" if lang == "en" else f"{lang.lower()}/index.html" for lang in LOCALES}
 LEGACY_COST = {"en": "car-cost.html", "ru": "stoimost-vladeniya.html"}
 SOURCES = {
     "compare": (
@@ -100,13 +100,19 @@ def telegram_invite(ui):
     </div>"""
 
 
+def installation_link(lang):
+    if lang in ("en", "ru"):
+        guide = "container-image.ru.md" if lang == "ru" else "container-image.md"
+        return f"{REPO}/blob/main/docs/{guide}"
+    return f"{REPO}/blob/main/README.{lang.split('-')[0]}.md#installation"
+
+
 def home_pages(content):
     texts = loads((SITE / "home.json").read_text(encoding="utf-8"))
     template = Template((SITE / "index.html").read_text(encoding="utf-8"))
     pages = {}
     for lang, page in HOME.items():
         ru = lang == "ru"
-        other = "en" if ru else "ru"
         suffix = "-ru" if ru else ""
         overview = f"{BASE}assets/mashina-overview{suffix}.png"
         schema = {
@@ -124,6 +130,16 @@ def home_pages(content):
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         }
         labels = {**content[lang]["ui"], **texts[lang]}
+        # Keep the original bilingual bookmarks and deep links working.
+        if lang in ("ru", "en"):
+            other = "en" if ru else "ru"
+            anchor = "vehicle-logbook-guide" if ru else "vehicle-logbook-guide-ru"
+            footer = (
+                f'<a href="{local_link(page, HOME[other])}#{anchor}" '
+                f'id="{anchor}" lang="{other}">{escape(texts[other]["how"])}</a>'
+            )
+        else:
+            footer = f'<a href="{local_link(page, index_path(lang))}">{escape(labels["articles"])}</a>'
         pages[page] = template.substitute(
             {k: escape(v) for k, v in labels.items()},
             lang=lang,
@@ -134,20 +150,22 @@ def home_pages(content):
             repo=REPO,
             docs=f"{REPO}/blob/main/docs",
             suffix=suffix,
-            root="../" if ru else "",
+            root="" if lang == "en" else "../",
             home="index.html",
-            other=other,
-            otherHome=local_link(page, HOME[other]),
+            directory=lang.lower(),
+            footerGuide=footer,
+            direction=' dir="rtl"' if lang == "ar" else "",
+            languageMenu=language_menu(page, labels, HOME, content, lang),
             ext=".ru.md" if ru else ".md",
             hosting="container-image.ru.md" if ru else "self-hosting.md",
             importAnchor="#переход-с-lubelogger" if ru else "#lubelogger",
             guideId=f"vehicle-logbook-guide{suffix}",
-            costLink=LEGACY_COST[lang],
+            costLink=article_path(lang, "cost"),
             installFull=escape(content[lang]["ui"]["install"]),
+            installation=installation_link(lang),
             telegramButton=telegram_button(labels),
             telegramGuide=local_link(page, article_path(lang, "telegram")),
             correctionGuide=local_link(page, article_path(lang, "correction")),
-            otherGuideId="vehicle-logbook-guide" if ru else "vehicle-logbook-guide-ru",
         )
     return pages
 
@@ -177,7 +195,7 @@ def language_menu(page, ui, paths, content, current):
 
 
 def document(lang, page, title, description, ui, alternates, menu, body, layout="cost-guide"):
-    home = local_link(page, HOME.get(lang, HOME["en"]))
+    home = local_link(page, HOME[lang])
     directory = local_link(page, index_path(lang))
     preview = "mashina-overview-ru.png" if lang == "ru" else "mashina-overview.png"
     direction = ' dir="rtl"' if lang == "ar" else ""
@@ -238,15 +256,16 @@ def calculator(page, ui):
     <div><label for="fuel-litres">{fuel_label(ui)}</label>
     <input id="fuel-litres" type="number" inputmode="decimal" step="any" value="39"></div>
     <button class="button" type="button" hidden>{label("calculate")}</button>
-    <output aria-live="polite" data-invalid="{label("invalid")}" dir="auto"></output>
+    <output aria-live="polite" data-invalid="{label("invalid")}"
+      data-km="{label("kmUnit")}" data-litre="{label("litreUnit")}"
+      data-us="{label("usMpg")}" data-uk="{label("ukMpg")}" dir="auto"></output>
   </section>
   <script src="{script}" defer></script>
 """
 
 
 def actions(lang, page, ui, *, demo=True, telegram=False):
-    install = "container-image.ru.md" if lang == "ru" else "container-image.md"
-    links = [(f"{REPO}/blob/main/docs/{install}", ui["install"])]
+    links = [(installation_link(lang), ui["install"])]
     if demo:
         links.append((local_link(page, demo_path(lang)), ui["tryDemo"]))
     links.append((REPO, ui["star"]))
@@ -272,14 +291,14 @@ def demo_page(lang, content, paths, copy):
         <img src="{local_link(page, "assets/volvo-demo.webp")}" width="1400" height="788" alt="">
         <h2 dir="ltr">Volvo XC60</h2>
         <dl>
-          <div><dt>{t["current"]}</dt><dd dir="ltr" id="current">59 130 km</dd></div>
-          <div><dt>{t["previous"]}</dt><dd dir="ltr" id="previous">59 130 km</dd></div>
+          <div><dt>{t["current"]}</dt><dd dir="ltr" id="current">59 130 {escape(ui["kmUnit"])}</dd></div>
+          <div><dt>{t["previous"]}</dt><dd dir="ltr" id="previous">59 130 {escape(ui["kmUnit"])}</dd></div>
         </dl>
       </div>
       <div class="entry">
         <form id="fill-up" autocomplete="off" hidden>
           <div class="readings">
-            <label>{escape(ui["odometer"])} ({"км" if lang == "ru" else "km"})
+            <label>{escape(ui["odometer"])} ({escape(ui["kmUnit"])})
               <input id="reading" inputmode="numeric" value="59650" dir="ltr" maxlength="8" required>
             </label>
             <label>{fuel_label(ui)}
@@ -292,10 +311,11 @@ def demo_page(lang, content, paths, copy):
             <button type="reset">{t["reset"]}</button>
           </div>
           <div role="status" id="result" data-partial="{t["partial"]}" data-invalid="{t["invalid"]}"
+               data-km="{escape(ui["kmUnit"])}" data-litre="{escape(ui["litreUnit"])}"
                data-complete="{t["complete"]}" data-cycle="{t["cycle"]}" data-consumption="{t["consumption"]}"></div>
           <p class="note">{t["privacy"]}</p>
         </form>
-        <a href="{local_link(page, HOME.get(lang, HOME["en"]))}#fill-up-demo">{t["video"]} →</a>
+        <a href="{local_link(page, HOME[lang])}#fill-up-demo">{t["video"]} →</a>
       </div>
     </div>
     {telegram_invite(ui)}

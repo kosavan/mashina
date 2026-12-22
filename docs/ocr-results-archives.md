@@ -18,7 +18,7 @@ The worker remains local and temporary, one request at a time, with 512 MiB addr
 
 ## Output languages
 
-Sale PDFs, readable CSV and generic Push/Telegram notifications use the recipient's account language in RU/EN/DE. Other interface languages currently fall back to English for these outputs. Dates and numbers follow the output locale; amounts remain exact and currencies are not converted. PDF titles, headings and generated labels are translated; user names, descriptions, part names and custom categories remain unchanged, even when identical to an application label.
+Sale PDFs, readable CSV and generic Push/Telegram notifications use the recipient’s account language in all [eight supported languages](languages.md). Dates and numbers follow the output locale; amounts remain exact and currencies are not converted. PDF titles, headings and generated labels are translated; user names, descriptions, part names and custom categories remain unchanged, even when identical to an application label.
 
 The Settings CSV download uses `/api/v1/export.csv?readable=true` for a localized event table. Formula-like user text is escaped for spreadsheet safety. `/api/v1/export.csv` retains its legacy machine format, and `/api/v1/export.json` retains stable keys and records. These machine exports are intentionally language independent. Notification delivery, consent and deduplication are unchanged; selecting a language does not send a message.
 

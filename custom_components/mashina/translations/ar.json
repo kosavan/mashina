@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MASHINA",
+        "data": {
+          "url": "عنوان URL للخادم",
+          "token": "مفتاح للقراءة فقط"
+        }
+      },
+      "reauth_confirm": {
+        "title": "MASHINA",
+        "data": {
+          "token": "مفتاح للقراءة فقط"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "تحقق من عنوان الخادم وتوفر واجهة API",
+      "invalid_auth": "تحقق من مفتاح الوصول"
+    },
+    "abort": {
+      "already_configured": "سبق إعداد هذا الخادم",
+      "reauth_successful": "تم تحديث مفتاح الوصول"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "قراءة عداد المسافة"
+      },
+      "next_service": {
+        "name": "الصيانة القادمة"
+      },
+      "remaining_km": {
+        "name": "المسافة المتبقية حتى الصيانة"
+      },
+      "remaining_days": {
+        "name": "الأيام المتبقية حتى الصيانة"
+      },
+      "overdue": {
+        "name": "المهام المتأخرة"
+      },
+      "last_fill": {
+        "name": "آخر تعبئة للوقود"
+      }
+    }
+  }
+}

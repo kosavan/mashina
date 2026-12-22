@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MASHINA</string>
+    <string name="app_name" translatable="false">MASHINA</string>
     <string name="server">Server</string>
     <string name="connect">Connect</string>
     <string name="connect_title">Connect to MASHINA</string>

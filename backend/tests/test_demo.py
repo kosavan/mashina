@@ -29,6 +29,33 @@ def test_demo_isolated_from_real_and_each_other(client):
     second.post("/api/v1/logout")
 
 
+def test_demo_report_honors_initial_locale_and_only_translates_fixtures(client):
+    from backend.tests.test_reports import pdf_text
+
+    demo = TestClient(client.app)
+    assert demo.post("/api/v1/demo", json={"locale": "ja"}).status_code == 422
+    session = demo.post("/api/v1/demo", json={"locale": "fr"}).json()
+    demo.headers["X-CSRF-Token"] = session["csrf"]
+    state = demo.get("/api/v1/state").json()
+    assert state["settings"]["locale"] == "fr"
+    work = next(e for e in state["events"] if e["kind"] == "maintenance")
+    endpoint = f"/api/v1/vehicles/{work['vehicle_id']}/sale-report"
+    options = {"include_workshops": True, "include_descriptions": True}
+    text, _ = pdf_text(demo.post(endpoint, json=options))
+    for label in ("DONNÉES DE DÉMONSTRATION", "Automatique", "Filtre à huile", "Garage spécialisé"):
+        assert label in text
+    assert "Масляный фильтр" not in text and "Замена масла и фильтров" not in text
+    assert work["description"] == "Замена масла и фильтров"
+    mutate(
+        demo, "event", {"description": "Моторное масло"}, action="update",
+        id=work["id"], expected_version=work["version"],
+    ).raise_for_status()
+    text, _ = pdf_text(demo.post(endpoint, json=options))
+    assert "Моторное масло" in text
+    assert client.get("/api/v1/state").json()["settings"].get("locale", "ru") == "ru"
+    demo.post("/api/v1/logout")
+
+
 def test_demo_logout_waits_to_remove_data_until_inflight_request_finishes(client, monkeypatch):
     entered, release = Event(), Event()
     paths = []

@@ -1,0 +1,14 @@
+"server" = "服务器";
+"connect" = "连接";
+"connect_title" = "连接到 MASHINA";
+"connect_help" = "请输入 MASHINA 服务器的本地 IP 地址或 HTTPS 链接。本地 HTTP 连接未加密。";
+"connecting" = "正在检查服务器…";
+"bad_address" = "请输入私有 IPv4 地址或不含路径和登录凭据的 HTTPS 链接。";
+"server_failed" = "无法验证 MASHINA。请检查地址、端口和网络连接。";
+"page_failed" = "无法打开 MASHINA。请检查网络连接后重试。";
+"retry" = "重试";
+"loading" = "正在打开 MASHINA…";
+"cancel" = "取消";
+"change_address" = "更改地址";
+"ok" = "好";
+"download_failed" = "下载失败";

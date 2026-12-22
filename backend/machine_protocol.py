@@ -14,7 +14,9 @@ import uuid
 
 from pydantic import Field, ValidationError, field_validator
 
+from backend.cli_locale import cli_language
 from backend.machine_models import StrictInput
+from backend.output_locale import translate
 
 MODERN = "2026-07-28"
 LEGACY = "2025-11-25"
@@ -219,6 +221,7 @@ class Upstream:
 class Adapter:
     def __init__(self, upstream):
         self.upstream = upstream
+        self.locale = cli_language()
         self.legacy_initialized = False
         self.legacy_pending = False
         self.tasks = {}
@@ -234,14 +237,20 @@ class Adapter:
                 {
                     "jsonrpc": "2.0",
                     "id": message.get("id"),
-                    "error": {"code": -32603, "message": "Ответ превышает допустимый размер"},
+                    "error": {
+                        "code": -32603,
+                        "message": translate("Ответ превышает допустимый размер", self.locale),
+                    },
                 }
             ).encode()
         sys.stdout.buffer.write(encoded + b"\n")
         sys.stdout.buffer.flush()
 
     def error(self, identity, error):
-        response = {"jsonrpc": "2.0", "error": {"code": error.code, "message": error.message}}
+        response = {
+            "jsonrpc": "2.0",
+            "error": {"code": error.code, "message": translate(error.message, self.locale)},
+        }
         if identity is not None:
             response["id"] = identity
         if error.data is not None:
@@ -316,7 +325,7 @@ class Adapter:
                         "tools": [
                             {
                                 "name": name,
-                                "description": description,
+                                "description": translate(description, self.locale),
                                 "inputSchema": model.model_json_schema(),
                                 "outputSchema": {"type": "object"},
                                 "annotations": {
@@ -375,7 +384,10 @@ class Adapter:
                 "isError": False,
             }
         except UpstreamError as error:
-            return {"content": [{"type": "text", "text": str(error)}], "isError": True}
+            return {
+                "content": [{"type": "text", "text": translate(str(error), self.locale)}],
+                "isError": True,
+            }
 
     async def run(self):
         try:
@@ -438,7 +450,7 @@ def main():
             os.getenv("MASHINA_SERVER_URL", ""), os.getenv("MASHINA_MACHINE_TOKEN", "")
         )
     except ValueError as error:
-        print(str(error), file=sys.stderr)
+        print(translate(str(error), cli_language()), file=sys.stderr)
         return 2
     try:
         asyncio.run(Adapter(upstream).run())

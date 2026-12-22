@@ -8,12 +8,11 @@ import io
 import json
 from pathlib import Path
 from threading import Lock
-from xml.sax.saxutils import escape
 
 from PIL import Image as PILImage, ImageOps
 from pydantic import BaseModel, ConfigDict, model_validator
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib.enums import TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
@@ -21,7 +20,6 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     SimpleDocTemplate,
-    Paragraph,
     Spacer,
     Image,
     Table,
@@ -30,16 +28,17 @@ from reportlab.platypus import (
 )
 
 from backend.access import vehicle_access
+from backend.demo import localize_demo_report
 from backend.domain import MAINTENANCE_GROUPS, analytics
 from backend.storage import row_data
-from backend.output_locale import translate, user_locale, user_units, number
+from backend.output_locale import date_label, translate, user_locale, user_units, number
+from backend.report_text import FONTS, draw_line, paragraph
 
 MAX_WORKS = 500
 MAX_EVENTS = 5000
 MAX_PDF = 5 * 1024 * 1024
 FONT_LOCK = Lock()
 RENDER_LOCK = Lock()
-FONTS = Path(__file__).parent / "assets" / "fonts"
 INK = colors.HexColor("#19221b")
 MUTED = colors.HexColor("#536258")
 LIME = colors.HexColor("#c1ee79")
@@ -250,6 +249,9 @@ def report_snapshot(store, actor: str, vehicle_id: str, options: ReportOptions, 
                 target = Path(__file__).parents[1] / "frontend" / "dist" / car["demo_image"]
                 if target.is_file():
                     cover = target.read_bytes()
+        locale = user_locale(store, actor)
+        if demo:
+            localize_demo_report(store, locale, car, public, works, safe_works)
         return ReportSnapshot(
             public,
             safe_works,
@@ -259,18 +261,13 @@ def report_snapshot(store, actor: str, vehicle_id: str, options: ReportOptions, 
             cover,
             demo,
             date.today().isoformat(),
-            user_locale(store, actor),
+            locale,
             user_units(store, actor)["distance_unit"],
         )
 
 
 def money(value: int, code="RUB", locale="ru"):
     return number(Decimal(value) / 100, locale, 2) + " " + ("₽" if code == "RUB" else code)
-
-
-def date_label(value, locale="ru"):
-    return (date.fromisoformat(value[:10]).strftime("%d/%m/%Y" if locale == "en" else "%d.%m.%Y")
-            if value else translate("Не указана", locale))
 
 
 class LimitedCanvas(Canvas):
@@ -353,8 +350,13 @@ def render_report(snapshot: ReportSnapshot):
         ),
     }
 
+    rtl = snapshot.locale == "ar"
+    if rtl:
+        for key, style in styles.items():
+            style.alignment = TA_LEFT if key == "right" else TA_RIGHT
+
     def p(value, style="body"):
-        return Paragraph(escape(str(value or "")).replace("\n", "<br/>"), styles[style])
+        return paragraph(value, styles[style])
 
     def work_stamp(work):
         stamp = date_value(work["occurred_at"])
@@ -363,6 +365,9 @@ def render_report(snapshot: ReportSnapshot):
         return stamp
 
     def table(rows, widths, header=False, split_rows=False, compact=False):
+        if rtl:
+            rows = [row[::-1] for row in rows]
+            widths = widths[::-1]
         item = Table(
             rows,
             colWidths=widths,
@@ -630,17 +635,20 @@ def render_report(snapshot: ReportSnapshot):
         c.setFillColor(LIME)
         c.rect(42, A4[1] - 55, 94, 3, fill=1, stroke=0)
         c.setFillColor(MUTED)
-        c.setFont("Onest", 8)
-        c.drawRightString(A4[0] - 42, A4[1] - 44, t("ЦИФРОВАЯ ИСТОРИЯ АВТОМОБИЛЯ"))
+        draw_line(c, A4[0] - 42, A4[1] - 44, t("ЦИФРОВАЯ ИСТОРИЯ АВТОМОБИЛЯ"), "Onest", 8, right=True)
         c.setStrokeColor(LINE)
         c.line(42, 39, A4[0] - 42, 39)
-        c.drawString(
+        draw_line(
+            c,
             42,
             25,
             t("Подготовлено ")
             + date_value(snapshot.generated)
             + (t(" · Демо") if snapshot.demo else " · MASHINA"),
+            "Onest",
+            8,
         )
+        c.setFont("Onest", 8)
         c.drawRightString(A4[0] - 42, 25, str(document.page))
         c.restoreState()
 

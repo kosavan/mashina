@@ -4,10 +4,10 @@
 
 MASHINA is distributed through GitHub Container Registry for `linux/amd64` and `linux/arm64`. Install Docker Engine with Compose on Linux or Docker Desktop with Linux containers on macOS or Windows. Use a specific published release version.
 
-1. Download [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.22.0/compose.registry.yml) from the [release](https://github.com/kosavan/mashina/releases/tag/v1.22.0) into a dedicated installation directory. Create a file named `.env` there and add the line below. See [.env.example](https://github.com/kosavan/mashina/blob/v1.22.0/.env.example) for optional settings.
+1. Download [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.22.1/compose.registry.yml) from the [release](https://github.com/kosavan/mashina/releases/tag/v1.22.1) into a dedicated installation directory. Create a file named `.env` there and add the line below. See [.env.example](https://github.com/kosavan/mashina/blob/v1.22.1/.env.example) for optional settings.
 
    ```dotenv
-   MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.22.0
+   MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.22.1
    ```
 
 2. Create `data` alongside the Compose file. On Docker Desktop, use a directory outside synchronized folders or network drives. The `chown` command below prepares the new data mount for the non-root service.

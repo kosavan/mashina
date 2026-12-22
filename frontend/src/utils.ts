@@ -33,6 +33,20 @@ export const kindNames: Record<string, string> = {
 };
 export const categoryLabel = (name: string) =>
   categories.includes(name) ? tr(name) : name;
+export const documentTypes = [
+  "СТС",
+  "ПТС / ЭПТС",
+  "ОСАГО",
+  "КАСКО",
+  "Договор",
+  "Заказ-наряд",
+  "Чек",
+  "Диагностическая карта",
+  "Фотография",
+  "Прочее",
+];
+export const documentTypeLabel = (type: string) =>
+  documentTypes.includes(type) || type === "Фото кузова" ? tr(type) : type;
 export const CURRENCIES = [
   "RUB",
   "USD",

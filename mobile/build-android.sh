@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 mobile/tests/check_locales.py
 
 mode=${1:-preview}
 case "$mode" in preview|release) ;; *) echo 'Expected preview or release.' >&2; exit 2 ;; esac

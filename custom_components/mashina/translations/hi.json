@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MASHINA",
+        "data": {
+          "url": "सर्वर का यूआरएल",
+          "token": "केवल पढ़ने की कुंजी"
+        }
+      },
+      "reauth_confirm": {
+        "title": "MASHINA",
+        "data": {
+          "token": "केवल पढ़ने की कुंजी"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "सर्वर का यूआरएल जाँचें और देखें कि API उपलब्ध है या नहीं",
+      "invalid_auth": "ऐक्सेस कुंजी जाँचें"
+    },
+    "abort": {
+      "already_configured": "यह सर्वर पहले से सेट है",
+      "reauth_successful": "ऐक्सेस कुंजी अपडेट हो गई है"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "ओडोमीटर रीडिंग"
+      },
+      "next_service": {
+        "name": "अगली सर्विस"
+      },
+      "remaining_km": {
+        "name": "सर्विस तक बची दूरी"
+      },
+      "remaining_days": {
+        "name": "सर्विस तक बचे दिन"
+      },
+      "overdue": {
+        "name": "समय पार कर चुके काम"
+      },
+      "last_fill": {
+        "name": "पिछली बार ईंधन भरने की तारीख"
+      }
+    }
+  }
+}

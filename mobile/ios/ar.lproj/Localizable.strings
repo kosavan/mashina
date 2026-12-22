@@ -1,0 +1,14 @@
+"server" = "الخادم";
+"connect" = "اتصال";
+"connect_title" = "الاتصال بمنصة MASHINA";
+"connect_help" = "أدخل عنوان IP المحلي أو رابط HTTPS لخادم MASHINA. اتصالات HTTP المحلية غير مشفّرة.";
+"connecting" = "جارٍ التحقق من الخادم…";
+"bad_address" = "أدخل عنوان IPv4 خاصًا أو رابط HTTPS من دون مسار أو بيانات تسجيل الدخول.";
+"server_failed" = "تعذّر التحقق من MASHINA. تحقق من العنوان والمنفذ والاتصال بالشبكة.";
+"page_failed" = "تعذّر فتح MASHINA. تحقق من الاتصال وحاول مجددًا.";
+"retry" = "إعادة المحاولة";
+"loading" = "جارٍ فتح MASHINA…";
+"cancel" = "إلغاء";
+"change_address" = "تغيير العنوان";
+"ok" = "موافق";
+"download_failed" = "تعذّر تنزيل الملف";

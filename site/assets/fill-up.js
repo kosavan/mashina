@@ -8,8 +8,8 @@ const messages = result.dataset;
 const locale = document.documentElement.lang;
 const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
 const economy = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-const kmUnit = locale === "ru" ? "км" : "km";
-const fuelUnit = locale === "ru" ? "л" : "L";
+const kmUnit = messages.km;
+const fuelUnit = messages.litre;
 
 let current;
 let previous;

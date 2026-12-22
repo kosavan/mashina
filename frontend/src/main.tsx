@@ -6,7 +6,7 @@ import App from "./App";
 import "./identity.css";
 import "./garage.css";
 import "./glass.css";
-import { getLocale, setLocale } from "./i18n";
+import { getLocale, setLocale, updateWorkerLanguage } from "./i18n";
 await setLocale(getLocale());
 document.documentElement.dataset.standalone = String(
   matchMedia("(display-mode: standalone)").matches ||
@@ -24,5 +24,10 @@ createRoot(document.getElementById("root")!).render(
     </QueryClientProvider>
   </React.StrictMode>,
 );
-if ("serviceWorker" in navigator && import.meta.env.PROD)
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    updateWorkerLanguage,
+  );
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+}

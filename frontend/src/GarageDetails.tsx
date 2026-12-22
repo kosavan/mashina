@@ -6,7 +6,7 @@ import { Sheet } from "./components/ui/dialog";
 import { useApp } from "./context";
 import { tr } from "./i18n";
 import type { Entry, Vehicle } from "./types";
-import { dateLabel, money, number, today } from "./utils";
+import { categoryLabel, dateLabel, money, number, today } from "./utils";
 import { createUuid } from "./uuid";
 import { GaragePlaces } from "./GaragePlaces";
 
@@ -37,7 +37,10 @@ const inputQuantity = (value: FormDataEntryValue | null) =>
     .trim()
     .replace(",", ".");
 const entryName = (event?: Entry) =>
-  event?.description || event?.station || event?.vendor || event?.category;
+  event?.description ||
+  event?.station ||
+  event?.vendor ||
+  (event && categoryLabel(event.category));
 const dateOnly = (value: string) => dateLabel(value + "T12:00:00");
 
 export default function GarageDetails({
@@ -192,7 +195,7 @@ export default function GarageDetails({
                   id: createUuid(),
                   name: part.name,
                   part_number: part.part_number || "",
-                  unit: "шт.",
+                  unit: tr("шт."),
                   shopping: false,
                   stock: "0",
                   uses: [],
@@ -392,7 +395,7 @@ export default function GarageDetails({
                 name="unit"
                 maxLength={120}
                 required
-                defaultValue={supply.unit || "шт."}
+                defaultValue={supply.unit || tr("шт.")}
               />
             </label>
             <label>

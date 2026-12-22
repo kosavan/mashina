@@ -10,6 +10,8 @@ Tested with synthetic rows matching [LubeLogger export headers](https://github.c
 
 ## Home Assistant
 
+Setup, reauthentication and the six sensor names support all [eight languages](languages.md). Home Assistant chooses the translations independently of your MASHINA account. The component keeps vehicle names, service titles and existing unique IDs. When adapting the example card, use the actual entity IDs shown in Home Assistant.
+
 For a private HTTPS certificate authority, place its verified public PEM certificate in the Home Assistant configuration directory as `mashina-ca.crt`. Only the MASHINA client uses this additional trust. Keep the private key off the client.
 
 Enable MASHINA_API_ENABLED=1 and restart MASHINA. Issue a read-only key for selected vehicles. Use a trusted HTTPS server. Add https://github.com/kosavan/mashina as a custom integration repository in HACS. For local testing copy [the component](../custom_components/mashina) into config/custom_components/mashina. Restart Home Assistant, add MASHINA in Devices & services, enter the server base URL without /api and the key. Renew expired keys via reauthentication.

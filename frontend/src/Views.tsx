@@ -1,9 +1,9 @@
 import { intlLocale } from "./i18n";
-import { categoryLabel } from "./utils";
+import { categoryLabel, documentTypeLabel } from "./utils";
 import { LanguagePicker } from "./LanguagePicker";
 import "./garage-polish.css";
 import { BackupScheduleSettings } from "./BackupSchedule";
-import { getLocale } from "./i18n";
+import { getLocale, localeInfo } from "./i18n";
 import { tr } from "./i18n";
 import { SlidersHorizontal as LayoutSettings } from "lucide-react";
 import "./personal.css";
@@ -230,6 +230,7 @@ function GarageTools() {
         matches(
           e.description,
           e.category,
+          categoryLabel(e.category),
           e.station,
           e.vendor,
           e.amount,
@@ -240,7 +241,12 @@ function GarageTools() {
     : [];
   const files = q
     ? state.attachments.filter((a) =>
-        matches(a.title, a.document_type, a.notes),
+        matches(
+          a.title,
+          a.document_type,
+          documentTypeLabel(a.document_type),
+          a.notes,
+        ),
       )
     : [];
   const reminders = q
@@ -1113,7 +1119,7 @@ export function EventRow({ entry }: { entry: Entry }) {
                     ])
                   : tr("Не указан"),
               ],
-              [tr("Категория"), entry.category],
+              [tr("Категория"), categoryLabel(entry.category)],
               [
                 tr("Действует до"),
                 entry.renewal?.expires_on &&
@@ -2141,7 +2147,8 @@ function Preview({
           />
         )}
         <p className="muted tiny">
-          {a.document_type} · {number(a.size / 1024)} {tr(" КБ")}
+          {documentTypeLabel(a.document_type)} · {number(a.size / 1024)}{" "}
+          {tr(" КБ")}
           {a.expires && tr(" · до {0}", [dateLabel(a.expires)])}
         </p>
         {a.notes && <p>{a.notes}</p>}
@@ -2162,7 +2169,12 @@ export function Documents() {
   const rows = state.attachments.filter(
     (a) =>
       (!car || a.vehicle_id === car) &&
-      JSON.stringify([a.title, a.document_type, a.notes])
+      JSON.stringify([
+        a.title,
+        a.document_type,
+        documentTypeLabel(a.document_type),
+        a.notes,
+      ])
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
@@ -2216,7 +2228,7 @@ export function Documents() {
                 </span>
               </div>
               <div>
-                <small>{a.document_type}</small>
+                <small>{documentTypeLabel(a.document_type)}</small>
                 <h3>{a.title}</h3>
                 <p>
                   {state.vehicles.find((v) => v.id === a.vehicle_id)?.name} ·{" "}
@@ -2314,6 +2326,10 @@ export function Documents() {
               e.preventDefault();
               try {
                 const data = Object.fromEntries(new FormData(e.currentTarget));
+                if (
+                  data.document_type === documentTypeLabel(edit.document_type)
+                )
+                  data.document_type = edit.document_type;
                 await api(
                   "/attachments/" + edit.id,
                   { method: "PATCH", body: JSON.stringify(data) },
@@ -2334,7 +2350,7 @@ export function Documents() {
                 {
                   {
                     title: tr("Название"),
-                    document_type: "Тип",
+                    document_type: tr("Тип"),
                     issued: tr("Дата выдачи"),
                     expires: tr("Действует до"),
                     notes: tr("Заметка"),
@@ -2343,7 +2359,11 @@ export function Documents() {
                 <input
                   name={key}
                   type={key === "issued" || key === "expires" ? "date" : "text"}
-                  defaultValue={edit[key]}
+                  defaultValue={
+                    key === "document_type"
+                      ? documentTypeLabel(edit[key])
+                      : edit[key]
+                  }
                   required={key === "title"}
                 />
               </label>
@@ -2393,16 +2413,7 @@ export function SettingsPage() {
   const cUnit = consumptionUnit(state);
   const isDefaultUnits =
     cur === "RUB" && dUnit === "km" && vUnit === "l" && cUnit === "l_100km";
-  const localeTitle = {
-    ru: "Русский",
-    en: "English",
-    de: "Deutsch",
-    zh: "简体中文",
-    hi: "हिन्दी",
-    es: "Español",
-    ar: "العربية",
-    fr: "Français",
-  }[getLocale()];
+  const localeTitle = localeInfo[getLocale()].name;
   function updateUnits(patch: Record<string, string>) {
     void save("settings", patch)
       .then(() => notify(tr("Настройки единиц и валюты сохранены")))
@@ -2525,18 +2536,13 @@ export function SettingsPage() {
             <div>
               <dt>{tr("Язык и единицы")}</dt>
               <dd>
-                {isDefaultUnits
-                  ? {
-                      ru: "Русский · ₽ · км · л",
-                      en: "English · ₽ · km · L",
-                      de: "Deutsch · ₽ · km · l",
-                      zh: "简体中文 · ₽ · km · L",
-                      hi: "हिन्दी · ₽ · km · L",
-                      es: "Español · ₽ · km · L",
-                      ar: "العربية · ₽ · km · L",
-                      fr: "Français · ₽ · km · L",
-                    }[getLocale()]
-                  : `${localeTitle} · ${currencySymbol(cur)} · ${distanceShort(dUnit)} · ${volumeShort(vUnit)} · ${consumptionShort(cUnit)}`}
+                {[
+                  localeTitle,
+                  currencySymbol(cur),
+                  distanceShort(dUnit),
+                  volumeShort(vUnit),
+                  ...(!isDefaultUnits ? [consumptionShort(cUnit)] : []),
+                ].join(" · ")}
               </dd>
             </div>
           </dl>

@@ -31,6 +31,7 @@ from backend.domain import (
     iso,
     integer,
 )
+from backend.output_locale import LOCALES
 from backend.renewal_schedule import latest_renewal, project_renewal, renewal_cycle, validate_schedule
 
 TABLES = {
@@ -290,7 +291,7 @@ class Store:
                 raw_data = dict(payload.get("data") or {})
                 if "locale" in raw_data and (
                     not isinstance(raw_data["locale"], str)
-                    or raw_data["locale"] not in {"ru", "en", "de", "zh", "hi", "es", "ar", "fr"}
+                    or raw_data["locale"] not in LOCALES
                 ):
                     raise ValueError("Неподдерживаемый язык интерфейса")
                 if "currency" in raw_data:

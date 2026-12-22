@@ -1,6 +1,6 @@
 [project]
 name = "mashina"
-version = "1.22.0"
+version = "1.22.1"
 description = "Private self-hosted vehicle management"
 requires-python = ">=3.12"
 dependencies = [
@@ -12,7 +12,9 @@ dependencies = [
     "sqlalchemy>=2.0,<3",
     "alembic>=1.15,<2",
     "pydantic>=2.10,<3",
-    "reportlab>=4.4,<5",
+    "reportlab>=4.5.1,<5",
+    "uharfbuzz>=0.57,<1",
+    "python-bidi>=0.6,<1",
     "pywebpush>=2,<3",
     "filelock>=3.20,<4",
 ]

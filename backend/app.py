@@ -4,7 +4,6 @@ import asyncio
 from collections import OrderedDict
 from contextlib import asynccontextmanager
 import csv
-from datetime import date
 from decimal import Decimal
 import hashlib
 import io
@@ -55,7 +54,7 @@ from backend.receipt_inbox import PREFIX as RECEIPT_CONFIRM, install_receipt_inb
 from backend.machine_api import install_machine
 from backend.ocr import recognize, MAX_SOURCE
 from backend.previews import card_preview
-from backend.output_locale import user_locale, user_units, translate, number
+from backend.output_locale import Locale, date_label, user_locale, user_units, translate, number
 from starlette.concurrency import run_in_threadpool
 
 
@@ -74,12 +73,16 @@ class Credentials(BaseModel):
     username: str = Field(min_length=3, max_length=64)
     password: str = Field(min_length=12, max_length=256)
     bootstrap_token: str = Field(default="", max_length=256)
-    locale: Literal["ru", "en", "de", "zh", "hi", "es", "ar", "fr"] = "ru"
+    locale: Locale = "ru"
 
 
 class LogoutInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     push_endpoint: str = Field(default="", max_length=4096)
+
+
+class DemoInput(BaseModel):
+    locale: Locale | None = None
 
 
 class Mutation(BaseModel):
@@ -330,7 +333,7 @@ def create_app(data_path=None, bootstrap_token=None):
         return login_response(users[0]["id"], users[0]["username"])
 
     @app.post(PREFIX + "/demo")
-    def demo_login(request: Request):
+    def demo_login(request: Request, body: DemoInput | None = None):
         throttle(request, "demo", 12)
         prior_demo = hashlib.sha256(request.cookies.get(cookie_name, "").encode()).hexdigest()
         with demo_lock:
@@ -344,7 +347,7 @@ def create_app(data_path=None, bootstrap_token=None):
             demo_store = None
             try:
                 demo_store = Store(temp.name)
-                owner = seed(demo_store)
+                owner = seed(demo_store, body.locale if body else None)
             except Exception:
                 if demo_store is not None:
                     demo_store.close()
@@ -782,7 +785,7 @@ def create_app(data_path=None, bootstrap_token=None):
                 if event.get("deleted"):
                     continue
                 # Category and description are user data, even when identical to a system label.
-                writer.writerow([date.fromisoformat(event["occurred_at"][:10]).strftime("%d/%m/%Y" if locale == "en" else "%d.%m.%Y"), safe_cell(cars.get(event["vehicle_id"], "")),
+                writer.writerow([date_label(event["occurred_at"], locale), safe_cell(cars.get(event["vehicle_id"], "")),
                                  translate(kinds.get(event["kind"], event["kind"]), locale),
                                  safe_cell(event.get("category", "")), safe_cell(event.get("description", "")),
                                  number(Decimal(event.get("amount_minor", 0)) / 100, locale, 2),

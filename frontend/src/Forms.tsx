@@ -6,6 +6,7 @@ import {
   currencySymbol,
   defaultCurrency,
   distanceUnit,
+  documentTypes,
   kindNames,
   money,
   today,
@@ -650,18 +651,7 @@ export function RecordForm({
             <Field label={tr("Название")} name="title" required />
             <Field label={tr("Тип документа")} name="document_type">
               <select name="document_type">
-                {[
-                  tr("СТС"),
-                  tr("ПТС / ЭПТС"),
-                  tr("ОСАГО"),
-                  tr("КАСКО"),
-                  tr("Договор"),
-                  tr("Заказ-наряд"),
-                  tr("Чек"),
-                  tr("Диагностическая карта"),
-                  tr("Фотография"),
-                  tr("Прочее"),
-                ].map((t) => (
+                {documentTypes.map((t) => (
                   <option key={t} value={t}>
                     {tr(t)}
                   </option>

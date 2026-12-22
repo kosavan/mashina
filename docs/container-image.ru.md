@@ -4,10 +4,10 @@
 
 MASHINA поставляется через GitHub Container Registry для `linux/amd64` и `linux/arm64`. В Linux установите Docker Engine и Compose. В macOS и Windows используйте Docker Desktop с контейнерами Linux. Указывайте конкретную опубликованную версию.
 
-1. Скачайте [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.22.0/compose.registry.yml) из [релиза](https://github.com/kosavan/mashina/releases/tag/v1.22.0) в отдельную папку для установки. Создайте там файл `.env` и добавьте в него строку ниже. Дополнительные настройки приведены в [.env.example](https://github.com/kosavan/mashina/blob/v1.22.0/.env.example).
+1. Скачайте [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.22.1/compose.registry.yml) из [релиза](https://github.com/kosavan/mashina/releases/tag/v1.22.1) в отдельную папку для установки. Создайте там файл `.env` и добавьте в него строку ниже. Дополнительные настройки приведены в [.env.example](https://github.com/kosavan/mashina/blob/v1.22.1/.env.example).
 
    ```dotenv
-   MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.22.0
+   MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.22.1
    ```
 
 2. Создайте рядом папку `data`. При использовании Docker Desktop выбирайте локальную папку вне облачной синхронизации и сетевых дисков. Команда `chown` ниже задаёт права новой папки для запуска сервиса без root.

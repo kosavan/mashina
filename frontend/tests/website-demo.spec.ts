@@ -102,15 +102,17 @@ test("the public guides switch languages and recalculate locally on a phone", as
 
   await page.goto(new URL("index.html", site).href);
   await checkLayout();
+  await page.locator(".locale summary").click();
+  await expect(page.locator(".guide-languages a:visible")).toHaveCount(8);
   await page.getByRole("link", { name: "Русский" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await checkLayout();
-  await page.getByRole("link", { name: "Статьи", exact: true }).click();
+  await page.locator("header").getByRole("link", { name: "Статьи", exact: true }).click();
   await checkLayout();
   await page.getByRole("link", { name: /Калькулятор расхода топлива/ }).click();
   await checkLayout();
   const result = page.getByRole("status");
-  await expect(result).toContainText("7,5 L/100 km");
+  await expect(result).toContainText("7,5 л/100 км");
   await page.getByRole("spinbutton", { name: "Расстояние" }).fill("0");
   await page.getByRole("button", { name: "Рассчитать" }).click();
   await expect(result).toContainText("Введите положительные числа");
@@ -123,4 +125,25 @@ test("the public guides switch languages and recalculate locally on a phone", as
   await expect(result).toContainText("4.66 L/100 km");
   await checkLayout();
   expect(requests).toEqual([]);
+});
+
+test("every home page keeps the chosen language in the browser demo", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const language of ["en", "ru", "de", "fr", "es", "ar", "hi", "zh-Hans"]) {
+    await page.goto(new URL("index.html", site).href);
+    await page.locator(".locale summary").click();
+    await page.locator(`.guide-languages a[lang="${language}"]`).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    if (language === "ar") await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator(".hero-car").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await page.locator("#fill-up button[type=submit]").click();
+    const result = page.locator("#result");
+    const litre = await result.getAttribute("data-litre");
+    const km = await result.getAttribute("data-km");
+    expect(litre && km).toBeTruthy();
+    await expect(result.locator("strong")).toContainText(`${litre}/100 ${km}`);
+  }
 });

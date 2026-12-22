@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="$lang">
+<html lang="$lang"$direction>
 <head>
   <meta charset="utf-8">
   <meta name="google-site-verification" content="T-Bl1g4h4mjZoQeg2gQY1BCypl25vcxf4PySnJ8zcIg" />
@@ -23,15 +23,15 @@
 <body class="home">
   <a class="skip" href="#main">$skip</a>
   <header>
-    <a class="wordmark" href="$home">MASHINA</a>
+    <a class="wordmark" dir="ltr" href="$home">MASHINA</a>
     <nav aria-label="$navigation">
       <a href="#features">$features</a>
       <a href="#install">$install</a>
-      <a href="${root}guides/$lang/index.html">$articles</a>
+      <a href="${root}guides/$directory/index.html">$articles</a>
       <a href="#faq">$faq</a>
     </nav>
     <div class="tools">
-      <a class="switch" lang="$other" hreflang="$other" href="$otherHome" aria-label="$language">$other</a>
+      $languageMenu
       <a class="github" href="$repo">GitHub <span aria-hidden="true">↗</span></a>
     </div>
   </header>
@@ -52,10 +52,10 @@
         </div>
         <p class="note">$note</p>
       </div>
-      <a class="hero-car" href="${root}guides/$lang/demo.html" aria-label="$browserDemo">
+      <a class="hero-car" href="${root}guides/$directory/demo.html" aria-label="$browserDemo">
         <img src="${root}assets/volvo-demo.webp" width="1400" height="788" fetchpriority="high" alt="">
         <span class="instruments">
-          <span><small>$vehicle</small>Volvo XC60</span>
+          <span><small>$vehicle</small><bdi>Volvo XC60</bdi></span>
           <span><small>$odometer</small>$reading</span>
           <span class="ticks" aria-hidden="true"></span>
           <span class="go" aria-hidden="true">↗</span>
@@ -66,14 +66,14 @@
       <div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h1M6 17.5h1"/></svg>
         <h2>$host</h2>
-        <a href="$docs/container-image$ext">$docker</a>
+        <a href="$installation">$docker</a>
         <a href="$docs/standalone$ext">$standalone</a>
       </div>
       <div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V5a2 2 0 0 1 2-2h10l6 6v10a2 2 0 0 1-2 2h-6M15 3v6h6M2 17h9m-4-4 4 4-4 4"/></svg>
         <h2>$import</h2>
         <a href="$docs/integrations$ext$importAnchor">$csv</a>
-        <a href="${root}guides/$lang/self-hosted-lubelogger-alternatives.html">$compare</a>
+        <a href="${root}guides/$directory/self-hosted-lubelogger-alternatives.html">$compare</a>
       </div>
       <div>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10L12 2l9 8v11ZM12 21V11m0 7 4-4m-4 3-4-4"/><circle cx="12" cy="10" r="1"/><circle cx="8" cy="13" r="1"/><circle cx="16" cy="14" r="1"/></svg>
@@ -104,7 +104,7 @@
         <h2>$fill</h2>
         <p>$fillIntro</p>
         <div class="actions">
-          <a class="button" href="${root}guides/$lang/demo.html">$tryDemo</a>
+          <a class="button" href="${root}guides/$directory/demo.html">$tryDemo</a>
           <a href="${root}assets/fill-up-demo.mp4" download>$download</a>
         </div>
       </div>
@@ -129,7 +129,7 @@
         <p><a href="$telegramGuide">$exploreTelegram →</a></p>
         <p><a href="$correctionGuide">$fixFillUp →</a></p>
         <p><a href="${root}$costLink">$calculate →</a></p>
-        <p><a href="${root}guides/$lang/index.html">$allGuides →</a></p>
+        <p><a href="${root}guides/$directory/index.html">$allGuides →</a></p>
       </div>
       <ol>
         <li><strong>$stepOne</strong> $stepOneText</li>
@@ -144,7 +144,7 @@
         <details open><summary>$q4</summary><p>$a4 <a href="$telegramGuide">$exploreTelegram →</a></p></details>
         <details><summary>$q1</summary><p>$a1</p></details>
         <details><summary>$q2</summary><p>$a2</p></details>
-        <details><summary>$q3</summary><p>$a3 <a href="${root}guides/$lang/self-hosted-lubelogger-alternatives.html">$compare →</a></p></details>
+        <details><summary>$q3</summary><p>$a3 <a href="${root}guides/$directory/self-hosted-lubelogger-alternatives.html">$compare →</a></p></details>
         <details><summary>$q5</summary><p>$a5</p></details>
       </div>
     </section>
@@ -157,9 +157,9 @@
     </section>
   </main>
   <footer>
-    <a class="wordmark" href="$home">MASHINA</a>
+    <a class="wordmark" dir="ltr" href="$home">MASHINA</a>
     <a href="$docs/roadmap$ext">$roadmap</a>
-    <a href="$otherHome#$otherGuideId" id="$otherGuideId" lang="$other">$otherGuide</a>
+    $footerGuide
   </footer>
 </body>
 </html>

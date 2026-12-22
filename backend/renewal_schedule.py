@@ -5,6 +5,7 @@ import json
 
 from fastapi import Depends, HTTPException, Response
 
+from backend.output_locale import translate, user_locale
 
 RENEWAL_TYPES = ("registration", "insurance")
 LEAD_DAYS = (7, 14, 30)
@@ -94,14 +95,8 @@ def install_renewal_calendar(app, session):
             renewal_type = renewal.get("type")
             if row["deleted"] or renewal_type not in RENEWAL_TYPES:
                 raise HTTPException(404, "Запись о продлении недоступна")
-            settings = c.exec_driver_sql(
-                "SELECT settings FROM users WHERE id=?", (actor,)
-            ).scalar_one()
-        russian = (json.loads(settings or "{}").get("locale") or "ru") == "ru"
-        title = {
-            "registration": "Продлить регистрацию" if russian else "Registration renewal",
-            "insurance": "Продлить страховку" if russian else "Insurance renewal",
-        }[renewal_type]
+        label = "Продлить регистрацию" if renewal_type == "registration" else "Продлить страховку"
+        title = translate(label, user_locale(store, actor))
         ics = "\r\n".join(
             (
                 "BEGIN:VCALENDAR",

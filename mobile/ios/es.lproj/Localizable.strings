@@ -1,0 +1,14 @@
+"server" = "Servidor";
+"connect" = "Conectar";
+"connect_title" = "Conectar con MASHINA";
+"connect_help" = "Introduce la IP local o el enlace HTTPS de tu servidor MASHINA. Las conexiones HTTP locales no están cifradas.";
+"connecting" = "Verificando el servidor…";
+"bad_address" = "Introduce una dirección IPv4 privada o un enlace HTTPS sin ruta ni credenciales.";
+"server_failed" = "No se pudo verificar MASHINA. Comprueba la dirección, el puerto y la conexión de red.";
+"page_failed" = "No se pudo abrir MASHINA. Comprueba la conexión e inténtalo de nuevo.";
+"retry" = "Reintentar";
+"loading" = "Abriendo MASHINA…";
+"cancel" = "Cancelar";
+"change_address" = "Cambiar dirección";
+"ok" = "Aceptar";
+"download_failed" = "Error de descarga";

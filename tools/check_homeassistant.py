@@ -1,7 +1,9 @@
 """Run with python -m tools.check_homeassistant in an isolated HA Core environment."""
 
 import asyncio
+import json
 from datetime import date
+from pathlib import Path
 from secrets import token_hex
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -69,6 +71,8 @@ async def run():
             entities = []
             await sensors(hass, entry, entities.extend)
             assert len({e.unique_id for e in entities}) == 12
+            assert all(e.translation_key == e.field for e in entities)
+            assert all(e.unique_id == f"test_{e.vehicle}_{e.field}" for e in entities)
             assert {e.field: e.native_value for e in entities} == dict(
                 odometer=123,
                 overdue=1,
@@ -77,6 +81,25 @@ async def run():
                 remaining_days=3,
                 remaining_km=-2,
             )
+            folder = Path(__file__).resolve().parents[1] / "custom_components/mashina/translations"
+            for path in folder.glob("*.json"):
+                labels = json.loads(path.read_bytes())["entity"]["sensor"]
+                translations = {
+                    f"component.mashina.entity.sensor.{field}.name": value["name"]
+                    for field, value in labels.items()
+                }
+                localized = []
+                await sensors(hass, entry, localized.extend)
+                assert len(localized) == 12
+                for entity in localized:
+                    entity.platform = SimpleNamespace(
+                        domain="sensor",
+                        platform_name="mashina",
+                        platform_translations=translations,
+                        component_translations={},
+                    )
+                    assert entity.name == labels[entity.field]["name"], path
+                    assert entity.device_info["name"] in {"Roadster", "Tourer"}
             cars.pop()
             await entry.runtime_data.async_refresh()
             assert sum(e.available for e in entities) == 6

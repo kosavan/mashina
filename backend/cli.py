@@ -1,6 +1,5 @@
 """Local-only administration; never prints passwords or bootstrap secrets."""
 
-import argparse
 from contextlib import ExitStack
 from datetime import datetime
 import getpass
@@ -11,11 +10,12 @@ import secrets
 import uuid
 from backend.storage import Store
 from backend.backup import save_backup, restore_backup
+from backend.cli_locale import cli_parser, error_message, message
 
 
 def main():
-    parser = argparse.ArgumentParser(description="MASHINA administration")
-    parser.add_argument(
+    parser, commands, options = cli_parser("admin_help")
+    commands.add_argument(
         "command",
         choices=[
             "bootstrap",
@@ -27,21 +27,15 @@ def main():
             "notifications-dispatch",
         ],
     )
-    parser.add_argument("--data", default=os.getenv("MASHINA_DATA", "data"))
-    parser.add_argument("--file")
-    parser.add_argument("--backup-dir", default="backups")
-    parser.add_argument("--keep", type=int, default=int(os.getenv("MASHINA_BACKUP_KEEP", "7")))
-    parser.add_argument(
-        "--send", action="store_true", help="Explicitly allow outbound notification requests"
-    )
-    parser.add_argument(
-        "--receive-links",
-        action="store_true",
-        help="Receive private Telegram linking codes; requires --send",
-    )
+    options.add_argument("--data", default=os.getenv("MASHINA_DATA", "data"))
+    options.add_argument("--file")
+    options.add_argument("--backup-dir", default="backups")
+    options.add_argument("--keep", type=int, default=int(os.getenv("MASHINA_BACKUP_KEEP", "7")))
+    options.add_argument("--send", action="store_true", help=message("send"))
+    options.add_argument("--receive-links", action="store_true", help=message("links"))
     args = parser.parse_args()
     if args.receive_links and (not args.send or args.command != "notifications-dispatch"):
-        parser.error("--receive-links requires notifications-dispatch --send")
+        parser.error(message("need_send"))
     stack = ExitStack()
     if args.command == "notifications-dispatch":
         from backend.notifications import notification_guard
@@ -49,37 +43,35 @@ def main():
         try:
             stack.enter_context(notification_guard(args.data))
         except ValueError as exc:
-            parser.error(str(exc))
+            parser.error(error_message(exc))
     store = Store(args.data)
     try:
         if args.command in {"bootstrap", "create-admin"}:
             if store.query("SELECT id FROM users"):
-                parser.error("Administrator already exists")
+                parser.error(message("exists"))
             if args.command == "bootstrap":
                 target = store.path / ".bootstrap-token"
                 target.write_text(secrets.token_urlsafe(32))
                 target.chmod(0o600)
-                print(
-                    f"One-time token saved locally to {target.resolve()}; keep private and enter in setup."
-                )
+                print(message("token", path=target.resolve()))
             else:
                 from backend.app import HASHER
 
-                username = input("Username (3-64 characters): ").strip()
-                password = getpass.getpass("Password (12+ characters): ")
+                username = input(message("username") + " ").strip()
+                password = getpass.getpass(message("password") + " ")
                 if not 3 <= len(username) <= 64 or not 12 <= len(password) <= 256:
-                    parser.error("Invalid username/password length")
-                if password != getpass.getpass("Confirm password: "):
-                    parser.error("Passwords differ")
+                    parser.error(message("credentials_invalid"))
+                if password != getpass.getpass(message("confirm") + " "):
+                    parser.error(message("different"))
                 with store.transaction() as c:
                     c.exec_driver_sql(
                         "INSERT INTO users(id,username,password_hash,is_admin) VALUES(?,?,?,1)",
                         (str(uuid.uuid4()), username, HASHER.hash(password)),
                     )
-                print("Administrator created.")
+                print(message("created"))
         elif args.command == "backup":
             if args.keep < 1:
-                parser.error("Retention must be at least 1")
+                parser.error(message("keep"))
             directory = Path(args.backup_dir)
             directory.mkdir(parents=True, exist_ok=True)
             target = directory / f"mashina-{datetime.now():%Y%m%d-%H%M%S-%f}.zip"
@@ -87,18 +79,16 @@ def main():
             target.chmod(0o600)
             for old in sorted(directory.glob("mashina-*.zip"), reverse=True)[args.keep :]:
                 old.unlink()
-            print(f"Backup saved: {target.resolve()}. Copy to a different physical disk.")
+            print(message("backup", path=target.resolve()))
         elif args.command == "notification-keys":
             from backend.notifications import initialize_identity
 
             initialize_identity(store)
-            print(
-                "Web Push identity initialized locally. Public key is available in notification settings."
-            )
+            print(message("push"))
         elif args.command == "notification-resume":
             with store.transaction() as c:
                 c.exec_driver_sql("UPDATE notification_identity SET paused=0")
-            print("Server notification pause removed. Each user must enable their own channels.")
+            print(message("resume"))
         elif args.command == "notifications-dispatch":
             from backend.notification_delivery import dispatch, receive_telegram_links
 
@@ -110,11 +100,11 @@ def main():
             )
         else:
             if not args.file:
-                parser.error("--file is required; stop the app before CLI restore")
+                parser.error(message("restore_required"))
             restore_backup(store, Path(args.file))
-            print("Restore verified and applied. Sessions invalidated.")
+            print(message("restored"))
     except ValueError as exc:
-        parser.error(str(exc))
+        parser.error(error_message(exc))
     finally:
         store.close()
         stack.close()

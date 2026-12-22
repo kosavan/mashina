@@ -17,12 +17,14 @@ import { useApp } from "./context";
 import { api, cachedAPI } from "./offline";
 import {
   CURRENCIES,
+  categoryLabel,
   defaultCurrency,
   distanceShort,
   distanceUnit,
   money,
   number,
   today,
+  volumeShort,
 } from "./utils";
 import type { RecordBase, Mutation } from "./types";
 import { Button } from "./components/ui/button";
@@ -699,7 +701,7 @@ function CSVImport() {
                 "Сохраните таблицу в UTF-8. Для заправки нужны любые два значения: сумма, объём в литрах и цена за литр. Для заправки нужен пробег в километрах. Максимум 1 000 строк и 2 МБ.",
               )}
             </p>
-            <code className="csv-example">
+            <code className="csv-example" dir="ltr">
               external_id,occurred_at,kind,amount,description
               <br />
               {tr("my-001,2026-01-15,expense,1500,Мойка")}
@@ -757,18 +759,12 @@ function CSVImport() {
                     });
                   }}
                 >
-                  {getLocale() === "ru"
-                    ? "Импорт из LubeLogger"
-                    : "Import from LubeLogger"}
+                  {tr("Импорт из LubeLogger")}
                 </Button>
                 {mapping.lubelogger && (
                   <>
                     <label className="field">
-                      <span>
-                        {getLocale() === "ru"
-                          ? "Единицы в файле"
-                          : "Source units"}
-                      </span>
+                      <span>{tr("Единицы в файле")}</span>
                       <select
                         value={mapping.lubelogger}
                         onChange={(e) =>
@@ -779,17 +775,27 @@ function CSVImport() {
                           })
                         }
                       >
-                        <option value="km_l">km · L</option>
-                        <option value="mi_l">mi · L</option>
-                        <option value="mi_us">mi · US gal</option>
-                        <option value="mi_uk">mi · UK gal</option>
-                        <option value="km_us">km · US gal</option>
+                        <option value="km_l">
+                          {distanceShort("km")} · {volumeShort("l")}
+                        </option>
+                        <option value="mi_l">
+                          {distanceShort("mi")} · {volumeShort("l")}
+                        </option>
+                        <option value="mi_us">
+                          {distanceShort("mi")} · {tr("гал США")}
+                        </option>
+                        <option value="mi_uk">
+                          {distanceShort("mi")} · {tr("гал Великобритании")}
+                        </option>
+                        <option value="km_us">
+                          {distanceShort("km")} · {tr("гал США")}
+                        </option>
                       </select>
                     </label>
                     <p className="muted">
-                      {getLocale() === "ru"
-                        ? "Проверьте тип записи, порядок дня и месяца, валюту и единицы. В MASHINA значения сохраняются в км и литрах."
-                        : "Check record type, date order, currency and units. Values are stored in km and litres."}
+                      {tr(
+                        "Проверьте тип записи, порядок дня и месяца, валюту и единицы. В MASHINA значения сохраняются в км и литрах.",
+                      )}
                     </p>
                   </>
                 )}
@@ -958,7 +964,15 @@ function CSVImport() {
                 <span>
                   <strong>
                     {tr("Строка ")}
-                    {row.line} · {row.source.description || row.source.kind}
+                    {row.line} ·{" "}
+                    {row.source.description ||
+                      (Object.hasOwn(historyKinds, row.source.kind)
+                        ? tr(
+                            historyKinds[
+                              row.source.kind as keyof typeof historyKinds
+                            ],
+                          )
+                        : row.source.kind)}
                   </strong>
                   <small>
                     {(row.error && tr(row.error)) ||
@@ -969,9 +983,11 @@ function CSVImport() {
                       row.data &&
                       [
                         row.data.odometer != null
-                          ? row.data.odometer + " km"
+                          ? row.data.odometer + " " + distanceShort("km")
                           : "",
-                        row.data.liters ? row.data.liters + " L" : "",
+                        row.data.liters
+                          ? row.data.liters + " " + volumeShort("l")
+                          : "",
                       ]
                         .filter(Boolean)
                         .map((value) => <span key={value}> · {value}</span>)}
@@ -1139,6 +1155,14 @@ export default function OwnershipTools({
       };
     });
   const dUnit = distanceUnit(state);
+  // The forecast comes from a second API call, outside the localized demo state.
+  const demoTitles = session.demo
+    ? new Map(
+        [...state.reminders, ...(state.recurring_costs || [])].map(
+          ({ id, title }) => [id, title],
+        ),
+      )
+    : undefined;
   async function remove(entity: Mutation["entity"], row: RecordBase) {
     if (!confirm(tr("Удалить запись? Действие можно отменить."))) return;
     try {
@@ -1416,7 +1440,8 @@ export default function OwnershipTools({
               {budgets.map((budget) => (
                 <article className="panel budget-card" key={budget.id}>
                   <span className="eyebrow">
-                    {budget.category || tr("ВСЕ РАСХОДЫ")} · {budget.currency}
+                    {categoryLabel(budget.category) || tr("ВСЕ РАСХОДЫ")} ·{" "}
+                    {budget.currency}
                   </span>
                   <h2>{money(budget.actual_minor, budget.currency)}</h2>
                   <p className="muted">
@@ -1549,7 +1574,7 @@ export default function OwnershipTools({
                   <div className="forecast-row" key={i}>
                     <span>{row.date}</span>
                     <strong>
-                      {row.title}
+                      {demoTitles?.get(row.id) ?? row.title}
                       {row.source === "maintenance" && (
                         <small className="muted">
                           {tr("Оценка ТО")}
@@ -1579,7 +1604,7 @@ export default function OwnershipTools({
                 >
                   <span>{row.due_date || tr("По пробегу")}</span>
                   <strong>
-                    {row.title}
+                    {demoTitles?.get(row.id) ?? row.title}
                     <small className="muted">
                       {row.estimated_cost_minor == null
                         ? tr("Стоимость не задана")

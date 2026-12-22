@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MASHINA",
+        "data": {
+          "url": "服务器网址",
+          "token": "只读密钥"
+        }
+      },
+      "reauth_confirm": {
+        "title": "MASHINA",
+        "data": {
+          "token": "只读密钥"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "请检查服务器网址和 API 是否可用",
+      "invalid_auth": "请检查访问密钥"
+    },
+    "abort": {
+      "already_configured": "已配置此服务器",
+      "reauth_successful": "访问密钥已更新"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "总里程"
+      },
+      "next_service": {
+        "name": "下次保养"
+      },
+      "remaining_km": {
+        "name": "距下次保养的里程"
+      },
+      "remaining_days": {
+        "name": "距下次保养的天数"
+      },
+      "overdue": {
+        "name": "逾期项目数"
+      },
+      "last_fill": {
+        "name": "上次加油日期"
+      }
+    }
+  }
+}

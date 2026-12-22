@@ -4,6 +4,7 @@ import { tr } from "./i18n";
 import { Button } from "./components/ui/button";
 import {
   CURRENCIES,
+  categoryLabel,
   dateLabel,
   distanceShort,
   distanceUnit,
@@ -28,7 +29,10 @@ type Draft = Partial<Fault & Fluid & Part & Schedule & Warranty & Spec>;
 export const serviceLabel = (event: Entry) =>
   dateLabel(event.occurred_at) +
   " · " +
-  (event.description || event.vendor || event.category || tr("ТО / ремонт"));
+  (event.description ||
+    event.vendor ||
+    categoryLabel(event.category) ||
+    tr("ТО / ремонт"));
 export function CareEditor({
   group,
   car,
@@ -452,7 +456,7 @@ export function CareEditor({
           </fieldset>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tr(error)}</p>}
       <Button disabled={busy || sending}>{tr("Сохранить")}</Button>
       {initial.id && (
         <Button

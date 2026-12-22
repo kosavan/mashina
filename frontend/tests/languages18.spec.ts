@@ -13,7 +13,7 @@ test.afterEach(async ({ page, context }) => {
 
 test("unvisited language catalogs switch offline and preserve the final account preference", async ({ page, context }) => {
   await page.goto("/");
-  await page.getByLabel("Язык / Language", { exact: true }).selectOption("en");
+  await page.locator(".language-picker select").selectOption("en");
   await page.getByRole("button", { name: "Explore the demo garage" }).click();
   await expect(page.getByRole("heading", { name: "My garage", exact: true })).toBeVisible();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -22,9 +22,24 @@ test("unvisited language catalogs switch offline and preserve the final account 
   await context.setOffline(true);
   for (const locale of ["zh", "hi", "es", "ar", "fr"]) {
     const dictionary = JSON.parse(readFileSync(`src/locales/${locale}.json`, "utf8"));
-    await page.getByLabel("Язык / Language", { exact: true }).selectOption(locale);
+    await page.locator(".language-picker select").selectOption(locale);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.getByRole("heading", { name: dictionary["Настройки"], exact: true })).toBeVisible();
+    await expect(page.getByLabel(dictionary["Язык приложения"], { exact: true })).toHaveValue(locale);
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", `/manifest.${locale}.webmanifest`);
+    const manifest = await page.evaluate(async () => {
+      const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!;
+      return (await fetch(link.href)).json();
+    });
+    expect(manifest).toMatchObject({
+      id: "/", start_url: "/", scope: "/", lang: locale,
+      dir: locale === "ar" ? "rtl" : "ltr",
+      name: dictionary["MASHINA — цифровой гараж"],
+      description: dictionary["Ваши автомобили, расходы и история — под вашим контролем."],
+    });
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content", dictionary["MASHINA — ваш персональный цифровой гараж. История, обслуживание и расходы под вашим контролем."],
+    );
   }
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
@@ -38,11 +53,12 @@ for (const locale of ["zh", "hi", "es", "ar", "fr"]) {
     const t = (key: string) => dictionary[key] as string;
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/");
-    await page.getByLabel("Язык / Language", { exact: true }).selectOption(locale);
+    await page.locator(".language-picker select").selectOption(locale);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
     await page.getByRole("button", { name: t("Посмотреть демогараж"), exact: true }).click();
     await expect(page.getByRole("heading", { name: t("Мой гараж"), exact: true })).toBeVisible();
+    expect((await (await page.request.get("/api/v1/state")).json()).settings.locale).toBe(locale);
     await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await page.reload();
     await expect(page.getByRole("heading", { name: t("Мой гараж"), exact: true })).toBeVisible();

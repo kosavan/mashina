@@ -6,12 +6,12 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import DOMAIN
 
 FIELDS = {
-    "odometer": ("Odometer", "km"),
-    "next_service": ("Next service", None),
-    "remaining_km": ("Service distance", "km"),
-    "remaining_days": ("Service days", "d"),
-    "overdue": ("Overdue", None),
-    "last_fill": ("Last fill", None),
+    "odometer": "km",
+    "next_service": None,
+    "remaining_km": "km",
+    "remaining_days": "d",
+    "overdue": None,
+    "last_fill": None,
 }
 
 
@@ -45,7 +45,8 @@ class VehicleSensor(CoordinatorEntity, SensorEntity):
             "name": self.coordinator.data[vehicle]["name"],
             "manufacturer": "MASHINA",
         }
-        self._attr_name, self._attr_native_unit_of_measurement = FIELDS[field]
+        self._attr_translation_key = field
+        self._attr_native_unit_of_measurement = FIELDS[field]
         if field == "last_fill":
             self._attr_device_class = SensorDeviceClass.DATE
 

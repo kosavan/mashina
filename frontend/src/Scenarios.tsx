@@ -128,7 +128,7 @@ export function Scenarios({
         </label>
       )}
       <label>
-        {tr("Пробег")} · km / {tr("Год")}
+        {tr("Пробег")} · {distanceShort("km")} / {tr("Год")}
         <input
           value={km}
           inputMode="numeric"
@@ -138,37 +138,42 @@ export function Scenarios({
         />
       </label>
       <div className="energy-grid">
-        {[tr("Бензин"), tr("Дизель"), "LPG", tr("Электричество")].map(
-          (name, i) => (
-            <fieldset key={name}>
-              <legend>{name}</legend>
-              {rates[i].map((value, j) => (
-                <label key={j}>
-                  {j
-                    ? tr("Цена за единицу") + " · " + currency
-                    : (i === 3 ? "kWh" : "L") + " / 100 km"}
-                  <input
-                    value={value}
-                    inputMode="decimal"
-                    maxLength={12}
-                    onChange={(e) =>
-                      setRates(
-                        rates.map((row, k) =>
-                          i === k
-                            ? row.map((v, l) => (j === l ? e.target.value : v))
-                            : row,
-                        ),
-                      )
-                    }
-                  />
-                </label>
-              ))}
-              <output>
-                {comparison[i] === null ? "—" : money(comparison[i], currency)}
-              </output>
-            </fieldset>
-          ),
-        )}
+        {[
+          tr("Бензин"),
+          tr("Дизель"),
+          tr("Сжиженный газ"),
+          tr("Электричество"),
+        ].map((name, i) => (
+          <fieldset key={name}>
+            <legend>{name}</legend>
+            {rates[i].map((value, j) => (
+              <label key={j}>
+                {j
+                  ? tr("Цена за единицу") + " · " + currency
+                  : i === 3
+                    ? tr("кВт⋅ч / 100 км")
+                    : tr("л / 100 км")}
+                <input
+                  value={value}
+                  inputMode="decimal"
+                  maxLength={12}
+                  onChange={(e) =>
+                    setRates(
+                      rates.map((row, k) =>
+                        i === k
+                          ? row.map((v, l) => (j === l ? e.target.value : v))
+                          : row,
+                      ),
+                    )
+                  }
+                />
+              </label>
+            ))}
+            <output>
+              {comparison[i] === null ? "—" : money(comparison[i], currency)}
+            </output>
+          </fieldset>
+        ))}
       </div>
       {comparison.filter((v) => v !== null).length >= 2 && (
         <p>

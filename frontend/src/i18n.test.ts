@@ -3,6 +3,7 @@ import { getLocale, isLocale, setLocale, tr } from "./i18n";
 import {
   categories,
   categoryLabel,
+  documentTypeLabel,
   dateLabel,
   money,
   kindNames,
@@ -24,6 +25,36 @@ describe("interface language", () => {
     expect(isLocale("de")).toBe(true);
     expect(isLocale("ja")).toBe(false);
     expect(tr("Добавить автомобиль")).toBe("Добавить автомобиль");
+  });
+  it("translates preset labels without rewriting custom types or storage values", async () => {
+    await setLocale("en");
+    expect(documentTypeLabel("Чек")).toBe("Receipt");
+    expect(documentTypeLabel("История")).toBe("История");
+    expect(categoryLabel("Мойка и детейлинг")).toBe("Car wash and detailing");
+    expect(tr("constructor")).toBe("constructor");
+    expect(tr("__proto__")).toBe("__proto__");
+    const state = {
+      vehicles: [
+        {
+          name: "constructor",
+          care: {
+            faults: [{ name: "Царапина на двери · демо", system: "Body" }],
+          },
+        },
+      ],
+      events: [{ description: "__proto__" }],
+    } as unknown as State;
+    await setLocale("de");
+    expect(localizeDemo(state).vehicles[0]).toMatchObject({
+      name: "constructor",
+      care: { faults: [{ system: "Karosserie" }] },
+    });
+    expect(localizeDemo(state).events[0].description).toBe("__proto__");
+    await setLocale("ru");
+    expect(localizeDemo(state).vehicles[0].care?.faults[0].system).toBe(
+      "Кузов",
+    );
+    expect(state.vehicles[0].care?.faults[0].system).toBe("Body");
   });
   it("translates UI, parameters and dates while preserving units and canonical categories", () => {
     setLocale("en");
@@ -61,7 +92,7 @@ describe("interface language", () => {
       expect(value.match(/\{\d+\}/g)?.sort() ?? [], key).toEqual(
         key.match(/\{\d+\}/g)?.sort() ?? [],
       );
-      if (key !== "Язык / Language") expect(value, key).not.toMatch(/[а-яё]/i);
+      expect(value, key).not.toMatch(/[а-яё]/i);
     }
     expect(Object.keys(demoGerman).sort()).toEqual(
       Object.keys(demoEnglish).sort(),
@@ -82,8 +113,7 @@ describe("interface language", () => {
         expect(value.match(/\{\d+\}/g)?.sort() ?? [], key).toEqual(
           key.match(/\{\d+\}/g)?.sort() ?? [],
         );
-        if (key !== "Язык / Language")
-          expect(value, key).not.toMatch(/[а-яё]/i);
+        expect(value, key).not.toMatch(/[а-яё]/i);
       }
       await setLocale(locale);
       expect(tr("Мой гараж")).toBe(catalog["Мой гараж"]);
@@ -119,11 +149,30 @@ describe("interface language", () => {
     expect(germanDemo.events[0].amount_minor).toBe(123);
     expect(state.events[0].description).toBe("Бережная мойка кузова");
   });
-  it("has an English resource for each explicit static message", () => {
+  it("keeps import examples, filenames and server commands usable in every translation", () => {
+    for (const locale of ["en", "de", "zh", "hi", "es", "ar", "fr"]) {
+      const catalog: Record<string, string> = JSON.parse(
+        readFileSync(`src/locales/${locale}.json`, "utf8"),
+      );
+      for (const [key, value] of Object.entries(catalog)) {
+        const tokens = key.match(
+          /\.bootstrap-token|notification-(?:keys|resume)|poppler-utils|Tesseract|MASHINA_API_ENABLED|Telegram|\b(?:BOM|CSV|PDF|occurred_at|kind|expense|external_id|fuel|odometer|maintenance|station|vendor|tags|category|currency|liters|price|amount|note|rus|eng)\b/g,
+        );
+        for (const token of tokens ?? []) {
+          expect(value, `${locale}: ${key}`).toContain(token);
+        }
+      }
+      expect(catalog["my-001,2026-01-15,expense,1500,Мойка"]).toMatch(
+        /^my-001,2026-01-15,expense,1500,[^,]+$/,
+      );
+    }
+  });
+  it("covers literal UI messages including conditional actions and field maps", () => {
     const missing = new Set<string>();
-    for (const name of readdirSync("src").filter((name) =>
-      name.endsWith(".tsx"),
-    )) {
+    for (const name of readdirSync("src", {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((name) => /\.tsx?$/.test(name) && !name.includes(".test."))) {
       const source = ts.createSourceFile(
         name,
         readFileSync("src/" + name, "utf8"),
@@ -131,19 +180,22 @@ describe("interface language", () => {
         true,
       );
       function visit(node: ts.Node) {
-        if (
-          ts.isCallExpression(node) &&
-          node.expression.getText(source) === "tr" &&
-          node.arguments[0] &&
-          ts.isStringLiteral(node.arguments[0])
-        ) {
-          const key = node.arguments[0].text;
+        if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) {
+          const key = node.text;
+          // Language endonyms, vehicle brands, demo source data and dictation tokens.
+          const literal =
+            (name === "i18n.ts" &&
+              ["Русский", "ваш цифровой гараж"].includes(key)) ||
+            (name === "vehicleCatalog.ts" && ["ГАЗ", "УАЗ"].includes(key)) ||
+            (name === "VoiceEntry.tsx" && key === "р.") ||
+            (name === "demoLocale.ts" && Object.hasOwn(demoEnglish, key));
           if (
+            !literal &&
             /[а-яё]/i.test(key) &&
             !(key in english) &&
             !(key.replace(/\s+/g, " ").trim() in english)
           )
-            missing.add(key);
+            missing.add(name + ": " + key);
         }
         ts.forEachChild(node, visit);
       }

@@ -1,15 +1,19 @@
 """Entirely synthetic fixture data in separate per-session databases."""
 
 from datetime import date, timedelta
+import json
 import uuid
 
+from backend.output_locale import Locale, translate
 
-def seed(store):
+
+def seed(store, locale: Locale | None = None):
     owner = str(uuid.uuid4())
+    settings = json.dumps({"locale": locale} if locale else {})
     with store.transaction() as c:
         c.exec_driver_sql(
             "INSERT INTO users(id,username,password_hash,settings) VALUES(?,?,?,?)",
-            (owner, "Демо-гараж", "!no-login", "{}"),
+            (owner, "Демо-гараж", "!no-login", settings),
         )
     today = date.today()
     cars = [
@@ -235,7 +239,33 @@ def seed(store):
                     },
                 },
             )
+    # Keep the identities of unmodified examples in this ephemeral store only.
+    # A user-created or edited record can have exactly the same title.
+    store.demo_report_versions = {
+        row["id"]: row["version"]
+        for row in store.query(
+            "SELECT id,version FROM vehicles UNION ALL SELECT id,version FROM events"
+        )
+    }
     return owner
+
+
+def localize_demo_report(store, locale, car, vehicle, works, entries):
+    """Translate only already-allowlisted text from untouched fictional fixtures."""
+    versions = getattr(store, "demo_report_versions", {})
+    if versions.get(car["id"]) == car["version"]:
+        for field in ("engine", "transmission", "drive", "fuel", "plate"):
+            if vehicle.get(field):
+                vehicle[field] = translate(vehicle[field], locale)
+    for work, entry in zip(works, entries, strict=True):
+        if versions.get(work["id"]) != work["version"]:
+            continue
+        for field in ("description", "workshop"):
+            if entry.get(field):
+                entry[field] = translate(entry[field], locale)
+        for item in entry["items"]:
+            if item.get("name"):
+                item["name"] = translate(item["name"], locale)
 
 
 def demo_care(services, today, current):

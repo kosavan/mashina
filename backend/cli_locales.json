@@ -1,0 +1,726 @@
+{
+  "messages": {
+    "usage": {
+      "en": "usage",
+      "ru": "использование",
+      "de": "Aufruf",
+      "es": "uso",
+      "fr": "utilisation",
+      "zh": "用法",
+      "hi": "उपयोग",
+      "ar": "الاستخدام"
+    },
+    "commands": {
+      "en": "commands",
+      "ru": "команды",
+      "de": "Befehle",
+      "es": "comandos",
+      "fr": "commandes",
+      "zh": "命令",
+      "hi": "कमांड",
+      "ar": "الأوامر"
+    },
+    "options": {
+      "en": "options",
+      "ru": "параметры",
+      "de": "Optionen",
+      "es": "opciones",
+      "fr": "options",
+      "zh": "选项",
+      "hi": "विकल्प",
+      "ar": "الخيارات"
+    },
+    "show_help": {
+      "en": "show this help message and exit",
+      "ru": "показать справку и выйти",
+      "de": "Diese Hilfe anzeigen und beenden",
+      "es": "Mostrar esta ayuda y salir",
+      "fr": "Afficher cette aide et quitter",
+      "zh": "显示此帮助并退出",
+      "hi": "यह सहायता दिखाएँ और बाहर निकलें",
+      "ar": "عرض هذه المساعدة والخروج"
+    },
+    "help": {
+      "en": "Install and run MASHINA as a local, unprivileged background service.",
+      "ru": "Установка и запуск MASHINA как локальной фоновой службы без прав администратора.",
+      "de": "MASHINA als lokalen Hintergrunddienst ohne Administratorrechte installieren und starten.",
+      "es": "Instala y ejecuta MASHINA como servicio local en segundo plano sin privilegios de administrador.",
+      "fr": "Installez et lancez MASHINA comme service local en arrière-plan sans droits d’administration.",
+      "zh": "将 MASHINA 安装为本地后台服务并以非特权用户身份运行。",
+      "hi": "MASHINA को बिना एडमिन अधिकार के स्थानीय बैकग्राउंड सेवा के रूप में इंस्टॉल करें और चलाएँ।",
+      "ar": "ثبّت MASHINA وشغّله كخدمة محلية في الخلفية من دون صلاحيات المسؤول."
+    },
+    "sqlite_required": {
+      "en": "SQLite 3.51.3+ is required for persistent data, found {version}. Update uv and run 'uv python install 3.14 --upgrade', then retry.",
+      "ru": "Для хранения данных нужен SQLite 3.51.3 или новее. Установлена версия {version}. Обновите uv, выполните «uv python install 3.14 --upgrade» и повторите попытку.",
+      "de": "Für die Datenspeicherung wird SQLite ab 3.51.3 benötigt. Gefunden wurde {version}. Aktualisiere uv, führe „uv python install 3.14 --upgrade“ aus und versuche es erneut.",
+      "es": "Se necesita SQLite 3.51.3 o posterior para guardar los datos. Se ha detectado {version}. Actualiza uv, ejecuta «uv python install 3.14 --upgrade» e inténtalo de nuevo.",
+      "fr": "Le stockage des données nécessite SQLite 3.51.3 ou une version ultérieure. Version détectée : {version}. Mettez uv à jour, exécutez « uv python install 3.14 --upgrade » et réessayez.",
+      "zh": "持久存储数据需要 SQLite 3.51.3 或更高版本。当前版本为 {version}。请更新 uv，运行“uv python install 3.14 --upgrade”，然后重试。",
+      "hi": "डेटा सहेजने के लिए SQLite 3.51.3 या नया संस्करण चाहिए। मौजूदा संस्करण {version} है। uv अपडेट करें, 'uv python install 3.14 --upgrade' चलाएँ और फिर कोशिश करें।",
+      "ar": "يتطلب حفظ البيانات SQLite 3.51.3 أو إصدارًا أحدث. الإصدار الحالي {version}. حدّث uv ثم نفّذ «uv python install 3.14 --upgrade» وحاول مجددًا."
+    },
+    "frontend_missing": {
+      "en": "The frontend build is missing. Use the standalone release archive or run 'npm ci' and 'npm run build' in frontend/.",
+      "ru": "Нет сборки веб-интерфейса. Возьмите архив автономной версии или выполните «npm ci» и «npm run build» в каталоге frontend/.",
+      "de": "Die Weboberfläche fehlt. Nutze das eigenständige Release-Archiv oder führe „npm ci“ und „npm run build“ im Ordner frontend/ aus.",
+      "es": "Falta la interfaz web compilada. Usa el archivo de la versión independiente o ejecuta «npm ci» y «npm run build» en frontend/.",
+      "fr": "L’interface web compilée est introuvable. Utilisez l’archive autonome ou exécutez « npm ci » et « npm run build » dans le dossier frontend/.",
+      "zh": "找不到构建好的网页界面。请使用独立版压缩包，或在 frontend/ 目录下运行“npm ci”和“npm run build”。",
+      "hi": "वेब इंटरफ़ेस का बिल्ड नहीं मिला। स्टैंडअलोन रिलीज़ का आर्काइव इस्तेमाल करें या frontend/ में 'npm ci' और 'npm run build' चलाएँ।",
+      "ar": "لم يُعثر على واجهة الويب المبنية. استخدم أرشيف الإصدار المستقل أو نفّذ «npm ci» و«npm run build» في المجلد frontend/."
+    },
+    "uv_missing": {
+      "en": "Install uv and make it available on PATH.",
+      "ru": "Установите uv и добавьте его в PATH.",
+      "de": "Installiere uv und füge es dem PATH hinzu.",
+      "es": "Instala uv y añádelo a PATH.",
+      "fr": "Installez uv et ajoutez-le au PATH.",
+      "zh": "请安装 uv 并将其添加到 PATH。",
+      "hi": "uv इंस्टॉल करें और उसे PATH में जोड़ें।",
+      "ar": "ثبّت uv وأضفه إلى PATH."
+    },
+    "path_line": {
+      "en": "The installation path must be on one line.",
+      "ru": "Путь установки должен занимать одну строку.",
+      "de": "Der Installationspfad muss in einer Zeile stehen.",
+      "es": "La ruta de instalación debe ocupar una sola línea.",
+      "fr": "Le chemin d’installation doit tenir sur une seule ligne.",
+      "zh": "安装路径必须在同一行内。",
+      "hi": "इंस्टॉलेशन का पाथ एक ही लाइन में होना चाहिए।",
+      "ar": "يجب أن يكون مسار التثبيت في سطر واحد."
+    },
+    "service_missing": {
+      "en": "MASHINA's user service is missing.",
+      "ru": "Пользовательская служба MASHINA не найдена.",
+      "de": "Der Benutzerdienst für MASHINA fehlt.",
+      "es": "No se encuentra el servicio de usuario de MASHINA.",
+      "fr": "Le service utilisateur de MASHINA est introuvable.",
+      "zh": "找不到 MASHINA 用户服务。",
+      "hi": "MASHINA की उपयोगकर्ता सेवा नहीं मिली।",
+      "ar": "لم يُعثر على خدمة المستخدم لتطبيق MASHINA."
+    },
+    "service_label": {
+      "en": "MASHINA local server",
+      "ru": "Локальный сервер MASHINA",
+      "de": "Lokaler MASHINA-Server",
+      "es": "Servidor local de MASHINA",
+      "fr": "Serveur local MASHINA",
+      "zh": "MASHINA 本地服务器",
+      "hi": "MASHINA का स्थानीय सर्वर",
+      "ar": "خادم MASHINA المحلي"
+    },
+    "task_duplicate": {
+      "en": "The task already exists. Uninstall it before installing another version.",
+      "ru": "Задача уже существует. Удалите её перед установкой другой версии.",
+      "de": "Die Aufgabe existiert bereits. Entferne sie vor der Installation einer anderen Version.",
+      "es": "La tarea ya existe. Elimínala antes de instalar otra versión.",
+      "fr": "La tâche existe déjà. Supprimez-la avant d’installer une autre version.",
+      "zh": "任务已存在。请先卸载该任务，再安装其他版本。",
+      "hi": "यह टास्क पहले से मौजूद है। दूसरा संस्करण इंस्टॉल करने से पहले इसे हटाएँ।",
+      "ar": "المهمة موجودة بالفعل. أزلها قبل تثبيت إصدار آخر."
+    },
+    "task_missing": {
+      "en": "Task is missing.",
+      "ru": "Задача не найдена.",
+      "de": "Die Aufgabe fehlt.",
+      "es": "No se encuentra la tarea.",
+      "fr": "Tâche introuvable.",
+      "zh": "找不到任务。",
+      "hi": "टास्क नहीं मिला।",
+      "ar": "لم يُعثر على المهمة."
+    },
+    "pythonw_missing": {
+      "en": "Managed Python's windowless launcher (pythonw.exe) is missing.",
+      "ru": "Не найден файл для запуска Python без окна (pythonw.exe).",
+      "de": "Der Starter für Python ohne Fenster (pythonw.exe) fehlt.",
+      "es": "Falta el lanzador de Python sin ventana (pythonw.exe).",
+      "fr": "Le lanceur Python sans fenêtre (pythonw.exe) est introuvable.",
+      "zh": "找不到 Python 无窗口启动程序 (pythonw.exe)。",
+      "hi": "बिना विंडो के Python चलाने वाला लॉन्चर (pythonw.exe) नहीं मिला।",
+      "ar": "لم يُعثر على مشغّل Python من دون نافذة (pythonw.exe)."
+    },
+    "startup_failed": {
+      "en": "MASHINA did not start.",
+      "ru": "Не удалось запустить MASHINA.",
+      "de": "MASHINA konnte nicht gestartet werden.",
+      "es": "No se pudo iniciar MASHINA.",
+      "fr": "Impossible de démarrer MASHINA.",
+      "zh": "MASHINA 启动失败。",
+      "hi": "MASHINA शुरू नहीं हो सका।",
+      "ar": "تعذّر بدء تشغيل MASHINA."
+    },
+    "ready": {
+      "en": "MASHINA is ready at {url}",
+      "ru": "MASHINA доступна по адресу {url}",
+      "de": "MASHINA ist unter {url} bereit",
+      "es": "MASHINA está disponible en {url}",
+      "fr": "MASHINA est disponible à l’adresse {url}",
+      "zh": "MASHINA 已就绪，请访问 {url}",
+      "hi": "MASHINA अब {url} पर उपलब्ध है",
+      "ar": "تطبيق MASHINA جاهز على {url}"
+    },
+    "timeout": {
+      "en": "The service did not become healthy. See service status and logs.",
+      "ru": "Служба не ответила вовремя. Проверьте её состояние и журналы.",
+      "de": "Der Dienst ist nicht betriebsbereit. Prüfe Status und Protokolle.",
+      "es": "El servicio no está listo. Comprueba su estado y los registros.",
+      "fr": "Le service n’est pas prêt. Vérifiez son état et ses journaux.",
+      "zh": "服务未就绪。请检查服务状态和日志。",
+      "hi": "सेवा तैयार नहीं हुई। उसकी स्थिति और लॉग जाँचें।",
+      "ar": "الخدمة غير جاهزة. تحقق من حالتها وسجلاتها."
+    },
+    "unknown_args": {
+      "en": "unrecognized arguments: {args}",
+      "ru": "Неизвестные аргументы: {args}",
+      "de": "Unbekannte Argumente: {args}",
+      "es": "Argumentos desconocidos: {args}",
+      "fr": "Arguments non reconnus : {args}",
+      "zh": "无法识别的参数：{args}",
+      "hi": "अज्ञात आर्ग्युमेंट: {args}",
+      "ar": "وسيطات غير معروفة: {args}"
+    },
+    "path_question": {
+      "en": "The data path cannot contain a question mark.",
+      "ru": "Путь к данным не должен содержать вопросительный знак.",
+      "de": "Der Datenpfad darf kein Fragezeichen enthalten.",
+      "es": "La ruta de datos no puede contener signos de interrogación.",
+      "fr": "Le chemin des données ne peut pas contenir de point d’interrogation.",
+      "zh": "数据路径中不能包含问号。",
+      "hi": "डेटा पाथ में प्रश्न चिह्न नहीं हो सकता।",
+      "ar": "لا يمكن أن يتضمن مسار البيانات علامة استفهام."
+    },
+    "runtime": {
+      "en": "Ready with SQLite {version}",
+      "ru": "Всё готово. Версия SQLite — {version}",
+      "de": "Bereit mit SQLite {version}",
+      "es": "Todo listo con SQLite {version}",
+      "fr": "Prêt avec SQLite {version}",
+      "zh": "SQLite {version} 已就绪",
+      "hi": "SQLite {version} के साथ तैयार",
+      "ar": "جاهز مع SQLite {version}"
+    },
+    "data_flag": {
+      "en": "Use --data-dir to select the data directory.",
+      "ru": "Укажите каталог данных с помощью --data-dir.",
+      "de": "Wähle das Datenverzeichnis mit --data-dir.",
+      "es": "Usa --data-dir para seleccionar el directorio de datos.",
+      "fr": "Utilisez --data-dir pour choisir le dossier de données.",
+      "zh": "请使用 --data-dir 指定数据目录。",
+      "hi": "डेटा डायरेक्टरी चुनने के लिए --data-dir का इस्तेमाल करें।",
+      "ar": "استخدم --data-dir لتحديد مجلد البيانات."
+    },
+    "systems": {
+      "en": "Background installation supports Windows, macOS and Linux with systemd.",
+      "ru": "Фоновая установка доступна в Windows, macOS и Linux с systemd.",
+      "de": "Die Installation als Hintergrunddienst ist unter Windows, macOS und Linux mit systemd möglich.",
+      "es": "La instalación en segundo plano es compatible con Windows, macOS y Linux con systemd.",
+      "fr": "L’installation en arrière-plan est prise en charge sous Windows, macOS et Linux avec systemd.",
+      "zh": "Windows、macOS 和使用 systemd 的 Linux 支持安装后台服务。",
+      "hi": "बैकग्राउंड सेवा Windows, macOS और systemd वाले Linux पर इंस्टॉल की जा सकती है।",
+      "ar": "يمكن تثبيت خدمة في الخلفية على Windows وmacOS وLinux الذي يستخدم systemd."
+    },
+    "data": {
+      "en": "Data directory: {path}",
+      "ru": "Каталог данных: {path}",
+      "de": "Datenverzeichnis: {path}",
+      "es": "Directorio de datos: {path}",
+      "fr": "Dossier de données : {path}",
+      "zh": "数据目录：{path}",
+      "hi": "डेटा डायरेक्टरी: {path}",
+      "ar": "مجلد البيانات: {path}"
+    },
+    "admin_help": {
+      "en": "MASHINA administration",
+      "ru": "Администрирование MASHINA",
+      "de": "MASHINA verwalten",
+      "es": "Administración de MASHINA",
+      "fr": "Administration de MASHINA",
+      "zh": "MASHINA 管理",
+      "hi": "MASHINA प्रबंधन",
+      "ar": "إدارة MASHINA"
+    },
+    "send": {
+      "en": "Explicitly allow outbound notification requests",
+      "ru": "Явно разрешить исходящие запросы для отправки уведомлений",
+      "de": "Ausgehende Anfragen für Benachrichtigungen ausdrücklich zulassen",
+      "es": "Permitir explícitamente solicitudes salientes para enviar notificaciones",
+      "fr": "Autoriser explicitement les requêtes sortantes pour les notifications",
+      "zh": "明确允许发送通知所需的出站请求",
+      "hi": "सूचनाएँ भेजने के लिए बाहर जाने वाले अनुरोधों की स्पष्ट अनुमति दें",
+      "ar": "السماح صراحةً بالطلبات الصادرة لإرسال الإشعارات"
+    },
+    "links": {
+      "en": "Receive private Telegram linking codes. Requires --send",
+      "ru": "Получать личные коды привязки Telegram. Требуется --send",
+      "de": "Private Telegram-Verknüpfungscodes empfangen. Erfordert --send",
+      "es": "Recibir códigos privados de vinculación de Telegram. Requiere --send",
+      "fr": "Recevoir les codes privés d’association Telegram. Nécessite --send",
+      "zh": "接收私密的 Telegram 绑定码。需要 --send",
+      "hi": "Telegram को जोड़ने के निजी कोड पाएँ। इसके लिए --send ज़रूरी है",
+      "ar": "استقبال رموز ربط Telegram الخاصة. يتطلب --send"
+    },
+    "need_send": {
+      "en": "--receive-links requires notifications-dispatch --send",
+      "ru": "Для --receive-links нужна команда notifications-dispatch --send",
+      "de": "--receive-links erfordert notifications-dispatch --send",
+      "es": "--receive-links requiere notifications-dispatch --send",
+      "fr": "--receive-links nécessite notifications-dispatch --send",
+      "zh": "--receive-links 需要与 notifications-dispatch --send 一起使用",
+      "hi": "--receive-links के लिए notifications-dispatch --send ज़रूरी है",
+      "ar": "يتطلب --receive-links الأمر notifications-dispatch --send"
+    },
+    "exists": {
+      "en": "Administrator already exists",
+      "ru": "Администратор уже существует",
+      "de": "Ein Administrator ist bereits vorhanden",
+      "es": "Ya existe un administrador",
+      "fr": "Un compte administrateur existe déjà",
+      "zh": "管理员已存在",
+      "hi": "एडमिन पहले से मौजूद है",
+      "ar": "يوجد مسؤول بالفعل"
+    },
+    "token": {
+      "en": "One-time token saved locally to {path}. Keep it private and enter it during setup.",
+      "ru": "Одноразовый код сохранён на этом устройстве в {path}. Никому его не сообщайте и введите при настройке.",
+      "de": "Der Einmalcode wurde lokal unter {path} gespeichert. Halte ihn geheim und gib ihn bei der Einrichtung ein.",
+      "es": "El código de un solo uso se ha guardado localmente en {path}. No lo compartas e introdúcelo durante la configuración.",
+      "fr": "Le code à usage unique est enregistré localement dans {path}. Gardez-le secret et saisissez-le lors de la configuration.",
+      "zh": "一次性令牌已保存在本机的 {path}。请妥善保管，并在设置时输入。",
+      "hi": "एक बार इस्तेमाल होने वाला टोकन इस डिवाइस पर {path} में सहेजा गया है। इसे गुप्त रखें और सेटअप के समय दर्ज करें।",
+      "ar": "حُفظ رمز الاستخدام الواحد محليًا في {path}. احتفظ به سرًا وأدخله أثناء الإعداد."
+    },
+    "username": {
+      "en": "Username (3-64 characters):",
+      "ru": "Имя пользователя (от 3 до 64 символов):",
+      "de": "Benutzername (3 bis 64 Zeichen):",
+      "es": "Nombre de usuario (de 3 a 64 caracteres):",
+      "fr": "Nom d’utilisateur (3 à 64 caractères) :",
+      "zh": "用户名（3 至 64 个字符）：",
+      "hi": "उपयोगकर्ता नाम (3 से 64 अक्षर):",
+      "ar": "اسم المستخدم (من 3 إلى 64 حرفًا):"
+    },
+    "password": {
+      "en": "Password (12+ characters):",
+      "ru": "Пароль (не менее 12 символов):",
+      "de": "Passwort (mindestens 12 Zeichen):",
+      "es": "Contraseña (al menos 12 caracteres):",
+      "fr": "Mot de passe (12 caractères minimum) :",
+      "zh": "密码（至少 12 个字符）：",
+      "hi": "पासवर्ड (कम से कम 12 अक्षर):",
+      "ar": "كلمة المرور (12 حرفًا على الأقل):"
+    },
+    "credentials_invalid": {
+      "en": "Invalid username/password length",
+      "ru": "Недопустимая длина имени пользователя или пароля",
+      "de": "Ungültige Länge des Benutzernamens oder Passworts",
+      "es": "Longitud de usuario o contraseña no válida",
+      "fr": "Longueur du nom d’utilisateur ou du mot de passe non valide",
+      "zh": "用户名或密码长度无效",
+      "hi": "उपयोगकर्ता नाम या पासवर्ड की लंबाई गलत है",
+      "ar": "طول اسم المستخدم أو كلمة المرور غير صالح"
+    },
+    "confirm": {
+      "en": "Confirm password:",
+      "ru": "Повторите пароль:",
+      "de": "Passwort bestätigen:",
+      "es": "Confirma la contraseña:",
+      "fr": "Confirmez le mot de passe :",
+      "zh": "确认密码：",
+      "hi": "पासवर्ड फिर से दर्ज करें:",
+      "ar": "تأكيد كلمة المرور:"
+    },
+    "different": {
+      "en": "Passwords differ",
+      "ru": "Пароли не совпадают",
+      "de": "Die Passwörter stimmen nicht überein",
+      "es": "Las contraseñas no coinciden",
+      "fr": "Les mots de passe ne correspondent pas",
+      "zh": "两次输入的密码不一致",
+      "hi": "पासवर्ड मेल नहीं खाते",
+      "ar": "كلمتا المرور غير متطابقتين"
+    },
+    "created": {
+      "en": "Administrator created.",
+      "ru": "Администратор создан.",
+      "de": "Administrator erstellt.",
+      "es": "Administrador creado.",
+      "fr": "Compte administrateur créé.",
+      "zh": "管理员已创建。",
+      "hi": "एडमिन बन गया है।",
+      "ar": "تم إنشاء حساب المسؤول."
+    },
+    "keep": {
+      "en": "Retention must be at least 1",
+      "ru": "Нужно хранить хотя бы одну резервную копию",
+      "de": "Mindestens eine Sicherung muss aufbewahrt werden",
+      "es": "Debes conservar al menos una copia de seguridad",
+      "fr": "Vous devez conserver au moins une sauvegarde",
+      "zh": "至少需要保留一份备份",
+      "hi": "कम से कम एक बैकअप रखना ज़रूरी है",
+      "ar": "يجب الاحتفاظ بنسخة احتياطية واحدة على الأقل"
+    },
+    "backup": {
+      "en": "Backup saved: {path}. Copy to a different physical disk.",
+      "ru": "Резервная копия сохранена в {path}. Скопируйте её на другой физический диск.",
+      "de": "Sicherung gespeichert unter {path}. Kopiere sie auf einen anderen physischen Datenträger.",
+      "es": "Copia de seguridad guardada en {path}. Cópiala en otro disco físico.",
+      "fr": "Sauvegarde enregistrée dans {path}. Copiez-la sur un autre disque physique.",
+      "zh": "备份已保存到 {path}。请将其复制到另一块物理磁盘。",
+      "hi": "बैकअप {path} में सहेजा गया है। इसे दूसरी भौतिक डिस्क पर कॉपी करें।",
+      "ar": "حُفظت النسخة الاحتياطية في {path}. انسخها إلى قرص فعلي آخر."
+    },
+    "push": {
+      "en": "Web Push identity initialized locally. Public key is available in notification settings.",
+      "ru": "Ключи Web Push созданы локально. Открытый ключ доступен в настройках уведомлений.",
+      "de": "Web-Push-Schlüssel lokal eingerichtet. Der öffentliche Schlüssel ist in den Benachrichtigungseinstellungen verfügbar.",
+      "es": "Claves de Web Push creadas localmente. La clave pública está en los ajustes de notificaciones.",
+      "fr": "Clés Web Push initialisées localement. La clé publique se trouve dans les paramètres de notification.",
+      "zh": "Web Push 密钥已在本机初始化。可在通知设置中查看公钥。",
+      "hi": "Web Push कुंजियाँ इसी डिवाइस पर तैयार की गई हैं। सार्वजनिक कुंजी सूचना सेटिंग में उपलब्ध है।",
+      "ar": "تم إعداد مفاتيح Web Push محليًا. المفتاح العام متاح في إعدادات الإشعارات."
+    },
+    "resume": {
+      "en": "Server notification pause removed. Each user must enable their own channels.",
+      "ru": "Сервер снова отправляет уведомления. Каждый пользователь должен включить свои каналы.",
+      "de": "Der Server sendet wieder Benachrichtigungen. Alle Benutzer müssen ihre eigenen Kanäle aktivieren.",
+      "es": "Se han reanudado las notificaciones del servidor. Cada usuario debe activar sus propios canales.",
+      "fr": "Les notifications du serveur ont repris. Chaque utilisateur doit activer ses propres canaux.",
+      "zh": "服务器已恢复发送通知。每位用户都需要自行启用通知渠道。",
+      "hi": "सर्वर से सूचनाएँ भेजना फिर शुरू हुआ है। हर उपयोगकर्ता को अपने चैनल खुद चालू करने होंगे।",
+      "ar": "استؤنف إرسال الإشعارات من الخادم. على كل مستخدم تفعيل قنواته الخاصة."
+    },
+    "restore_required": {
+      "en": "--file is required. Stop the app before CLI restore.",
+      "ru": "Укажите --file. Перед восстановлением из командной строки остановите приложение.",
+      "de": "--file ist erforderlich. Stoppe die App vor der Wiederherstellung per Kommandozeile.",
+      "es": "Se requiere --file. Detén la aplicación antes de restaurar desde la línea de comandos.",
+      "fr": "L’option --file est obligatoire. Arrêtez l’application avant de restaurer en ligne de commande.",
+      "zh": "必须指定 --file。通过命令行恢复前，请先停止应用。",
+      "hi": "--file ज़रूरी है। कमांड लाइन से डेटा बहाल करने से पहले ऐप बंद करें।",
+      "ar": "الخيار --file مطلوب. أوقف التطبيق قبل الاستعادة من سطر الأوامر."
+    },
+    "restored": {
+      "en": "Restore verified and applied. Sessions invalidated.",
+      "ru": "Резервная копия проверена и восстановлена. Все сеансы завершены.",
+      "de": "Sicherung geprüft und wiederhergestellt. Alle Sitzungen wurden beendet.",
+      "es": "Copia de seguridad verificada y restaurada. Se han cerrado todas las sesiones.",
+      "fr": "Sauvegarde vérifiée et restaurée. Toutes les sessions ont été fermées.",
+      "zh": "备份已验证并恢复。所有会话均已失效。",
+      "hi": "बैकअप जाँचकर बहाल कर दिया गया है। सभी सत्र समाप्त हो गए हैं।",
+      "ar": "تم التحقق من النسخة الاحتياطية واستعادتها. انتهت جميع الجلسات."
+    }
+  },
+  "errors": {
+    "Архив превышает 20 ГиБ": {
+      "en": "Archive exceeds 20 GiB",
+      "ru": "Архив превышает 20 ГиБ",
+      "de": "Archiv überschreitet 20 GiB",
+      "es": "El archivo supera 20 GiB",
+      "fr": "L’archive dépasse 20 Gio",
+      "zh": "归档超过 20 GiB",
+      "hi": "आर्काइव 20 GiB से बड़ा है",
+      "ar": "الأرشيف يتجاوز 20 GiB"
+    },
+    "Вложение отсутствует или повреждено": {
+      "en": "Attachment is missing or damaged",
+      "ru": "Вложение отсутствует или повреждено",
+      "de": "Anhang fehlt oder ist beschädigt",
+      "es": "Falta el archivo adjunto o está dañado",
+      "fr": "La pièce jointe est manquante ou endommagée",
+      "zh": "附件丢失或损坏",
+      "hi": "अनुलग्नक गुम या क्षतिग्रस्त है",
+      "ar": "المرفق مفقود أو تالف"
+    },
+    "Некорректный или повреждённый архив": {
+      "en": "Invalid or damaged archive",
+      "ru": "Некорректный или повреждённый архив",
+      "de": "Ungültiges oder beschädigtes Archiv",
+      "es": "Archivo no válido o dañado",
+      "fr": "Archive invalide ou endommagée",
+      "zh": "存档无效或损坏",
+      "hi": "अमान्य या क्षतिग्रस्त संग्रह",
+      "ar": "أرشيف غير صالح أو تالف"
+    },
+    "Архив превышает лимит 20 ГиБ или 100 000 файлов": {
+      "en": "Archive exceeds the limit of 20 GiB or 100,000 files",
+      "ru": "Архив превышает лимит 20 ГиБ или 100 000 файлов",
+      "de": "Archiv überschreitet 20 GiB oder 100.000 Dateien",
+      "es": "El archivo supera el límite de 20 GiB o 100.000 archivos",
+      "fr": "L’archive dépasse la limite de 20 Gio ou 100 000 fichiers",
+      "zh": "归档超过 20 GiB 或 100,000 个文件",
+      "hi": "आर्काइव 20 GiB या 100,000 फ़ाइलों की सीमा से बड़ा है",
+      "ar": "الأرشيف يتجاوز حد 20 GiB أو 100000 ملف"
+    },
+    "Недопустимое имя вложения": {
+      "en": "Invalid attachment name",
+      "ru": "Недопустимое имя вложения",
+      "de": "Ungültiger Anhangsname",
+      "es": "Nombre del archivo adjunto no válido",
+      "fr": "Nom de pièce jointe invalide",
+      "zh": "附件名称无效",
+      "hi": "अमान्य अनुलग्नक नाम",
+      "ar": "اسم المرفق غير صالح"
+    },
+    "Дубликаты или слишком большой архив": {
+      "en": "Duplicate entries or oversized backup",
+      "ru": "Дубликаты или слишком большой архив",
+      "de": "Doppelte Einträge oder zu große Sicherung",
+      "es": "Entradas duplicadas o copia de seguridad de gran tamaño",
+      "fr": "Entrées en double ou sauvegarde surdimensionnée",
+      "zh": "重复条目或过大的备份",
+      "hi": "डुप्लिकेट प्रविष्टियाँ या बड़े आकार का बैकअप",
+      "ar": "إدخالات مكررة أو نسخة احتياطية كبيرة الحجم"
+    },
+    "Манифест слишком большой": {
+      "en": "Manifest is too large",
+      "ru": "Манифест слишком большой",
+      "de": "Manifest ist zu groß",
+      "es": "El manifiesto es demasiado grande",
+      "fr": "Le manifeste est trop volumineux",
+      "zh": "清单过大",
+      "hi": "मैनिफ़ेस्ट बहुत बड़ा है",
+      "ar": "ملف البيان كبير جدًا"
+    },
+    "Недопустимая запись архива": {
+      "en": "Invalid archive entry",
+      "ru": "Недопустимая запись архива",
+      "de": "Ungültiger Archiveintrag",
+      "es": "Entrada de archivo no válida",
+      "fr": "Entrée d’archive non valide",
+      "zh": "无效的归档条目",
+      "hi": "आर्काइव में अमान्य प्रविष्टि",
+      "ar": "إدخال أرشيف غير صالح"
+    },
+    "Некорректный манифест": {
+      "en": "Invalid manifest",
+      "ru": "Некорректный манифест",
+      "de": "Ungültiges Manifest",
+      "es": "Manifiesto no válido",
+      "fr": "Manifeste invalide",
+      "zh": "清单无效",
+      "hi": "मैनिफ़ेस्ट अमान्य है",
+      "ar": "ملف البيان غير صالح"
+    },
+    "Нарушена целостность базы": {
+      "en": "Database integrity check failed",
+      "ru": "Нарушена целостность базы",
+      "de": "Datenbankintegritätsprüfung fehlgeschlagen",
+      "es": "Error en la comprobación de integridad de la base de datos",
+      "fr": "La vérification de l'intégrité de la base de données a échoué",
+      "zh": "数据库完整性检查失败",
+      "hi": "डेटाबेस अखंडता जांच विफल रही",
+      "ar": "فشل التحقق من سلامة قاعدة البيانات"
+    },
+    "Версия архива несовместима": {
+      "en": "Backup version is incompatible",
+      "ru": "Версия архива несовместима",
+      "de": "Sicherungsversion nicht kompatibel",
+      "es": "La versión de copia de seguridad es incompatible",
+      "fr": "La version de sauvegarde est incompatible",
+      "zh": "备份版本不兼容",
+      "hi": "बैकअप संस्करण असंगत है",
+      "ar": "النسخة الاحتياطية غير متوافقة"
+    },
+    "Документ связан с другим автомобилем": {
+      "en": "Document is linked to another vehicle",
+      "ru": "Документ связан с другим автомобилем",
+      "de": "Das Dokument ist mit einem anderen Fahrzeug verknüpft",
+      "es": "El documento está vinculado a otro vehículo.",
+      "fr": "Le document est lié à un autre véhicule",
+      "zh": "文档已链接到另一辆车",
+      "hi": "दस्तावेज़ दूसरे वाहन से जुड़ा हुआ है",
+      "ar": "الوثيقة مرتبطة بمركبة أخرى"
+    },
+    "Недопустимый путь в архиве": {
+      "en": "Invalid path in backup",
+      "ru": "Недопустимый путь в архиве",
+      "de": "Ungültiger Pfad in der Sicherung",
+      "es": "Ruta no válida en la copia de seguridad",
+      "fr": "Chemin invalide dans la sauvegarde",
+      "zh": "备份中的路径无效",
+      "hi": "बैकअप में अमान्य पथ",
+      "ar": "مسار غير صالح في النسخة الاحتياطية"
+    },
+    "Неизвестный файл архива": {
+      "en": "Unknown archive file",
+      "ru": "Неизвестный файл архива",
+      "de": "Unbekannte Archivdatei",
+      "es": "Archivo desconocido en el archivo comprimido",
+      "fr": "Fichier inconnu dans l’archive",
+      "zh": "未知的归档文件",
+      "hi": "आर्काइव में अज्ञात फ़ाइल",
+      "ar": "ملف غير معروف في الأرشيف"
+    },
+    "Контрольная сумма не совпадает": {
+      "en": "Checksum does not match",
+      "ru": "Контрольная сумма не совпадает",
+      "de": "Prüfsumme stimmt nicht überein",
+      "es": "La suma de comprobación no coincide",
+      "fr": "La somme de contrôle ne correspond pas",
+      "zh": "校验和不匹配",
+      "hi": "चेकसम मेल नहीं खाता",
+      "ar": "المجموع الاختباري غير متطابق"
+    },
+    "Архив прежней версии должен содержать одного владельца": {
+      "en": "A legacy backup must contain one owner",
+      "ru": "Архив прежней версии должен содержать одного владельца",
+      "de": "Eine ältere Sicherung muss genau einen Eigentümer enthalten",
+      "es": "Una copia de seguridad heredada debe contener un propietario",
+      "fr": "Une sauvegarde héritée doit contenir un seul propriétaire",
+      "zh": "旧备份必须包含一个所有者",
+      "hi": "लीगेसी बैकअप में एक स्वामी होना चाहिए",
+      "ar": "يجب أن تحتوي النسخة الاحتياطية القديمة على مالك واحد"
+    },
+    "В архиве нет действующего администратора": {
+      "en": "Backup contains no active administrator",
+      "ru": "В архиве нет действующего администратора",
+      "de": "Die Sicherung enthält keinen aktiven Administrator",
+      "es": "La copia de seguridad no contiene ningún administrador activo",
+      "fr": "La sauvegarde ne contient aucun administrateur actif",
+      "zh": "备份不包含活动管理员",
+      "hi": "बैकअप में कोई सक्रिय व्यवस्थापक नहीं है",
+      "ar": "لا تحتوي النسخة الاحتياطية على مسؤول نشط"
+    },
+    "Некорректная роль доступа": {
+      "en": "Invalid access role",
+      "ru": "Некорректная роль доступа",
+      "de": "Ungültige Zugriffsrolle",
+      "es": "Rol de acceso no válido",
+      "fr": "Rôle d'accès invalide",
+      "zh": "访问角色无效",
+      "hi": "अमान्य पहुंच भूमिका",
+      "ar": "دور وصول غير صالح"
+    },
+    "Некорректный доступ к документу": {
+      "en": "Invalid document access",
+      "ru": "Некорректный доступ к документу",
+      "de": "Ungültiger Dokumentzugriff",
+      "es": "Acceso al documento no válido",
+      "fr": "Accès au document invalide",
+      "zh": "文档访问无效",
+      "hi": "अमान्य दस्तावेज़ पहुंच",
+      "ar": "الوصول إلى المستند غير صالح"
+    },
+    "Автор записи отсутствует": {
+      "en": "Record author does not exist",
+      "ru": "Автор записи отсутствует",
+      "de": "Der Verfasser des Eintrags existiert nicht",
+      "es": "El autor del registro no existe",
+      "fr": "L'auteur de l'enregistrement n'existe pas",
+      "zh": "记录作者不存在",
+      "hi": "रिकॉर्ड लेखक मौजूद नहीं है",
+      "ar": "مؤلف السجل غير موجود"
+    },
+    "Несогласованный владелец записи": {
+      "en": "Inconsistent record owner",
+      "ru": "Несогласованный владелец записи",
+      "de": "Inkonsistenter Eigentümer des Eintrags",
+      "es": "Propietario de registro inconsistente",
+      "fr": "Propriétaire de l'enregistrement incohérent",
+      "zh": "记录所有者不一致",
+      "hi": "असंगत रिकॉर्ड स्वामी",
+      "ar": "مالك السجل غير متناسق"
+    },
+    "Некорректный размер файла": {
+      "en": "Invalid file size",
+      "ru": "Некорректный размер файла",
+      "de": "Ungültige Dateigröße",
+      "es": "Tamaño de archivo no válido",
+      "fr": "Taille de fichier non valide",
+      "zh": "文件大小无效",
+      "hi": "फ़ाइल का आकार अमान्य है",
+      "ar": "حجم ملف غير صالح"
+    },
+    "Некорректная конфигурация уведомлений в архиве": {
+      "en": "Invalid notification configuration in archive",
+      "ru": "Некорректная конфигурация уведомлений в архиве",
+      "de": "Ungültige Benachrichtigungskonfiguration im Archiv",
+      "es": "Configuración de notificación no válida en el archivo",
+      "fr": "Configuration de notification invalide dans l'archive",
+      "zh": "存档中的通知配置无效",
+      "hi": "आर्काइव में सूचनाओं का कॉन्फ़िगरेशन अमान्य है",
+      "ar": "إعدادات الإشعارات في الأرشيف غير صالحة"
+    },
+    "Неполная идентичность Web Push в архиве": {
+      "en": "Incomplete Web Push identity in archive",
+      "ru": "Неполная идентичность Web Push в архиве",
+      "de": "Unvollständige Web-Push-Identität im Archiv",
+      "es": "Identidad Web Push incompleta en el archivo",
+      "fr": "Identité Web Push incomplète dans l'archive",
+      "zh": "存档中的 Web Push 身份不完整",
+      "hi": "आर्काइव में Web Push की पहचान अधूरी है",
+      "ar": "هوية Web Push غير مكتملة في الأرشيف"
+    },
+    "Некорректная длина ключа в архиве": {
+      "en": "Invalid key length in archive",
+      "ru": "Некорректная длина ключа в архиве",
+      "de": "Ungültige Schlüssellänge im Archiv",
+      "es": "Longitud de clave no válida en el archivo",
+      "fr": "Longueur de clé invalide dans l'archive",
+      "zh": "存档中的密钥长度无效",
+      "hi": "आर्काइव में कुंजी की लंबाई गलत है",
+      "ar": "طول المفتاح غير صالح في الأرشيف"
+    },
+    "Некорректные настройки уведомлений": {
+      "en": "Invalid notification settings",
+      "ru": "Некорректные настройки уведомлений",
+      "de": "Ungültige Benachrichtigungseinstellungen",
+      "es": "Configuración de notificación no válida",
+      "fr": "Paramètres de notification invalides",
+      "zh": "通知设置无效",
+      "hi": "सूचना सेटिंग अमान्य हैं",
+      "ar": "إعدادات الإشعارات غير صالحة"
+    },
+    "Работает отправка уведомлений. Приостановите таймер и повторите.": {
+      "en": "Notification delivery is in progress. Pause the scheduler and try again.",
+      "ru": "Работает отправка уведомлений. Приостановите таймер и повторите.",
+      "de": "Benachrichtigungsversand läuft. Pausiere den Zeitgeber und versuche es erneut.",
+      "es": "La entrega de la notificación está en curso. Pausa el programador y vuelve a intentarlo.",
+      "fr": "La livraison des notifications est en cours. Mettez le planificateur en pause et réessayez.",
+      "zh": "通知发送正在进行中。暂停调度程序并重试。",
+      "hi": "सूचनाएँ भेजी जा रही हैं। शेड्यूलर रोकें और फिर कोशिश करें।",
+      "ar": "جارٍ إرسال الإشعارات. أوقِف المجدول مؤقتًا وحاول مجددًا."
+    },
+    "Повреждена подписка в архиве": {
+      "en": "Damaged subscription in archive",
+      "ru": "Повреждена подписка в архиве",
+      "de": "Beschädigtes Abonnement im Archiv",
+      "es": "Suscripción dañada en el archivo",
+      "fr": "Abonnement endommagé dans l’archive",
+      "zh": "存档中的订阅已损坏",
+      "hi": "आर्काइव में सदस्यता क्षतिग्रस्त है",
+      "ar": "الاشتراك في الأرشيف تالف"
+    },
+    "Некорректная привязка Telegram в архиве": {
+      "en": "Invalid Telegram link in archive",
+      "ru": "Некорректная привязка Telegram в архиве",
+      "de": "Ungültige Telegram-Verknüpfung im Archiv",
+      "es": "Enlace de Telegram no válido en el archivo",
+      "fr": "Lien Telegram invalide dans l'archive",
+      "zh": "存档中的 Telegram 链接无效",
+      "hi": "आर्काइव में Telegram से जुड़ने की जानकारी अमान्य है",
+      "ar": "رابط Telegram غير صالح في الأرشيف"
+    },
+    "Повреждён ключ Web Push в архиве": {
+      "en": "Damaged Web Push key in archive",
+      "ru": "Повреждён ключ Web Push в архиве",
+      "de": "Beschädigter Web-Push-Schlüssel im Archiv",
+      "es": "Clave Web Push dañada en el archivo",
+      "fr": "Clé Web Push endommagée dans l'archive",
+      "zh": "存档中的 Web Push 密钥已损坏",
+      "hi": "आर्काइव में Web Push कुंजी क्षतिग्रस्त है",
+      "ar": "مفتاح Web Push في الأرشيف تالف"
+    },
+    "Не удалось получить привязки Telegram. Проверьте конфигурацию и соединение.": {
+      "en": "Could not retrieve Telegram connections. Check the configuration and connection.",
+      "ru": "Не удалось получить привязки Telegram. Проверьте конфигурацию и соединение.",
+      "de": "Telegram-Verbindungen konnten nicht abgerufen werden. Prüfe Konfiguration und Verbindung.",
+      "es": "No se pudieron recuperar las conexiones de Telegram. Comprueba la configuración y la conexión.",
+      "fr": "Impossible de récupérer les connexions Telegram. Vérifiez la configuration et la connexion.",
+      "zh": "无法检索 Telegram 连接。检查配置和连接。",
+      "hi": "Telegram के कनेक्शन नहीं मिल सके। कॉन्फ़िगरेशन और कनेक्शन जाँचें।",
+      "ar": "تعذر استرداد اتصالات Telegram. تحقق من التكوين والاتصال."
+    }
+  }
+}

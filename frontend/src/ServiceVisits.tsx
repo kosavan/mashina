@@ -177,7 +177,7 @@ export default function ServiceVisits() {
       </form>
       {error && (
         <p role="alert" className="error-box">
-          {error}
+          {tr(error)}
         </p>
       )}
       {concerns.length ? (

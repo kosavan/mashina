@@ -21,6 +21,7 @@ from site_guides import (
     demo_path,
     guides,
     index_path,
+    installation_link,
     local_link,
     sitemap,
 )
@@ -134,8 +135,7 @@ def check(output=ROOT / "dist-site"):
         assert label and [s.strip() for s in page.telegram_labels] == [label], filename
         if filename not in HOME.values():
             assert escape(ui["telegramNote"]) in html, filename
-            install = "container-image.ru.md" if page.lang == "ru" else "container-image.md"
-            assert f"{REPO}/blob/main/docs/{install}" in page.links, filename
+            assert installation_link(page.lang) in page.links, filename
         if filename == demo_path(page.lang):
             assert "../../assets/fill-up.js" in page.links and "fill-up" in page.ids, filename
         else:
@@ -156,15 +156,33 @@ def check(output=ROOT / "dist-site"):
             if topic in ("telegram", "correction"):
                 assert source[article].index(TELEGRAM) < source[article].index("<h2>"), article
 
+    assert set(HOME) == set(home_text) == set(LOCALES)
     for lang, path in HOME.items():
         page = pages[path]
         landing = source[path].split('<section class="landing">', 1)[1].split("</section>", 1)[0]
         assert escape(home_text[lang]["note"]) in landing, path
         assert landing.index(TELEGRAM) < landing.index('href="#install"'), path
-        assert ("демо" if lang == "ru" else "demo") in page.telegram_labels[0].lower(), path
+        assert home_text[lang].keys() == home_text["en"].keys()
+        assert all(val.strip() for val in home_text[lang].values())
+        assert all(local_link(path, target) in page.links for target in HOME.values())
+        assert ('dir="rtl"' in source[path].split(">", 2)[1]) == (lang == "ar")
+        assert local_link(path, article_path(lang, "cost")) in page.links
+        demo = source[demo_path(lang)]
+        for label in ("kmUnit", "litreUnit"):
+            assert content[lang]["ui"][label] in demo
+        demo_words = {
+            "en": "demo", "ru": "демо", "de": "demo", "fr": "démo",
+            "es": "demo", "ar": "التجريبية", "hi": "डेमो", "zh-Hans": "演示",
+        }
+        assert demo_words[lang] in page.telegram_labels[0].lower(), path
         suffix = ".ru.md" if lang == "ru" else ".md"
-        for doc in ("container-image", "standalone"):
-            assert f"{REPO}/blob/main/docs/{doc}{suffix}" in page.links, path
+        assert f"{REPO}/blob/main/docs/standalone{suffix}" in page.links, path
+        if lang in ("en", "ru"):
+            assert f"{REPO}/blob/main/docs/container-image{suffix}" in page.links, path
+        else:
+            intro = f"README.{lang.split('-')[0]}.md"
+            assert f"{REPO}/blob/main/{intro}#installation" in page.links
+            assert '<a id="installation">' in (ROOT / intro).read_text(encoding="utf-8")
         for topic in ("telegram", "correction"):
             assert local_link(path, article_path(lang, topic)) in page.links, path
         assert page.lang == lang and {"features", "install", "faq", "fill-up-demo"} <= page.ids

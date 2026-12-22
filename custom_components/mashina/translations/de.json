@@ -23,5 +23,27 @@
       "already_configured": "Server bereits eingerichtet",
       "reauth_successful": "Zugriffsschlüssel aktualisiert"
     }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "Kilometerstand"
+      },
+      "next_service": {
+        "name": "Nächste Wartung"
+      },
+      "remaining_km": {
+        "name": "Strecke bis zur Wartung"
+      },
+      "remaining_days": {
+        "name": "Tage bis zur Wartung"
+      },
+      "overdue": {
+        "name": "Überfällige Aufgaben"
+      },
+      "last_fill": {
+        "name": "Letzter Tankstopp"
+      }
+    }
   }
 }

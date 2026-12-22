@@ -12,6 +12,7 @@ import {
   volumeUnit,
 } from "./utils";
 import { tr } from "./i18n";
+import { confirmAction } from "./confirmAction";
 import { useRef, useState } from "react";
 import {
   Plus,
@@ -165,12 +166,11 @@ export function RecordForm({
             ? tr("Новая категория")
             : `${record ? tr("Редактировать · ") : ""}${kindNames[type]}`;
   function close() {
-    if (
-      dirty &&
-      !confirm(tr("Закрыть форму и потерять несохранённые изменения?"))
-    )
-      return;
-    onClose();
+    if (!dirty) return onClose();
+    confirmAction(
+      tr("Закрыть форму и потерять несохранённые изменения?"),
+      onClose,
+    );
   }
   function chooseFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const list = Array.from(e.target.files || []);
@@ -546,7 +546,10 @@ export function RecordForm({
                 }
               />
             </div>
-            <label className="upload-zone">
+            <label
+              className="upload-zone"
+              hidden={import.meta.env.MODE === "telegram"}
+            >
               <Upload size={24} />
               <strong>
                 {files.length
@@ -870,7 +873,8 @@ export function RecordForm({
                   {tr("Последняя цена")} · {lastFuel.price} {activeCurrency}
                 </button>
               )}
-            {!record &&
+            {import.meta.env.MODE !== "telegram" &&
+              !record &&
               !items.length &&
               !renewalKind &&
               ["fuel", "expense", "odometer"].includes(type) && (
@@ -887,9 +891,14 @@ export function RecordForm({
                   litres={vUnit === "l"}
                 />
               )}
-            {["fuel", "expense", "maintenance", "odometer"].includes(type) && (
-              <OcrReview kind={type} vehicleId={vehicleId} onApply={applyOcr} />
-            )}
+            {import.meta.env.MODE !== "telegram" &&
+              ["fuel", "expense", "maintenance", "odometer"].includes(type) && (
+                <OcrReview
+                  kind={type}
+                  vehicleId={vehicleId}
+                  onApply={applyOcr}
+                />
+              )}
             <div className="field-grid">
               <Field
                 label={
@@ -929,7 +938,9 @@ export function RecordForm({
                     (type !== "fuel" || record?.vehicle_id === vehicleId
                       ? record?.odometer
                       : undefined) ??
-                    vehicle?.current_odometer ??
+                    (import.meta.env.MODE === "telegram" && record
+                      ? undefined
+                      : vehicle?.current_odometer) ??
                     ""
                   }
                   required={type === "fuel" || type === "odometer"}
@@ -1327,7 +1338,10 @@ export function RecordForm({
                   </fieldset>
                 </>
               )}
-              <p className="field-help">
+              <p
+                className="field-help"
+                hidden={import.meta.env.MODE === "telegram"}
+              >
                 {tr(
                   "Адрес хранится локально. Координаты необязательны: добавьте их парой для просмотра карты. Геокодирование не выполняется.",
                 )}
@@ -1368,7 +1382,10 @@ export function RecordForm({
                 </Field>
               )}
             </details>
-            <label className="file-attach">
+            <label
+              className="file-attach"
+              hidden={import.meta.env.MODE === "telegram"}
+            >
               <Upload size={17} />
               <span>
                 {files.length
@@ -1383,7 +1400,10 @@ export function RecordForm({
               </span>
               <input name="file" type="file" multiple onChange={chooseFiles} />
             </label>
-            <small className="muted">
+            <small
+              className="muted"
+              hidden={import.meta.env.MODE === "telegram"}
+            >
               {tr("Вложения загружаются при подключении к серверу.")}
             </small>
           </>

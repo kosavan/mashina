@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 PATTERNS = [
+    rb"\bapp[0-9]+:[A-Za-z0-9_-]{20,}\b",
     rb"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
     rb"\bgh[pousr]_[A-Za-z0-9]{30,}\b",
     rb"\bgithub_pat_[A-Za-z0-9_]{30,}\b",
@@ -19,7 +20,7 @@ failed = []
 for name in filter(None, files):
     path = Path(name)
     if path.name in forbidden or any(
-        p in {"data", "backups", ".cache", ".venv", "node_modules"} for p in path.parts
+        p in {"data", "backups", ".cache", ".venv", ".tgcloud", "node_modules"} for p in path.parts
     ):
         failed.append(name)
         continue

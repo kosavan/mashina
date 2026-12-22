@@ -38,6 +38,20 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium webkit && npm run test:e2e
         working-directory: frontend
+      - name: Verify the isolated Telegram Mini App
+        run: |
+          uv run python -m tools.telegram_seed --check
+          npm --prefix telegram ci --ignore-scripts --no-audit --no-fund
+          npm --prefix telegram test
+          npm --prefix frontend run check:telegram
+          npm --prefix telegram run build
+          npm --prefix frontend run test:telegram
+          python tools/package_telegram.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mashina-telegram
+          path: dist/mashina-telegram-*.zip
+          if-no-files-found: error
       - name: Preserve browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

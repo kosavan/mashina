@@ -5,6 +5,7 @@ import "./garage-polish.css";
 import { BackupScheduleSettings } from "./BackupSchedule";
 import { getLocale } from "./i18n";
 import { tr } from "./i18n";
+import { confirmAction } from "./confirmAction";
 import { SlidersHorizontal as LayoutSettings } from "lucide-react";
 import "./personal.css";
 import { useState, lazy, Suspense } from "react";
@@ -1025,9 +1026,13 @@ export function EventRow({ entry }: { entry: Entry }) {
       ? tr(renewalLabels[entry.renewal.type])
       : kindNames[entry.kind]);
   const [preview, setPreview] = useState<Attachment | null>(null);
-  async function remove() {
-    if (!confirm(tr("Удалить запись? После удаления её можно отменить.")))
-      return;
+  function remove() {
+    confirmAction(
+      tr("Удалить запись? После удаления её можно отменить."),
+      deleteEntry,
+    );
+  }
+  async function deleteEntry() {
     try {
       const deleted = await save("event", {}, entry, "delete");
       setView(false);
@@ -1191,7 +1196,7 @@ export function EventRow({ entry }: { entry: Entry }) {
               ))}
             </div>
           )}
-          {entry.can_edit !== false && (
+          {entry.can_edit !== false && import.meta.env.MODE !== "telegram" && (
             <label className="file-attach">
               <Upload size={17} />
               {tr("Добавить вложение")}
@@ -1327,11 +1332,13 @@ export function VehiclePage() {
                 <Pencil size={16} />
                 {tr("Редактировать")}
               </Button>
-              <Suspense fallback={null}>
-                <Sharing vehicleId={v.id} />
-                <SaleReport vehicleId={v.id} />
-                <VinLookup key={v.vin} car={v} />
-              </Suspense>
+              {import.meta.env.MODE !== "telegram" && (
+                <Suspense fallback={null}>
+                  <Sharing vehicleId={v.id} />
+                  <SaleReport vehicleId={v.id} />
+                  <VinLookup key={v.vin} car={v} />
+                </Suspense>
+              )}
             </div>
           )
         }

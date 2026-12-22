@@ -2,6 +2,10 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
+## Optional Telegram demo
+
+The [Mini App](../telegram/README.md) is built and deployed separately to a dedicated demo bot. No installation settings, database migrations, server credentials or private backups are needed. Keep the last working demo ZIP and its matching seed and data format. Check account isolation, edits and reset after an update. To roll back, redeploy that compatible ZIP to the same bot. Telegram KV persists across deployments. Never import installation data into the demo.
+
 ## Release 1.22.0
 
 Sync available devices. Keep a verified full backup, the private configuration and your current image together. Once the tag is available in [Releases](https://github.com/kosavan/mashina/releases), use `TARGET_TAG=v1.22.0` in the steps below. Update the server and web client together. Schema 007 is unchanged from 1.21.0.

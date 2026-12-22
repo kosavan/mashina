@@ -188,7 +188,7 @@ export default function Renewals() {
                           )}
                         </Button>
                       )}
-                    {latest && (
+                    {latest && import.meta.env.MODE !== "telegram" && (
                       <Button
                         variant="ghost"
                         disabled={latest.pending || !navigator.onLine}

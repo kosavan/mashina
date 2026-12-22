@@ -1,0 +1,172 @@
+html:root {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--telegram-top, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--telegram-left, 0px));
+  --safe-right: max(
+    env(safe-area-inset-right, 0px),
+    var(--telegram-right, 0px)
+  );
+  --safe-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--telegram-bottom, 0px)
+  );
+  --stage: min(100dvh, var(--telegram-height, 100dvh));
+  scroll-padding-block: calc(12px + var(--safe-top))
+    calc(90px + var(--safe-bottom));
+}
+[hidden] {
+  display: none !important;
+}
+.app-shell .topbar {
+  min-height: calc(68px + var(--safe-top));
+}
+.sidebar.sidebar-open,
+.app-shell > .sidebar {
+  padding-top: calc(20px + var(--safe-top));
+  padding-bottom: calc(20px + var(--safe-bottom));
+  padding-inline-start: max(16px, var(--safe-left));
+}
+.app-mobile-drawer .mobile-menu-close {
+  top: calc(12px + var(--safe-top));
+}
+.tg-reset {
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tg-reset p {
+  grid-column: 1/-1;
+  font-size: 15px;
+  line-height: 1.55;
+  margin-bottom: 8px;
+}
+.topbar-right .tg-language {
+  font-weight: 650;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .demo-banner {
+  justify-content: flex-end;
+  gap: 22px;
+  padding-block: 0;
+}
+.app-shell .demo-banner > span {
+  margin-inline-end: auto;
+  font-size: 11px;
+  font-weight: 650;
+}
+.app-shell .demo-banner button {
+  min-height: 44px;
+  font-size: 13px;
+  letter-spacing: 0;
+  gap: 6px;
+}
+.app-shell .demo-banner button:first-of-type,
+.app-shell .demo-banner button:last-child {
+  color: var(--text);
+}
+.tg-reset button,
+.app-shell .topbar button {
+  touch-action: manipulation;
+}
+.sidebar .owner-note {
+  margin: 0;
+  line-height: 1.45;
+}
+.sidebar .owner-note small {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.app-loader p {
+  max-width: 28em;
+  padding: 16px;
+  text-align: center;
+}
+.sheet {
+  max-height: calc(var(--stage) - var(--safe-top) - var(--safe-bottom) - 24px);
+  top: calc((var(--stage) + var(--safe-top) - var(--safe-bottom)) / 2);
+}
+@media (min-width: 761px) and (max-width: 990px) {
+  .topbar .desktop-fab {
+    font-size: 0;
+    gap: 0;
+    padding: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .app-shell > .sidebar {
+    display: none;
+  }
+  .app-shell .topbar {
+    min-height: calc(58px + var(--safe-top));
+    gap: 4px;
+    padding-inline: max(10px, var(--safe-left)) max(10px, var(--safe-right));
+  }
+  .topbar .mobile-menu {
+    min-width: 36px;
+    width: 36px;
+    min-height: 44px;
+  }
+  .topbar .breadcrumb {
+    gap: 4px;
+  }
+  .topbar .compact-brand {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .topbar .topbar-right {
+    gap: 2px;
+  }
+  .topbar-right .icon-button {
+    min-width: 40px;
+    width: 40px;
+    min-height: 42px;
+  }
+  .app-shell .demo-banner {
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .app-shell .demo-banner > span {
+    margin: 0;
+    font-size: 10px;
+  }
+  .app-shell .demo-banner button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .app-shell .bottom-nav {
+    bottom: max(9px, var(--safe-bottom));
+  }
+  .app-shell .main-footer {
+    padding-bottom: calc(96px + var(--safe-bottom));
+  }
+  .app-shell .toast {
+    bottom: calc(85px + var(--safe-bottom));
+  }
+  .sheet {
+    top: auto;
+    max-height: calc(var(--stage) - var(--safe-top) - 12px);
+    padding-block-end: var(--safe-bottom);
+    padding-inline: var(--safe-left) var(--safe-right);
+  }
+  .sheet .form-footer {
+    padding-block-end: max(14px, var(--safe-bottom));
+  }
+  .sheet input,
+  .sheet select,
+  .sheet textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .app-shell .demo-banner {
+    padding-inline: max(10px, var(--safe-left)) max(10px, var(--safe-right));
+    gap: 6px;
+  }
+  .topbar .compact-brand svg {
+    display: none;
+  }
+  .app-shell .demo-banner button {
+    font-size: 11.5px;
+  }
+}

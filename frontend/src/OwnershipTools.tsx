@@ -14,6 +14,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useApp } from "./context";
+import { confirmAction } from "./confirmAction";
 import { api, cachedAPI } from "./offline";
 import {
   CURRENCIES,
@@ -111,11 +112,11 @@ function ToolForm({
         ? tr("Месячный бюджет")
         : tr("Регулярный платёж");
   function close() {
-    if (
-      !dirty ||
-      confirm(tr("Закрыть форму и потерять несохранённые изменения?"))
-    )
-      onClose();
+    if (!dirty) return onClose();
+    confirmAction(
+      tr("Закрыть форму и потерять несохранённые изменения?"),
+      onClose,
+    );
   }
   function changeInterval(index: number, key: keyof Interval, value: string) {
     setDirty(true);
@@ -1063,7 +1064,9 @@ export default function OwnershipTools({
   const activeCar = state.vehicles.find((v) => v.id === selected);
   const availableTabs = ownershipTabs.filter(
     ([key]) =>
-      activeCar?.can_edit !== false || (key !== "budget" && key !== "import"),
+      (import.meta.env.MODE !== "telegram" ||
+        (key !== "receipts" && key !== "import")) &&
+      (activeCar?.can_edit !== false || (key !== "budget" && key !== "import")),
   );
   const visibleTab = tiresOnly
     ? "tires"
@@ -1139,8 +1142,12 @@ export default function OwnershipTools({
       };
     });
   const dUnit = distanceUnit(state);
-  async function remove(entity: Mutation["entity"], row: RecordBase) {
-    if (!confirm(tr("Удалить запись? Действие можно отменить."))) return;
+  function remove(entity: Mutation["entity"], row: RecordBase) {
+    confirmAction(tr("Удалить запись? Действие можно отменить."), () =>
+      deleteRow(entity, row),
+    );
+  }
+  async function deleteRow(entity: Mutation["entity"], row: RecordBase) {
     try {
       const removed = await save(entity, {}, row, "delete");
       notify(tr("Запись удалена"), () => {

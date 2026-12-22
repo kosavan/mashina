@@ -1,0 +1,14 @@
+{
+  "name": "mashina-telegram-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix ../frontend run build:telegram",
+    "test": "node --test",
+    "status": "tgcloud status",
+    "deploy": "npm run build && npm test && tgcloud push"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "0.3.0"
+  }
+}

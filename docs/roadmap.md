@@ -2,6 +2,10 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## Telegram Mini App · Local preview
+
+The [Telegram Serverless build](../telegram/README.md) reuses the 1.22 garage, forms, charts and fictional Volvo XC60 and Porsche 911. It supports English and Russian, both themes, per-account edits and reset. The demo has its own build and storage. The production database and queues stay separate. Browser checks use a simulated Telegram account. Publishing and testing with a live bot remain open.
+
 ## 1.22.0 · Garage redesign
 
 The garage brings vehicles, spending, distance and reminders together in four cards. Both themes keep the green Apex M identity, translucent controls and locally bundled Unbounded and Onest fonts. Vehicle pages, analytics, reports, the [site](../site/index.html), multilingual guides and three GitHub introductions share the new design. The Android connection screen and widget have also been updated.
@@ -12,7 +16,7 @@ Schema 007 is unchanged. The [validation notes](release-validation-1.22.md) cove
 
 Implemented [quick entry and drafts, a personal garage, vehicle systems, cost scenarios, highlights and navigation improvements](everyday.md). Voice entry uses keyboard dictation. The diagram matches tags and keywords. Android adds a widget, incoming shares and a local lock. [Release 1.21.0](https://github.com/kosavan/mashina/releases/tag/v1.21.0) passed [checks on commit 8744df3](https://github.com/kosavan/mashina/actions/runs/50075433925), including container restore. The APK signing certificate matches 1.20.0. Native features still need physical device validation.
 
-Last reviewed: **2026-12-21**. Shipped means implemented and tested; hardware
+Last reviewed: **2026-12-22**. Shipped means implemented and tested; hardware
 validation and future work are separate. Dates are not delivery promises.
 
 ## 1.20.0 — Integrations and migration

@@ -32,7 +32,10 @@ export function isLocale(value: unknown): value is Locale {
 }
 let language: Locale = "ru";
 try {
-  const saved = localStorage.getItem("mashina-locale");
+  const saved =
+    import.meta.env.MODE === "telegram"
+      ? null
+      : localStorage.getItem("mashina-locale");
   if (isLocale(saved)) language = saved;
 } catch {
   /* Storage may be unavailable in a restricted browser. */
@@ -47,7 +50,8 @@ export async function setLocale(value: Locale) {
   if (request !== localeRequest) return;
   language = value;
   try {
-    localStorage.setItem("mashina-locale", value);
+    if (import.meta.env.MODE !== "telegram")
+      localStorage.setItem("mashina-locale", value);
   } catch {
     /* Keep this session usable. */
   }

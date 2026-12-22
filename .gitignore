@@ -1,4 +1,5 @@
 .cache/
+.tgcloud/
 .tools/
 .venv/
 node_modules/

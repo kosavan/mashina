@@ -408,7 +408,7 @@ export function CareEditor({
               : tr("Гарантийное обращение")}
             <textarea name="note" maxLength={1500} />
           </label>
-          <fieldset>
+          <fieldset hidden={import.meta.env.MODE === "telegram"}>
             <legend>{tr("Вложения")}</legend>
             {available.map((a) => (
               <label key={a.id} className="check-field">

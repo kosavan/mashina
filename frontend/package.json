@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build && node scripts/precache.mjs",
+    "build:telegram": "tsc -p telegram/tsconfig.json && vite build --config telegram/vite.config.ts --mode telegram",
+    "preview:telegram": "vite preview --config telegram/vite.config.ts --mode telegram --host 127.0.0.1 --port 4175 --strictPort",
+    "test:telegram": "playwright test --config telegram/playwright.config.ts",
+    "check:telegram": "eslint telegram && prettier --check telegram",
     "check": "tsc -b && eslint src && prettier --check src",
     "format": "prettier --write src",
     "test": "vitest run",

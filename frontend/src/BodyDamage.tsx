@@ -14,6 +14,7 @@ import {
   Download,
 } from "lucide-react";
 import { useApp } from "./context";
+import { confirmAction } from "./confirmAction";
 import { Button } from "./components/ui/button";
 import { Sheet } from "./components/ui/dialog";
 import { BodyDiagram } from "./BodyDiagram";
@@ -504,7 +505,14 @@ export default function BodyDamage({ vehicleId }: { vehicleId: string }) {
                 <Button
                   variant="ghost"
                   disabled={deleting}
-                  onClick={() => remove(record)}
+                  onClick={() =>
+                    import.meta.env.MODE === "telegram"
+                      ? confirmAction(
+                          tr("Удалить запись? Действие можно отменить."),
+                          () => remove(record),
+                        )
+                      : remove(record)
+                  }
                 >
                   <Trash2 size={16} />
                   {tr("Удалить")}
@@ -595,15 +603,13 @@ function DamageEditor({
   );
   function close() {
     if (busy) return;
-    if (
-      !dirty ||
-      confirm(
-        tr(
-          "Закрыть без сохранения? Изменения повреждения и выбранные фото будут потеряны.",
-        ),
-      )
-    )
-      onClose();
+    if (!dirty) return onClose();
+    confirmAction(
+      tr(
+        "Закрыть без сохранения? Изменения повреждения и выбранные фото будут потеряны.",
+      ),
+      onClose,
+    );
   }
   function change(name: string, value: string) {
     setDraft((d) => ({ ...d, [name]: value }));
@@ -862,7 +868,10 @@ function DamageEditor({
               )}
             </p>
           </details>
-          <div className="body-evidence-editor">
+          <div
+            className="body-evidence-editor"
+            hidden={import.meta.env.MODE === "telegram"}
+          >
             <h4>{tr("Фотографии до и после")}</h4>
             <p className="tiny muted">
               {tr(

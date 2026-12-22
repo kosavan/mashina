@@ -130,7 +130,8 @@ export const today = (d = new Date()) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 export const monthStart = () => today().slice(0, 7) + "-01";
-export const fileURL = (id: string) => `/api/v1/attachments/${id}`;
+export const fileURL = (id: string) =>
+  import.meta.env.MODE === "telegram" ? "" : `/api/v1/attachments/${id}`;
 export const vehicleImage = (v: Vehicle, card = false) =>
   v.photo_id
     ? fileURL(v.photo_id) + (card ? "?variant=card" : "")

@@ -3,6 +3,7 @@ import { Copy, Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { useApp } from "./context";
 import { tr } from "./i18n";
+import { confirmAction } from "./confirmAction";
 import type { Entry } from "./types";
 import { dateLabel, money, today } from "./utils";
 import "./service-visits.css";
@@ -126,8 +127,12 @@ export default function ServiceVisits() {
     }
   }
 
-  async function remove(entry: Entry) {
-    if (!confirm(tr("Удалить запись? Действие можно отменить."))) return;
+  function remove(entry: Entry) {
+    confirmAction(tr("Удалить запись? Действие можно отменить."), () =>
+      deleteEntry(entry),
+    );
+  }
+  async function deleteEntry(entry: Entry) {
     try {
       const deleted = await save("event", {}, entry, "delete");
       if (editing?.id === entry.id) {

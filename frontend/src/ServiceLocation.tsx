@@ -56,7 +56,7 @@ export function ServiceLocation({ entry }: { entry: Entry }) {
           <Copy size={15} />
           {tr("Скопировать")}
         </button>
-        {hasPoint && (
+        {hasPoint && import.meta.env.MODE !== "telegram" && (
           <button
             type="button"
             className="text-link"
@@ -67,21 +67,22 @@ export function ServiceLocation({ entry }: { entry: Entry }) {
           </button>
         )}
       </div>
-      {!show && hasPoint && (
+      {!show && hasPoint && import.meta.env.MODE !== "telegram" && (
         <p className="field-help">
           {tr(
             "Карта загружается только по нажатию. OpenStreetMap получит ваш IP и координаты этой области.",
           )}
         </p>
       )}
-      {!hasPoint && (
+      {!hasPoint && import.meta.env.MODE !== "telegram" && (
         <p className="field-help">
           {tr(
             "Для карты добавьте координаты в параметрах записи. Адрес хранится локально и не отправляется на геокодирование.",
           )}
         </p>
       )}
-      {show &&
+      {import.meta.env.MODE !== "telegram" &&
+        show &&
         (navigator.onLine ? (
           <>
             <iframe

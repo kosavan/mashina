@@ -179,7 +179,7 @@
           {
             "heading": "Add an 800-ruble car wash",
             "paragraphs": [
-              "Tap the plus button and choose Expense. Check that the form shows Volvo XC60. Keep today’s date, enter 800 in RUB, choose Car wash and detailing and type “Test wash” in the description. Leave the odometer blank and tap Save.",
+              "Tap the plus button and choose Expense. Check that the form shows Volvo XC60. Keep today’s date, enter 800 in RUB, choose Car wash and detailing and type “Test wash” in the description. Clear the odometer field and tap Save.",
               "Check the same period in Analytics. The Volvo total should be up by ₽800. Switch to the Porsche and compare its total with the figure you noted earlier. It should be unchanged. You can find the payment by its description in History."
             ]
           },
@@ -400,7 +400,7 @@
           {
             "heading": "Добавьте мойку за 800 рублей",
             "paragraphs": [
-              "Нажмите «+» и выберите «Расход». Проверьте, что в форме указана Volvo XC60. Оставьте сегодняшнюю дату, введите 800 ₽ и выберите категорию «Мойка и детейлинг». В описании напишите «Тестовая мойка». Поле пробега оставьте пустым и нажмите «Сохранить».",
+              "Нажмите «+» и выберите «Расход». Проверьте, что в форме указана Volvo XC60. Оставьте сегодняшнюю дату, введите 800 ₽ и выберите категорию «Мойка и детейлинг». В описании напишите «Тестовая мойка». Очистите поле пробега и нажмите «Сохранить».",
               "Проверьте тот же период в «Аналитике». Расходы на Volvo должны вырасти на 800 ₽. Переключитесь на Porsche и сравните сумму с той, которую записали вначале. Она должна остаться прежней. Саму запись можно найти в «Истории» по описанию."
             ]
           },
@@ -620,7 +620,7 @@
           {
             "heading": "Eine Autowäsche für 800 Rubel eintragen",
             "paragraphs": [
-              "Tippe auf das Pluszeichen und wähle „Expense“. Prüfe, ob im Formular der Volvo XC60 steht. Behalte das heutige Datum bei, trage 800 RUB ein und wähle „Car wash and detailing“. Gib als Beschreibung „Testwäsche“ ein. Lass den Kilometerstand leer und tippe auf „Save“.",
+              "Tippe auf das Pluszeichen und wähle „Expense“. Prüfe, ob im Formular der Volvo XC60 steht. Behalte das heutige Datum bei, trage 800 RUB ein und wähle „Car wash and detailing“. Gib als Beschreibung „Testwäsche“ ein. Leere das Feld für den Kilometerstand und tippe auf „Save“.",
               "Sieh dir unter „Analytics“ denselben Zeitraum an. Die Ausgaben für den Volvo sollten um 800 Rubel gestiegen sein. Wechsle zum Porsche. Seine Summe sollte weiterhin deinem ersten Wert entsprechen. Unter „History“ findest du die Wäsche anhand der Beschreibung wieder."
             ]
           },
@@ -840,7 +840,7 @@
           {
             "heading": "Ajouter un lavage à 800 roubles",
             "paragraphs": [
-              "Appuyez sur « + », puis sur « Expense ». Vérifiez que le formulaire indique Volvo XC60. Conservez la date du jour, saisissez 800 RUB et choisissez « Car wash and detailing ». Écrivez « Lavage test » dans la description. Laissez le kilométrage vide et appuyez sur « Save ».",
+              "Appuyez sur « + », puis sur « Expense ». Vérifiez que le formulaire indique Volvo XC60. Conservez la date du jour, saisissez 800 RUB et choisissez « Car wash and detailing ». Écrivez « Lavage test » dans la description. Effacez la valeur du kilométrage et appuyez sur « Save ».",
               "Dans « Analytics », vérifiez les totaux sur la même période. Celui du Volvo devrait avoir augmenté de 800 roubles. Celui de la Porsche devrait correspondre au montant relevé au départ. Vous pouvez retrouver le lavage dans « History » grâce à sa description."
             ]
           },
@@ -1060,7 +1060,7 @@
           {
             "heading": "Añade un lavado de 800 rublos",
             "paragraphs": [
-              "Pulsa «+» y elige «Expense». Comprueba que en el formulario aparezca el Volvo XC60. Mantén la fecha de hoy, introduce 800 RUB y elige la categoría «Car wash and detailing». Escribe «Lavado de prueba» en la descripción. Deja el kilometraje en blanco y pulsa «Save».",
+              "Pulsa «+» y elige «Expense». Comprueba que en el formulario aparezca el Volvo XC60. Mantén la fecha de hoy, introduce 800 RUB y elige la categoría «Car wash and detailing». Escribe «Lavado de prueba» en la descripción. Borra el valor del kilometraje y pulsa «Save».",
               "En «Analytics», consulta el mismo periodo. Los gastos del Volvo deberían haber aumentado en 800 rublos. Cambia al Porsche y comprueba que el importe siga siendo el que anotaste al principio. Puedes localizar el lavado en «History» por su descripción."
             ]
           },
@@ -1280,7 +1280,7 @@
           {
             "heading": "धुलाई के 800 रूबल दर्ज करें",
             "paragraphs": [
-              "“+” पर टैप करें और “Expense” चुनें। देख लें कि फ़ॉर्म में Volvo XC60 चुनी गई है। आज की तारीख रहने दें, रकम में 800 RUB दर्ज करें और “Car wash and detailing” श्रेणी चुनें। विवरण में “धुलाई का उदाहरण” लिखें। ओडोमीटर का ख़ाना खाली छोड़ें और “Save” पर टैप करें।",
+              "“+” पर टैप करें और “Expense” चुनें। देख लें कि फ़ॉर्म में Volvo XC60 चुनी गई है। आज की तारीख रहने दें, रकम में 800 RUB दर्ज करें और “Car wash and detailing” श्रेणी चुनें। विवरण में “धुलाई का उदाहरण” लिखें। ओडोमीटर का ख़ाना खाली करें और “Save” पर टैप करें।",
               "“Analytics” में उसी अवधि का खर्च दोबारा देखें। Volvo का कुल खर्च 800 रूबल बढ़ना चाहिए। अब Porsche चुनें। इसकी रकम पहले जितनी ही होनी चाहिए। “History” में विवरण से धुलाई की एंट्री ढूँढ सकते हैं।"
             ]
           },
@@ -1500,7 +1500,7 @@
           {
             "heading": "أضف تكلفة غسل السيارة بمبلغ 800 روبل",
             "paragraphs": [
-              "اضغط على علامة «+» واختر «Expense». تأكد من أن السيارة المحددة في النموذج هي Volvo XC60. أبقِ تاريخ اليوم وأدخل 800 بعملة الروبل (RUB). اختر فئة «Car wash and detailing» واكتب «غسيل تجريبي» في الوصف. اترك خانة عدّاد المسافة فارغة ثم اضغط على «Save».",
+              "اضغط على علامة «+» واختر «Expense». تأكد من أن السيارة المحددة في النموذج هي Volvo XC60. أبقِ تاريخ اليوم وأدخل 800 بعملة الروبل (RUB). اختر فئة «Car wash and detailing» واكتب «غسيل تجريبي» في الوصف. امسح الرقم من خانة عدّاد المسافة ثم اضغط على «Save».",
               "راجع الفترة نفسها في «Analytics». يُفترض أن تزيد مصاريف فولفو بمقدار 800 روبل. اختر الآن سيارة بورشه وتحقق من أن مجموع مصاريفها يطابق المبلغ الذي دوّنته في البداية. يمكنك العثور على عملية الغسيل في «History» بالبحث عن الوصف."
             ]
           },
@@ -1720,7 +1720,7 @@
           {
             "heading": "记一笔 800 卢布的洗车费",
             "paragraphs": [
-              "点按“+”，选择“Expense”。确认表单中的车型是 Volvo XC60。日期保留为今天，金额填 800，币种选卢布（RUB），类别选“Car wash and detailing”。在描述栏填入“测试洗车”，里程表读数留空，然后点按“Save”。",
+              "点按“+”，选择“Expense”。确认表单中的车型是 Volvo XC60。日期保留为今天，金额填 800，币种选卢布（RUB），类别选“Car wash and detailing”。在描述栏填入“测试洗车”，清空里程表读数栏，然后点按“Save”。",
               "回到“Analytics”查看同一时段的数据。Volvo 的总支出应增加 800 卢布。切换到 Porsche，核对它的总支出是否与先前记下的金额一致。还可以在“History”里搜索“测试洗车”，找到刚才的记录。"
             ]
           },

@@ -99,6 +99,23 @@ const history = (page: Page) =>
   page.locator(".bottom-nav").getByText("История").click();
 const totals = (page: Page) =>
   page.locator(".analytics-metrics .metric-value").first();
+async function waitForGarageImages(page: Page) {
+  // WebKit can cancel decode() while the restored garage replaces an image.
+  // Check both current elements on every poll, including after a reload.
+  const images = page.locator(".vehicle-cover img");
+  await expect(images).toHaveCount(2);
+  await expect
+    .poll(() =>
+      images.evaluateAll((elements) =>
+        elements.map((image) =>
+          image instanceof HTMLImageElement && image.complete
+            ? image.naturalWidth > 0
+            : false,
+        ),
+      ),
+    )
+    .toEqual([true, true]);
+}
 async function charts(page: Page) {
   await page.locator(".bottom-nav").getByText("Аналитика").click();
   await button(page, "Всё время").click();
@@ -114,11 +131,7 @@ test("mobile shell, Telegram controls, links and both themes", async ({
   await expect(button(page, "Открыть Volvo XC60")).toBeVisible();
   await expect(button(page, "Открыть Porsche 911")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  await page
-    .locator(".vehicle-cover img")
-    .evaluateAll((images) =>
-      Promise.all(images.map((image) => (image as HTMLImageElement).decode())),
-    );
+  await waitForGarageImages(page);
   await page.screenshot({ path: testInfo.outputPath("garage.png") });
   for (const width of [360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
@@ -168,10 +181,7 @@ test("mobile shell, Telegram controls, links and both themes", async ({
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/garage/i);
-  await page
-    .locator(".vehicle-cover img")
-    .first()
-    .evaluate((image) => (image as HTMLImageElement).decode());
+  await waitForGarageImages(page);
   await page.screenshot({ path: testInfo.outputPath("english.png") });
 });
 test("expenses, edits, analytics, two accounts in the same webview and reset", async ({

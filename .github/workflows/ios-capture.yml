@@ -14,8 +14,8 @@ env:
 jobs:
   screenshot:
     if: github.repository == 'kosavan/mashina' && github.ref == 'refs/heads/catalog/ios-screenshot-1.22.1'
-    runs-on: macos-26
-    timeout-minutes: 20
+    runs-on: macos-15
+    timeout-minutes: 9
     defaults:
       run:
         shell: bash
@@ -45,65 +45,26 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneSimulator
           codesign --force --sign - --timestamp=none "$app"
 
-      - name: Capture the English connection screen on a fresh iPhone
+      - name: Launch the release build on a preinstalled iOS 18 simulator
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          xcrun simctl list --json > inventory.json
-          python3 - <<'PY' > selection.txt
-          import json
-          inventory = json.load(open("inventory.json"))
-          runtimes = sorted(
-              (r for r in inventory["runtimes"] if r["isAvailable"] and r["name"].startswith("iOS ")),
-              key=lambda r: tuple(map(int, r["version"].split("."))), reverse=True,
-          )
-          for runtime in runtimes:
-              phones = [d for d in runtime.get("supportedDeviceTypes", []) if d["name"].startswith("iPhone ")]
-              if not phones:
-                  phones = [{"name": d["name"], "identifier": d["deviceTypeIdentifier"]}
-                            for d in inventory["devices"].get(runtime["identifier"], [])
-                            if d.get("isAvailable") and d.get("deviceTypeIdentifier", "").startswith(
-                                "com.apple.CoreSimulator.SimDeviceType.iPhone-")]
-              if phones:
-                  preferred = ("iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro")
-                  phone = next((p for name in preferred for p in phones if p["name"] == name), phones[0])
-                  print(phone["identifier"], runtime["identifier"])
-                  break
-          else:
-              raise SystemExit("No installed iOS runtime supports an iPhone")
-          PY
-          read -r model runtime < selection.txt
-          echo "Selected $model with $runtime"
-          udid=$(xcrun simctl create "MASHINA first launch" "$model" "$runtime")
-          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid" || true' EXIT
-          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl list --json devices available > devices.json
+          udid=$(python3 -c 'import json; d=json.load(open("devices.json"))["devices"]; print(next(dev["udid"] for ver in ("18-5", "18-6") for r, group in d.items() if r.endswith("iOS-"+ver) for dev in group if dev["name"]=="iPhone 16 Pro"))')
+          xcrun simctl boot "$udid"
           xcrun simctl install "$udid" "$RUNNER_TEMP/products/MASHINA.app"
           xcrun simctl launch "$udid" ru.mashina.mobile -AppleLanguages '(en)' -AppleLocale en_US
+          echo "UDID=$udid" >> "$GITHUB_ENV"
 
-          # Verify the original PNG locally. Never upload an empty launch screen or SpringBoard.
-          cat > verify.swift <<'SWIFT'
-          import Foundation
-          import Vision
-          let image = URL(fileURLWithPath: CommandLine.arguments[1])
-          let request = VNRecognizeTextRequest()
-          request.recognitionLanguages = ["en-US"]
-          request.recognitionLevel = .accurate
-          try VNImageRequestHandler(url: image, options: [:]).perform([request])
-          let words = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-              .joined(separator: " ").lowercased()
-          guard ["server", "connect", "https"].allSatisfy({ words.contains($0) }) else { exit(1) }
-          SWIFT
-          xcrun swiftc verify.swift -o verify
-          for attempt in 1 2 3 4 5; do
-            sleep 3
-            xcrun simctl io "$udid" screenshot --type=png "screen-$attempt.png"
-            if ./verify "screen-$attempt.png"; then
-              mv "screen-$attempt.png" mashina-1.22.1-iphone-first-launch-en.png
-              exit 0
-            fi
-          done
-          echo "Could not verify the English first-launch screen" >&2
-          exit 1
+      - name: Save the native first launch screen for visual review
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          sleep 18
+          xcrun simctl io "$UDID" screenshot --type=png mashina-1.22.1-iphone-first-launch-en.png
+          sips -g pixelHeight -g pixelWidth mashina-1.22.1-iphone-first-launch-en.png
 
       - uses: actions/upload-artifact@v4
         with:

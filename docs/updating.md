@@ -2,6 +2,14 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
+## Home Assistant
+
+The [Home Assistant component](https://github.com/kosavan/mashina-home-assistant) has its own release cycle. Its version can differ from the server version. The original component can stay installed. If you switch from `kosavan/mashina` to the dedicated repository, use one download source at a time.
+
+1. Make a full Home Assistant backup and keep the previous component folder outside `custom_components`. Record the current entity IDs. Leave the existing MASHINA entry in Devices & services, its key and your CA certificate in place.
+2. Remove the old download and custom repository **in HACS only**. For a manual installation, move the old folder out of `custom_components`. Before restarting, download [kosavan/mashina-home-assistant](https://github.com/kosavan/mashina-home-assistant) as an integration into the same path.
+3. Restart Home Assistant, then check the six sensors per vehicle and the dashboard after a refresh. The domain, entry format and unique IDs are preserved. If needed, put back the previous component and restart, or restore the full Home Assistant backup. Switching the download source requires no server, database or offline queue changes.
+
 ## Release 1.22.1
 
 Sync available devices. Keep a verified full backup, the private configuration and your current image together. Once the tag is available in [Releases](https://github.com/kosavan/mashina/releases), use `TARGET_TAG=v1.22.1` in the steps below. Update the server and web client together. Schema 007 is unchanged from 1.22.0. The updated image and standalone package include the fonts and text shaping dependencies for multilingual reports. Use the new package and its lockfile together.

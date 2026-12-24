@@ -2,6 +2,10 @@
 
 Русский · [English](roadmap.md) · [Обновление](updating.ru.md)
 
+## Распространение интеграции Home Assistant
+
+В [отдельный репозиторий интеграции](https://github.com/kosavan/mashina-home-assistant) вошёл компонент из версии 1.22.1 с локальными значками и самостоятельными проверками HACS, hassfest и Home Assistant Core. [HACS установил компонент](https://github.com/kosavan/mashina-home-assistant/actions/runs/51561712092) в чистой среде Home Assistant Core 2026.10.4. Домен и идентификаторы сущностей сохранены. [Менять источник обновлений](updating.ru.md#home-assistant) можно по желанию. Включение в основной каталог Marketplace зависит от решения его редакторов. Проверка на физическом оборудовании ещё впереди.
+
 ## 1.22.1 · Восемь языков
 
 Спасибо [@lejacobdev](https://github.com/lejacobdev) за [немецкий перевод настройки Home Assistant](https://github.com/kosavan/mashina/pull/62). Настройка, повторная авторизация и названия шести датчиков автомобиля доступны на [восьми языках](languages.ru.md). Дополнены переводы отчётов, читаемого CSV, напоминаний, календаря, PWA, мобильных клиентов, командной строки и [сайта](https://kosavan.github.io/mashina/ru/).

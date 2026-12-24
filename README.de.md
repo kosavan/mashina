@@ -32,7 +32,7 @@ Du kannst Fahrzeuge mit getrennten Eigentümer- und Fahrerrechten teilen, Bank-C
 
 ## Home Assistant
 
-Aktiviere die API und erstelle für die gewünschten Fahrzeuge einen Schlüssel mit Lesezugriff. Füge dieses Repository in HACS als benutzerdefinierte Integration hinzu, installiere sie und starte Home Assistant neu. Gib beim Einrichten von MASHINA die HTTPS-Adresse deines Servers ohne `/api` und den Schlüssel ein. Die Einrichtung und die sechs Sensornamen pro Fahrzeug verwenden die Sprache von Home Assistant. Die eindeutigen IDs bleiben beim Update erhalten.
+Aktiviere die API und erstelle für die gewünschten Fahrzeuge einen Schlüssel mit Lesezugriff. Füge [das separate Repository](https://github.com/kosavan/mashina-home-assistant) in HACS als benutzerdefinierte Integration hinzu, installiere sie und starte Home Assistant neu. Gib beim Einrichten von MASHINA die HTTPS-Adresse deines Servers ohne `/api` und den Schlüssel ein. Die Einrichtung und die sechs Sensornamen pro Fahrzeug verwenden die Sprache von Home Assistant. Die eindeutigen IDs bleiben beim Update erhalten.
 
 <a id="installation"></a>
 

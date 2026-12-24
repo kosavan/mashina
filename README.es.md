@@ -45,7 +45,7 @@ docker compose -f compose.registry.yml exec mashina /app/.venv/bin/python -m bac
 
 ## Home Assistant
 
-Activa la API en MASHINA. Crea una clave de solo lectura para los vehículos que quieras ver. En HACS, añade este repositorio como integración personalizada, instálala y reinicia Home Assistant. Al añadir MASHINA, introduce la URL HTTPS de tu servidor sin `/api` y la clave.
+Activa la API en MASHINA. Crea una clave de solo lectura para los vehículos que quieras ver. En HACS, añade [el repositorio de la integración](https://github.com/kosavan/mashina-home-assistant) como integración personalizada, instálala y reinicia Home Assistant. Al añadir MASHINA, introduce la URL HTTPS de tu servidor sin `/api` y la clave.
 
 La configuración y los nombres de los seis sensores por coche siguen el idioma de Home Assistant. Al actualizar se mantienen los identificadores únicos.
 

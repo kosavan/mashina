@@ -45,7 +45,7 @@ docker compose -f compose.registry.yml exec mashina /app/.venv/bin/python -m bac
 
 ## Home Assistant
 
-MASHINA में API चालू करें। चुनी हुई गाड़ियों के लिए केवल पढ़ने की कुंजी बनाएँ। HACS में इस रिपॉज़िटरी को कस्टम इंटीग्रेशन के रूप में जोड़ें, इंस्टॉल करें और Home Assistant को फिर से शुरू करें। MASHINA जोड़ते समय सर्वर का HTTPS पता बिना `/api` के और कुंजी डालें।
+MASHINA में API चालू करें। चुनी हुई गाड़ियों के लिए केवल पढ़ने की कुंजी बनाएँ। HACS में [इंटीग्रेशन की रिपॉज़िटरी](https://github.com/kosavan/mashina-home-assistant) को कस्टम इंटीग्रेशन के रूप में जोड़ें, इंस्टॉल करें और Home Assistant को फिर से शुरू करें। MASHINA जोड़ते समय सर्वर का HTTPS पता बिना `/api` के और कुंजी डालें।
 
 सेटअप और हर कार के छह सेंसर के नाम Home Assistant की भाषा में दिखते हैं। अपडेट के बाद भी उनके यूनीक आईडी वही रहते हैं।
 

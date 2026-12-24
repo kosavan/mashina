@@ -125,17 +125,48 @@ function startDemo() {
   });
 }
 
+type SetupMethod = "installer" | "file" | "unconfigured" | "invalid";
+type AuthMode = SetupMethod | "checking" | "offline" | "login";
+
 function Auth({ onSession }: { onSession: (session: Session) => void }) {
-  const [setup, setSetup] = useState(false);
+  const [mode, setMode] = useState<AuthMode>("checking");
+  const setup = mode === "installer" || mode === "file";
+  const showForm = setup || mode === "login";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const tokenInput = useRef<HTMLInputElement>(null);
+  const usernameInput = useRef<HTMLInputElement>(null);
+  const focusForm = useRef(false);
   useEffect(() => {
-    api<{ required: boolean }>("/setup")
-      .then((r) => setSetup(r.required))
-      .catch(() => setError(tr("Сервер недоступен. Проверьте соединение.")));
-  }, []);
+    if (mode !== "checking") return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    let active = true;
+    api<{ required: boolean; method?: SetupMethod }>("/setup", {
+      signal: controller.signal,
+    })
+      .then(({ required, method }) => {
+        // Older servers only expose whether the first owner exists.
+        if (active) setMode(required ? (method ?? "file") : "login");
+      })
+      .catch(() => {
+        if (active) setMode("offline");
+      });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [mode]);
+  useEffect(() => {
+    if (showForm && focusForm.current) {
+      usernameInput.current?.focus();
+      focusForm.current = false;
+    }
+  }, [showForm, mode]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || !showForm) return;
     setBusy(true);
     setError("");
     try {
@@ -150,7 +181,27 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
         }),
       );
     } catch (error) {
-      setError((error as Error).message);
+      if (!(error instanceof APIError)) {
+        setError("Сервер недоступен. Проверьте соединение.");
+      } else if (setup && error.status === 409) {
+        focusForm.current = true;
+        setMode("login");
+        setError("Владелец уже создан. Войдите в гараж.");
+      } else if (
+        setup &&
+        error.status === 403 &&
+        error.message !== "Недопустимый источник запроса"
+      ) {
+        setError("Проверьте код установки и попробуйте ещё раз.");
+        tokenInput.current?.focus();
+        tokenInput.current?.select();
+      } else if (setup && error.status === 422) {
+        setError(
+          "Проверьте имя, пароль и код установки. Пароль должен отличаться от кода.",
+        );
+      } else {
+        setError(error.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -161,7 +212,11 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
     try {
       onSession(await startDemo());
     } catch (error) {
-      setError((error as Error).message);
+      setError(
+        error instanceof APIError
+          ? error.message
+          : "Сервер недоступен. Проверьте соединение.",
+      );
     } finally {
       setBusy(false);
     }
@@ -201,67 +256,136 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
       <section className="auth-panel">
         <div>
           <span className="eyebrow">{tr("ПЕРСОНАЛЬНЫЙ ЦИФРОВОЙ ГАРАЖ")}</span>
-          <h2>{setup ? tr("Добро пожаловать.") : tr("С возвращением.")}</h2>
-          <p className="muted">
-            {setup
-              ? tr("Создайте свой гараж. Всё остальное уже продумано.")
-              : tr("Ваши автомобили и их истории ждут вас.")}
-          </p>
+          <h2>
+            {mode === "login" ? tr("С возвращением.") : tr("Добро пожаловать.")}
+          </h2>
+          {showForm && (
+            <p className="muted">
+              {setup
+                ? tr(
+                    "Создайте аккаунт владельца. Выберите пароль, отличный от кода установки.",
+                  )
+                : tr("Ваши автомобили и их истории ждут вас.")}
+            </p>
+          )}
           <LanguagePicker />
-          <form onSubmit={submit} className="form-stack">
-            <label>
-              {tr("Имя пользователя")}
-              <input
-                name="username"
-                autoComplete="username"
-                minLength={3}
-                maxLength={64}
-                required
-                placeholder={tr("Как к вам обращаться")}
-              />
-            </label>
-            <label>
-              {tr("Пароль")}
-              <input
-                name="password"
-                type="password"
-                autoComplete={setup ? "new-password" : "current-password"}
-                minLength={12}
-                maxLength={256}
-                required
-                placeholder={tr("Не менее 12 символов")}
-              />
-            </label>
-            {setup && (
+          {showForm ? (
+            <form
+              key={mode}
+              onSubmit={submit}
+              className="form-stack"
+              aria-busy={busy}
+            >
               <label>
-                {tr("Одноразовый код установки")}
+                {tr("Имя пользователя")}
                 <input
-                  name="bootstrap_token"
-                  type="password"
-                  autoComplete="off"
+                  ref={usernameInput}
+                  name="username"
+                  autoComplete="username"
+                  minLength={3}
+                  maxLength={64}
                   required
+                  placeholder={tr("Как к вам обращаться")}
                 />
-                <small>
-                  {tr("Код из файла .bootstrap-token на вашем сервере.")}
-                  <br />
-                  {tr("Создайте его командой из инструкции установки.")}
-                </small>
               </label>
-            )}
-            {error && (
-              <div role="alert" className="error-box">
-                {tr(error)}
-              </div>
-            )}
-            <Button disabled={busy} type="submit">
-              {busy
-                ? tr("Подождите…")
-                : setup
-                  ? tr("Создать мой гараж")
-                  : tr("Войти в гараж")}
-              <ArrowRight size={18} />
-            </Button>
-          </form>
+              <label>
+                {tr("Пароль")}
+                <input
+                  name="password"
+                  type="password"
+                  autoComplete={setup ? "new-password" : "current-password"}
+                  minLength={12}
+                  maxLength={256}
+                  required
+                  placeholder={tr("Не менее 12 символов")}
+                />
+              </label>
+              {setup && (
+                <div className="setup-code">
+                  <label>
+                    {tr("Одноразовый код установки")}
+                    <input
+                      ref={tokenInput}
+                      name="bootstrap_token"
+                      type="password"
+                      autoComplete="off"
+                      aria-describedby="setup-hint"
+                      maxLength={256}
+                      required
+                    />
+                  </label>
+                  <small id="setup-hint">
+                    {mode === "installer"
+                      ? tr(
+                          "Введите код из настроек установки MASHINA на сервере.",
+                        )
+                      : tr("Код из файла .bootstrap-token на вашем сервере.")}
+                  </small>
+                </div>
+              )}
+              {error && (
+                <div role="alert" className="error-box">
+                  {tr(error)}
+                </div>
+              )}
+              <Button disabled={busy} type="submit">
+                {busy
+                  ? tr("Подождите…")
+                  : setup
+                    ? tr("Создать мой гараж")
+                    : tr("Войти в гараж")}
+                <ArrowRight size={18} />
+              </Button>
+            </form>
+          ) : (
+            <div className="form-stack">
+              {mode === "checking" ? (
+                <p role="status">{tr("Подождите…")}</p>
+              ) : (
+                <>
+                  {mode === "offline" ? (
+                    <p role="alert" className="error-box">
+                      {tr("Сервер недоступен. Проверьте соединение.")}
+                    </p>
+                  ) : (
+                    <div className="info-box setup-guide" role="status">
+                      <strong>
+                        {mode === "invalid"
+                          ? tr("Неверный формат кода установки.")
+                          : tr("Код установки ещё не задан.")}
+                      </strong>
+                      <p>
+                        {tr(
+                          "В настройках контейнера задайте MASHINA_BOOTSTRAP_TOKEN. Используйте случайный код длиной 16–256 символов без пробелов по краям.",
+                        )}
+                      </p>
+                      <p>
+                        {tr(
+                          "Пересоздайте контейнер с тем же каталогом данных и повторите проверку.",
+                        )}
+                      </p>
+                    </div>
+                  )}
+                  <Button
+                    disabled={busy}
+                    onClick={() => {
+                      setError("");
+                      focusForm.current = true;
+                      setMode("checking");
+                    }}
+                  >
+                    <RefreshCw size={17} />
+                    {tr("Проверить снова")}
+                  </Button>
+                </>
+              )}
+              {error && (
+                <div role="alert" className="error-box">
+                  {tr(error)}
+                </div>
+              )}
+            </div>
+          )}
           <div className="divider-label">{tr("СНАЧАЛА ПОЗНАКОМИМСЯ?")}</div>
           <Button
             variant="outline"

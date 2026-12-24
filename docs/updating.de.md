@@ -2,7 +2,7 @@
 
 Deutsch · [English](updating.md) · [Russisch](updating.ru.md) · [Einführung](../README.de.md)
 
-Verwende das Ziel-Tag **v1.22.1**, sobald es unter [Releases](https://github.com/kosavan/mashina/releases) verfügbar ist. Synchronisiere ausstehende Einträge vor dem Update. Prüfe nach dem Start Version 1.22.1 unter `/api/v1/health` und öffne die App erneut, während sie mit dem Server verbunden ist. Schema 007 bleibt erhalten. Die neuen Schriftarten und Abhängigkeiten für mehrsprachige Berichte sind im Image und im eigenständigen Paket enthalten.
+Verwende das Ziel-Tag **v1.23.0**, sobald es unter [Releases](https://github.com/kosavan/mashina/releases) verfügbar ist. Synchronisiere ausstehende Einträge vor dem Update. Prüfe nach dem Start Version 1.23.0 unter `/api/v1/health` und öffne die App erneut, während sie mit dem Server verbunden ist. Schema 007 bleibt erhalten. Bei bestehenden Konten brauchst du keinen Einrichtungscode. Wenn die Einrichtung erneut erscheint, prüfe zuerst das eingebundene Datenverzeichnis.
 
 Aktualisiere [die Home-Assistant-Integration](https://github.com/kosavan/mashina-home-assistant) separat über HACS oder mit dem ZIP-Archiv aus dem Release. Starte Home Assistant neu und prüfe die sechs Sensoren pro Fahrzeug. Die eindeutigen IDs bleiben erhalten. Bewahre die bisherige Komponente und ihre Konfiguration für einen eventuellen Wechsel zurück auf. Verwende jeweils nur eine Installationsquelle. Sichere Home Assistant vollständig, bevor du von `kosavan/mashina` zu `kosavan/mashina-home-assistant` wechselst. Behalte den Eintrag unter „Geräte & Dienste“ bei.
 
@@ -66,7 +66,7 @@ Linux/macOS Terminal und Windows PowerShell:
 
 ```sh
 git fetch --tags origin
-git switch --detach v1.22.1
+git switch --detach v1.23.0
 docker compose build --pull
 docker compose up -d --no-build
 docker compose ps

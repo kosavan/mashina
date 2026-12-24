@@ -417,6 +417,23 @@ textarea:focus-visible {
   margin-top: 16px;
   gap: 16px;
 }
+.auth-panel .setup-code small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.auth-panel .setup-guide {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.auth-panel .setup-guide strong {
+  color: var(--text);
+}
 .auth-panel .language-picker {
   display: flex;
   align-items: center;

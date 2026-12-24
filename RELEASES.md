@@ -1,3 +1,15 @@
+# MASHINA 1.23.0
+
+- Create the first owner in your browser. Set a private, random `MASHINA_BOOTSTRAP_TOKEN` in your container dashboard, then enter it once with your username and a separate password. An empty installation stays locked without a valid code. Existing accounts need no setup.
+- Choose a free listening port with `MASHINA_PORT` in the container. The built-in health check follows the port. NAS platforms can use their own HTTP check at `/api/v1/health`.
+- Run under a non-root UID and GID of your choice with a dedicated data directory owned by that user. The defaults remain 10001:10001 and port 8000. The supplied Compose files retain their host port setting.
+
+Back up before updating. Keep the same data mount, account, origin and browser storage. Schema 007 and offline operations remain compatible. The bundled Home Assistant component remains at 1.22.1. The iOS package requires signing.
+
+[Browser setup](docs/container-image.md) · [Upgrade and rollback](docs/updating.md#release-1230) · [Установка через браузер](docs/container-image.ru.md) · [Обновление и откат](docs/updating.ru.md#релиз-1230)
+
+---
+
 # MASHINA 1.22.1
 
 - Set up Home Assistant, renew a read-only key and read all six sensor names per vehicle in English, Russian, German, French, Spanish, Arabic, Hindi or Simplified Chinese. Thank you to [@lejacobdev](https://github.com/lejacobdev) for contributing the German setup messages in [#62](https://github.com/kosavan/mashina/pull/62).

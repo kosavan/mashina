@@ -16,7 +16,7 @@
   Die Demo läuft mit fiktiven Daten und ist von deinem Server getrennt.
 </p>
 
-[1.22.1](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
+[1.23.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
 
 ## Für jedes Fahrzeug eine eigene Historie
 
@@ -37,6 +37,8 @@ Aktiviere die API und erstelle für die gewünschten Fahrzeuge einen Schlüssel 
 <a id="installation"></a>
 
 ## Installation mit Docker
+
+Im [NAS-Dashboard](docs/container-image.md) kannst du einen einmaligen Code festlegen und das erste Konto direkt im Browser erstellen.
 
 Unter Linux brauchst du Docker Engine und Compose, auf macOS und Windows Docker Desktop mit Linux-Containern. Für bestehende Installationen gilt die [Update-Anleitung](docs/updating.de.md).
 

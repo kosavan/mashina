@@ -156,7 +156,7 @@ describe("interface language", () => {
       );
       for (const [key, value] of Object.entries(catalog)) {
         const tokens = key.match(
-          /\.bootstrap-token|notification-(?:keys|resume)|poppler-utils|Tesseract|MASHINA_API_ENABLED|Telegram|\b(?:BOM|CSV|PDF|occurred_at|kind|expense|external_id|fuel|odometer|maintenance|station|vendor|tags|category|currency|liters|price|amount|note|rus|eng)\b/g,
+          /\.bootstrap-token|notification-(?:keys|resume)|poppler-utils|Tesseract|MASHINA_API_ENABLED|MASHINA_BOOTSTRAP_TOKEN|Telegram|\b(?:BOM|CSV|PDF|occurred_at|kind|expense|external_id|fuel|odometer|maintenance|station|vendor|tags|category|currency|liters|price|amount|note|rus|eng)\b/g,
         );
         for (const token of tokens ?? []) {
           expect(value, `${locale}: ${key}`).toContain(token);

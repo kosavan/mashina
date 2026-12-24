@@ -64,10 +64,14 @@ def main():
                 if password != getpass.getpass(message("confirm") + " "):
                     parser.error(message("different"))
                 with store.transaction() as c:
+                    c.exec_driver_sql("BEGIN IMMEDIATE")
+                    if c.exec_driver_sql("SELECT id FROM users LIMIT 1").first():
+                        parser.error(message("exists"))
                     c.exec_driver_sql(
                         "INSERT INTO users(id,username,password_hash,is_admin) VALUES(?,?,?,1)",
                         (str(uuid.uuid4()), username, HASHER.hash(password)),
                     )
+                (store.path / ".bootstrap-token").unlink(missing_ok=True)
                 print(message("created"))
         elif args.command == "backup":
             if args.keep < 1:

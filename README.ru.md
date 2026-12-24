@@ -16,7 +16,7 @@
   Демо с вымышленными данными не связано с вашим сервером.
 </p>
 
-[1.22.1](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
+[1.23.0](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
 
 ## История каждого автомобиля
 
@@ -37,6 +37,8 @@
 ## Установка на свой сервер
 
 Скачайте [готовый Docker-образ](docs/container-image.ru.md) или установите MASHINA [без Docker](docs/standalone.ru.md) в Linux, macOS или Windows. Если вы уже ведёте бортжурнал, воспользуйтесь [инструкцией по обновлению с резервной копией и откатом](docs/updating.ru.md).
+
+**Устанавливаете через панель NAS?** [Задайте одноразовый код и создайте владельца в браузере](docs/container-image.ru.md). Для создания учётной записи терминал не понадобится.
 
 ### Сборка из исходников в Linux
 

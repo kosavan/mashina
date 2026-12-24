@@ -2,6 +2,10 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## 1.23.0 · First owner in the browser
+
+The [1.23.0 release](https://github.com/kosavan/mashina/releases/tag/v1.23.0) targets [setup from a container dashboard](container-image.md). A private installation code authorizes one owner on an empty database. The image supports a configurable listening port and a non-root runtime user who owns the data directory. Schema 007 is unchanged. [Update and rollback](updating.md#release-1230). Inclusion in a NAS catalog requires separate review by its maintainers.
+
 ## Home Assistant distribution
 
 The [dedicated integration repository](https://github.com/kosavan/mashina-home-assistant) packages the 1.22.1 component with local brand icons and separate HACS, hassfest and Home Assistant Core checks. [HACS installed the component](https://github.com/kosavan/mashina-home-assistant/actions/runs/51561712092) in a clean Home Assistant Core 2026.10.4 environment. The domain and entity IDs remain stable. [Switching the download source](updating.md#home-assistant) is optional. Default Marketplace inclusion requires external approval. Verification on physical hardware remains open.

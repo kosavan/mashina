@@ -24,12 +24,14 @@ Instala MASHINA como PWA. Los registros sin conexión se sincronizan al reconect
 
 ## Instalación nueva con Docker Compose
 
-[1.22.1](https://github.com/kosavan/mashina/releases/tag/v1.22.1) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.22.1/compose.registry.yml)
+[En un NAS, define un código de un solo uso en el panel del contenedor y crea la primera cuenta en el navegador.](docs/container-image.md)
+
+[1.23.0](https://github.com/kosavan/mashina/releases/tag/v1.23.0) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.23.0/compose.registry.yml)
 
 Descarga el archivo de Compose en una carpeta nueva. Crea la subcarpeta `data` y guarda esta línea en `.env`.
 
 ```dotenv
-MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.22.1
+MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.23.0
 ```
 
 Ejecuta estos comandos desde esa carpeta. Abre http://localhost:8000 e inicia sesión. Para el acceso remoto configura HTTPS.

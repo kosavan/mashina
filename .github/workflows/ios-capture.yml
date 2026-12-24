@@ -1,0 +1,113 @@
+name: MASHINA 1.22.1 iPhone first launch
+
+on:
+  push:
+    branches: [catalog/ios-screenshot-1.22.1]
+    paths: [.github/workflows/ios-capture.yml]
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_COMMIT: c8f6960a041fc62aefeca6d83eb2304c4641c765
+
+jobs:
+  screenshot:
+    if: github.repository == 'kosavan/mashina' && github.ref == 'refs/heads/catalog/ios-screenshot-1.22.1'
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v1.22.1
+          persist-credentials: false
+
+      - name: Build the release source for iPhone Simulator
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          grep -Fxq 'version = "1.22.1"' pyproject.toml
+          xcodebuild -version
+          cp -R mobile/ios "$RUNNER_TEMP/project"
+          sips -z 1024 1024 frontend/public/maskable-512.png \
+            --out "$RUNNER_TEMP/project/Assets.xcassets/AppIcon.appiconset/AppIcon.png" >/dev/null
+          xcodebuild -quiet -project "$RUNNER_TEMP/project/MASHINA.xcodeproj" -target MASHINA \
+            -configuration Release -sdk iphonesimulator ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            MARKETING_VERSION=1.22.1 CURRENT_PROJECT_VERSION=1.22.1 \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/products" build
+          app="$RUNNER_TEMP/products/MASHINA.app"
+          cp backend/assets/fonts/{Onest410.ttf,Unbounded510.ttf,Onest-OFL.txt,Unbounded-OFL.txt} "$app/"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = ru.mashina.mobile
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneSimulator
+          codesign --force --sign - --timestamp=none "$app"
+
+      - name: Capture the English connection screen on a fresh iPhone
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          xcrun simctl list --json > inventory.json
+          python3 - <<'PY' > selection.txt
+          import json
+          inventory = json.load(open("inventory.json"))
+          runtimes = sorted(
+              (r for r in inventory["runtimes"] if r["isAvailable"] and r["name"].startswith("iOS ")),
+              key=lambda r: tuple(map(int, r["version"].split("."))), reverse=True,
+          )
+          for runtime in runtimes:
+              phones = [d for d in runtime.get("supportedDeviceTypes", []) if d["name"].startswith("iPhone ")]
+              if not phones:
+                  phones = [{"name": d["name"], "identifier": d["deviceTypeIdentifier"]}
+                            for d in inventory["devices"].get(runtime["identifier"], [])
+                            if d.get("isAvailable") and d.get("deviceTypeIdentifier", "").startswith(
+                                "com.apple.CoreSimulator.SimDeviceType.iPhone-")]
+              if phones:
+                  preferred = ("iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro")
+                  phone = next((p for name in preferred for p in phones if p["name"] == name), phones[0])
+                  print(phone["identifier"], runtime["identifier"])
+                  break
+          else:
+              raise SystemExit("No installed iOS runtime supports an iPhone")
+          PY
+          read -r model runtime < selection.txt
+          echo "Selected $model with $runtime"
+          udid=$(xcrun simctl create "MASHINA first launch" "$model" "$runtime")
+          trap 'xcrun simctl shutdown "$udid" || true; xcrun simctl delete "$udid" || true' EXIT
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$RUNNER_TEMP/products/MASHINA.app"
+          xcrun simctl launch "$udid" ru.mashina.mobile -AppleLanguages '(en)' -AppleLocale en_US
+
+          # Verify the original PNG locally. Never upload an empty launch screen or SpringBoard.
+          cat > verify.swift <<'SWIFT'
+          import Foundation
+          import Vision
+          let image = URL(fileURLWithPath: CommandLine.arguments[1])
+          let request = VNRecognizeTextRequest()
+          request.recognitionLanguages = ["en-US"]
+          request.recognitionLevel = .accurate
+          try VNImageRequestHandler(url: image, options: [:]).perform([request])
+          let words = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+              .joined(separator: " ").lowercased()
+          guard ["server", "connect", "https"].allSatisfy({ words.contains($0) }) else { exit(1) }
+          SWIFT
+          xcrun swiftc verify.swift -o verify
+          for attempt in 1 2 3 4 5; do
+            sleep 3
+            xcrun simctl io "$udid" screenshot --type=png "screen-$attempt.png"
+            if ./verify "screen-$attempt.png"; then
+              mv "screen-$attempt.png" mashina-1.22.1-iphone-first-launch-en.png
+              exit 0
+            fi
+          done
+          echo "Could not verify the English first-launch screen" >&2
+          exit 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mashina-1.22.1-iphone-first-launch-en
+          path: ${{ runner.temp }}/mashina-1.22.1-iphone-first-launch-en.png
+          if-no-files-found: error
+          retention-days: 7

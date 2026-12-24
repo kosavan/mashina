@@ -9,10 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: kosavan/apps
-          ref: 1de1a074dc28be77b569255ae89e74daf0854986
+          ref: 77a664e5df7a4be9f35d3e216b71fcfd7a18db32
           persist-credentials: false
       - name: Validate ports and exercise both TrueNAS scenarios
         run: |
@@ -27,10 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: kosavan/dokploy-templates
           ref: 5b891e85e265e853a712e407429d235f1f91b2f6
@@ -57,7 +57,8 @@ jobs:
           sudo mkdir -p /etc/dokploy
           export POSTGRES_PASSWORD="$(openssl rand -hex 32)" BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
           docker run -d --name dokploy-postgres --network dokploy-network -e POSTGRES_DB=dokploy -e POSTGRES_USER=dokploy -e POSTGRES_PASSWORD postgres:16
-          docker run -d --name dokploy --network dokploy-network -p 127.0.0.1:3000:3000 -v /etc/dokploy:/etc/dokploy -v /var/run/docker.sock:/var/run/docker.sock -e POSTGRES_PASSWORD -e BETTER_AUTH_SECRET dokploy/dokploy:v0.31.13
+          export DATABASE_URL="postgres://dokploy:$POSTGRES_PASSWORD@dokploy-postgres:5432/dokploy"
+          docker run -d --name dokploy --network dokploy-network -p 127.0.0.1:3000:3000 -v /etc/dokploy:/etc/dokploy -v /var/run/docker.sock:/var/run/docker.sock -e DATABASE_URL -e BETTER_AUTH_SECRET dokploy/dokploy:v0.31.13
           for n in {1..70}; do
             if curl -sf http://localhost:3000/api/trpc/settings.health >/dev/null; then break; fi
             sleep 2

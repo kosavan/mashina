@@ -24,7 +24,7 @@ def docker(*args, data=None):
 
 call("/api/auth/sign-up/email",{"name":"Trial","lastName":"Operator","email":"trial@example.org","password":secrets.token_urlsafe(28)})
 project=call("project.create",{"name":"trial","description":"MASHINA template check"})
-compose=call("compose.create",{"name":"mashina","appName":"mashina","composeType":"docker-compose","sourceType":"raw","environmentId":project["environment"]["environmentId"]})
+compose=call("compose.create",{"name":"mashina","appName":"mashina","description":"MASHINA template check","composeType":"docker-compose","sourceType":"raw","environmentId":project["environment"]["environmentId"]})
 bp=Path("catalog/blueprints/mashina")
 fields={"compose":(bp/"docker-compose.yml").read_text(),"config":(bp/"template.toml").read_text()}
 request={"base64":base64.b64encode(json.dumps(fields,indent=2).encode()).decode(),"composeId":compose["composeId"]}

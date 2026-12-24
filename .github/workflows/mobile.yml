@@ -125,7 +125,8 @@ jobs:
 
   ios:
     needs: source
-    runs-on: macos-26
+    # Xcode targets iPhoneOS arm64. Reserve Apple Silicon capacity for native Mac tests.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

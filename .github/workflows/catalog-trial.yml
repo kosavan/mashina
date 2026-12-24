@@ -1,0 +1,69 @@
+name: Test MASHINA community packages
+on:
+  push:
+    branches: [catalog/test-deployment-1.22.1]
+permissions:
+  contents: read
+jobs:
+  truenas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kosavan/apps
+          ref: 1de1a074dc28be77b569255ae89e74daf0854986
+          persist-credentials: false
+      - name: Validate ports and exercise both TrueNAS scenarios
+        run: |
+          set -euo pipefail
+          python3 -m pip install PyYAML -q
+          python3 .github/scripts/port_validation.py
+          for variant in basic reverse-proxy; do
+            python3 .github/scripts/ci.py --app mashina --train community --test-file "$variant-values.yaml"
+          done
+          git diff -- ix-dev/community/mashina
+  dokploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kosavan/dokploy-templates
+          ref: 5b891e85e265e853a712e407429d235f1f91b2f6
+          persist-credentials: false
+          path: catalog
+      - name: Check blueprint, Compose, health and persistence
+        working-directory: catalog
+        run: |
+          set -euo pipefail
+          node build-scripts/generate-meta.js --check
+          cd blueprints/mashina
+          export MASHINA_ORIGIN=http://garage.localhost MASHINA_SECURE_COOKIES=0
+          docker compose config --quiet
+          docker compose up -d --wait --wait-timeout 120
+          docker compose exec -T mashina sh -ec 'test "$(id -u)" = 10001 && touch /app/data/trial'
+          docker compose up --force-recreate -d --wait --wait-timeout 120
+          docker compose exec -T mashina test -f /app/data/trial
+          docker compose down -v
+      - name: Start a disposable Dokploy instance on the local runner
+        run: |
+          set -euo pipefail
+          docker swarm init --advertise-addr "$(hostname -I | cut -d' ' -f1)" > /dev/null
+          docker network create --driver overlay --attachable dokploy-network
+          sudo mkdir -p /etc/dokploy
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)" BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          docker run -d --name dokploy-postgres --network dokploy-network -e POSTGRES_DB=dokploy -e POSTGRES_USER=dokploy -e POSTGRES_PASSWORD postgres:16
+          docker run -d --name dokploy --network dokploy-network -p 127.0.0.1:3000:3000 -v /etc/dokploy:/etc/dokploy -v /var/run/docker.sock:/var/run/docker.sock -e POSTGRES_PASSWORD -e BETTER_AUTH_SECRET dokploy/dokploy:v0.31.13
+          for n in {1..70}; do
+            if curl -sf http://localhost:3000/api/trpc/settings.health >/dev/null; then break; fi
+            sleep 2
+          done
+          docker ps -a --format '{{.Names}} {{.Status}}'
+          curl -fsS http://localhost:3000/api/trpc/settings.health >/dev/null
+          docker run -d --name dokploy-traefik --network dokploy-network -v /etc/dokploy/traefik/traefik.yml:/etc/traefik/traefik.yml -v /etc/dokploy/traefik/dynamic:/etc/dokploy/traefik/dynamic -v /var/run/docker.sock:/var/run/docker.sock:ro -p 127.0.0.1:80:80 traefik:v3.8.0
+      - name: Preview, import and deploy in Dokploy, verify access and data
+        run: python3 .github/catalog-trial.py

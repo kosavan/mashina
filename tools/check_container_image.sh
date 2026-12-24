@@ -59,9 +59,15 @@ PY
 docker rm -f "$container" >/dev/null
 container=
 nas_volume=$(docker volume create)
-mount="type=volume,source=$nas_volume,target=/app/data"
+# Keep the provisioned owner even if the dataset is still empty on first mount.
+# Docker's default copy-up can reapply the image directory ownership.
+mount="type=volume,source=$nas_volume,target=/app/data,volume-nocopy"
 docker run --rm --network none --read-only --user 0:0 --cap-drop ALL --cap-add CHOWN \
   --security-opt no-new-privileges --mount "$mount" "$image" chown 568:569 /app/data
+
+docker run --rm --network none --read-only --user 568:569 --cap-drop ALL \
+  --security-opt no-new-privileges --mount "$mount" "$image" \
+  sh -ec 'test "$(stat -c %u:%g /app/data)" = 568:569 && test -w /app/data'
 
 # Use the actual listener directly, without Docker port translation or exposing
 # this test server to the runner's LAN. Pass fresh credentials by environment.

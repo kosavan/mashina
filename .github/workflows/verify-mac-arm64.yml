@@ -1,4 +1,4 @@
-name: MASHINA 1.23.0 standalone verification on Apple Silicon
+name: Compare the release ZIP with the build tested on Apple Silicon
 
 on:
   push:
@@ -8,31 +8,85 @@ permissions:
   contents: read
   actions: read
 
-env:
-  RELEASE_COMMIT: 56055db61e4d407028cf71f5648f46d178e03657
-
 jobs:
-  standalone:
-    runs-on: macos-26
-    timeout-minutes: 20
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.RELEASE_COMMIT }}
+          ref: 56055db61e4d407028cf71f5648f46d178e03657
           persist-credentials: false
-      - run: |
-          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
-          test "$(uname -m)" = arm64
+      - run: test "$(git rev-parse HEAD)" = 56055db61e4d407028cf71f5648f46d178e03657
+      - uses: actions/download-artifact@v4
+        with:
+          name: mashina-standalone
+          path: pr
+          github-token: ${{ github.token }}
+          run-id: 51629731417
+      - uses: actions/download-artifact@v4
+        with:
+          name: mashina-standalone
+          path: main
+          github-token: ${{ github.token }}
+          run-id: 51630937531
+      - name: Check Git trees, the successful native job, file hashes, modes and ZIP bytes except timestamps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import json
+          import subprocess
+
+          def api(path):
+              return json.loads(subprocess.check_output(["gh","api","repos/kosavan/mashina/"+path]))
+
+          pr="032cecba8c0a98dd9b5cf1da0c67c15766337f9a"
+          main="56055db61e4d407028cf71f5648f46d178e03657"
+          assert api("commits/"+pr)["commit"]["tree"]["sha"] == api("commits/"+main)["commit"]["tree"]["sha"]
+          for run_id,sha,event in [(51629731417,pr,"pull_request"),(51630937531,main,"push")]:
+              run=api(f"actions/runs/{run_id}")
+              assert run["head_sha"]==sha and run["event"]==event and run["path"]==".github/workflows/standalone.yml"
+              jobs=api(f"actions/runs/{run_id}/jobs")["jobs"]
+              assert any(job["name"]=="archive" and job["conclusion"]=="success" for job in jobs)
+              if event=="pull_request":
+                  assert run["conclusion"]=="success"
+                  arm=next(job for job in jobs if job["name"]=="smoke (macos-15)")
+                  assert arm["id"]==159586038503 and arm["conclusion"]=="success" and "macos-15" in arm["labels"]
+                  assert any(step["name"]=="Run python tools/check_standalone.py dist/mashina-standalone.zip" and step["conclusion"]=="success" for step in arm["steps"])
+                  print("Verified native Apple Silicon result for PR #64 and the identical source tree on main.")
+          old=Path("pr/mashina-standalone.zip")
+          def manifest(p):
+              with ZipFile(p) as z:
+                  assert z.testzip() is None
+                  names=z.namelist()
+                  assert len(names)==len(set(names))==159 and all(n.startswith("mashina-1.23.0/") and '..' not in PurePosixPath(n).parts for n in names)
+                  return [(f.filename, f.external_attr, f.file_size,f.CRC,f.compress_type, f.flag_bits,f.create_system,sha256(z.read(f)).hexdigest()) for f in z.infolist()]
+          new=Path("main/mashina-standalone.zip")
+          assert sha256(new.read_bytes()).hexdigest()=="d6afadf73d361186953b543e041122b78eacb7e75d2b1658d9edd6a1bf55cb17"
+          before,after=map(manifest,(old,new))
+          print("PR ARM64 verified package and main package: same Git tree,",len(after),"entries. Identical manifest:",before==after,flush=True)
+          if before!=after:
+              print("Entry differences:",[x[0] for x in after if x not in before][:6])
+          assert before==after
+          def normalized(path):
+              data=bytearray(path.read_bytes())
+              with ZipFile(path) as z:
+                  cd=z.start_dir
+                  for f in z.infolist():
+                      assert data[cd:cd+4]==b'PK\x01\x02' and data[f.header_offset:f.header_offset+4]==b'PK\x03\x04'
+                      data[cd+12:cd+16]=b'\0'*4
+                      data[f.header_offset+10:f.header_offset+14]=b'\0'*4
+                      cd+=46+sum(int.from_bytes(data[cd+i:cd+i+2],"little") for i in [28,30,32])
+              return sha256(data).hexdigest()
+          print("After masking only ZIP timestamps:",normalized(old),normalized(new))
+          assert normalized(old)==normalized(new)
+          PY
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
       - uses: astral-sh/setup-uv@v6
-      - uses: actions/download-artifact@v4
-        with:
-          name: mashina-standalone
-          path: dist
-          github-token: ${{ github.token }}
-          run-id: 51630937531
-      - run: |
-          echo 'd6afadf73d361186953b543e041122b78eacb7e75d2b1658d9edd6a1bf55cb17  dist/mashina-standalone.zip' | shasum -a 256 -c -
-          python tools/check_standalone.py dist/mashina-standalone.zip
+      - run: python tools/check_standalone.py main/mashina-standalone.zip

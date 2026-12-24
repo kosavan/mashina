@@ -45,7 +45,7 @@ docker compose -f compose.registry.yml exec mashina /app/.venv/bin/python -m bac
 
 ## Home Assistant
 
-在 MASHINA 中启用 API，为选中的车辆创建只读密钥。在 HACS 中将本仓库添加为自定义集成，安装后重启 Home Assistant。添加 MASHINA 时，输入不含 `/api` 的服务器 HTTPS 地址和密钥。
+在 MASHINA 中启用 API，为选中的车辆创建只读密钥。在 HACS 中将[集成仓库](https://github.com/kosavan/mashina-home-assistant)添加为自定义集成，安装后重启 Home Assistant。添加 MASHINA 时，输入不含 `/api` 的服务器 HTTPS 地址和密钥。
 
 设置界面和每辆车的六个传感器名称会使用 Home Assistant 的语言。更新后，传感器的唯一标识符保持不变。
 

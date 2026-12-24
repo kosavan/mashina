@@ -2,6 +2,10 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## Home Assistant distribution
+
+The [dedicated integration repository](https://github.com/kosavan/mashina-home-assistant) packages the 1.22.1 component with local brand icons and separate HACS, hassfest and Home Assistant Core checks. [HACS installed the component](https://github.com/kosavan/mashina-home-assistant/actions/runs/51561712092) in a clean Home Assistant Core 2026.10.4 environment. The domain and entity IDs remain stable. [Switching the download source](updating.md#home-assistant) is optional. Default Marketplace inclusion requires external approval. Verification on physical hardware remains open.
+
 ## 1.22.1 · Eight languages
 
 Thanks to [@lejacobdev](https://github.com/lejacobdev) for the [German Home Assistant setup translation](https://github.com/kosavan/mashina/pull/62). This update covers setup, reauthentication and six sensor names per vehicle in all [eight languages](languages.md). It also adds translations for reports, readable CSV, reminders, calendar entries, the PWA, native clients, command-line tools and [the website](https://kosavan.github.io/mashina/).

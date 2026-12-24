@@ -4,7 +4,7 @@ Deutsch · [English](updating.md) · [Russisch](updating.ru.md) · [Einführung]
 
 Verwende das Ziel-Tag **v1.22.1**, sobald es unter [Releases](https://github.com/kosavan/mashina/releases) verfügbar ist. Synchronisiere ausstehende Einträge vor dem Update. Prüfe nach dem Start Version 1.22.1 unter `/api/v1/health` und öffne die App erneut, während sie mit dem Server verbunden ist. Schema 007 bleibt erhalten. Die neuen Schriftarten und Abhängigkeiten für mehrsprachige Berichte sind im Image und im eigenständigen Paket enthalten.
 
-Aktualisiere die Home-Assistant-Integration separat über HACS oder mit dem ZIP-Archiv aus dem Release. Starte Home Assistant neu und prüfe die sechs Sensoren pro Fahrzeug. Die eindeutigen IDs bleiben erhalten. Bewahre die bisherige Komponente und ihre Konfiguration für einen eventuellen Wechsel zurück auf.
+Aktualisiere [die Home-Assistant-Integration](https://github.com/kosavan/mashina-home-assistant) separat über HACS oder mit dem ZIP-Archiv aus dem Release. Starte Home Assistant neu und prüfe die sechs Sensoren pro Fahrzeug. Die eindeutigen IDs bleiben erhalten. Bewahre die bisherige Komponente und ihre Konfiguration für einen eventuellen Wechsel zurück auf. Verwende jeweils nur eine Installationsquelle. Sichere Home Assistant vollständig, bevor du von `kosavan/mashina` zu `kosavan/mashina-home-assistant` wechselst. Behalte den Eintrag unter „Geräte & Dienste“ bei.
 
 Die Befehle laufen im **bestehenden Installationsverzeichnis**. Bewahre `data`,
 die private `.env` und das vorherige Image auf. Führe keine Neueinrichtung durch,

@@ -45,7 +45,7 @@ docker compose -f compose.registry.yml exec mashina /app/.venv/bin/python -m bac
 
 ## Home Assistant
 
-فعّل واجهة API في MASHINA وأنشئ مفتاحًا للقراءة فقط للمركبات المختارة. أضف هذا المستودع في HACS كتكامل مخصص وثبّته، ثم أعد تشغيل Home Assistant. أضف MASHINA وأدخل عنوان HTTPS للخادم بدون `/api` ومفتاح الوصول.
+فعّل واجهة API في MASHINA وأنشئ مفتاحًا للقراءة فقط للمركبات المختارة. أضف [مستودع التكامل](https://github.com/kosavan/mashina-home-assistant) في HACS كتكامل مخصص وثبّته، ثم أعد تشغيل Home Assistant. أضف MASHINA وأدخل عنوان HTTPS للخادم بدون `/api` ومفتاح الوصول.
 
 تتبع الإعدادات وأسماء المستشعرات الستة لكل سيارة لغة Home Assistant. تبقى المعرّفات الفريدة كما هي عند التحديث.
 

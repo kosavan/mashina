@@ -1,0 +1,38 @@
+name: MASHINA 1.23.0 standalone verification on Apple Silicon
+
+on:
+  push:
+    branches: [qa/mac-arm64-1.23.0]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RELEASE_COMMIT: 56055db61e4d407028cf71f5648f46d178e03657
+
+jobs:
+  standalone:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_COMMIT }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test "$(uname -m)" = arm64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: mashina-standalone
+          path: dist
+          github-token: ${{ github.token }}
+          run-id: 51630937531
+      - run: |
+          echo 'd6afadf73d361186953b543e041122b78eacb7e75d2b1658d9edd6a1bf55cb17  dist/mashina-standalone.zip' | shasum -a 256 -c -
+          python tools/check_standalone.py dist/mashina-standalone.zip

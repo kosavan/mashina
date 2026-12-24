@@ -2,6 +2,8 @@
 
 For a ready-to-pull image, see [Container image](container-image.md). For a background installation without Docker, see [Standalone](standalone.md).
 
+For a [first launch from a NAS dashboard](container-image.md), set the installation code in the dashboard and create the owner in your browser. The commands below show the optional local CLI route.
+
 Linux requires Docker Engine and Compose. macOS and Windows use Docker Desktop with Linux containers; see the [separate Terminal and PowerShell walkthroughs](testing-release.md). Choose English, German, Russian, Simplified Chinese, Hindi, Spanish, Arabic or French before initial setup or sign-in, then change it under Settings. Russian is the default. The account preference is saved; local offline changes synchronize when connected. Switching language does not change currency, units or your records.
 
 ```sh

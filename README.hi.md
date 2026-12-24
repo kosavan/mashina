@@ -24,12 +24,14 @@ MASHINA को PWA के तौर पर इंस्टॉल करें।
 
 ## Docker Compose से पहली बार इंस्टॉल करना
 
-[1.22.1](https://github.com/kosavan/mashina/releases/tag/v1.22.1) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.22.1/compose.registry.yml)
+[NAS पर कंटेनर की सेटिंग में एक बार इस्तेमाल होने वाला कोड सेट करें और ब्राउज़र में मालिक का पहला खाता बनाएँ।](docs/container-image.md)
+
+[1.23.0](https://github.com/kosavan/mashina/releases/tag/v1.23.0) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.23.0/compose.registry.yml)
 
 Compose फ़ाइल नए फ़ोल्डर में डाउनलोड करें। उसके अंदर `data` फ़ोल्डर बनाएँ और नीचे की लाइन `.env` में सहेजें।
 
 ```dotenv
-MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.22.1
+MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.23.0
 ```
 
 उसी फ़ोल्डर में ये कमांड चलाएँ। http://localhost:8000 खोलकर साइन इन करें। दूर से इस्तेमाल करने के लिए HTTPS सेट करें।

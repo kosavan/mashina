@@ -22,6 +22,8 @@ from typing import Literal
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError, InvalidHashError
 from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form, Depends
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict, ValidationError
@@ -102,6 +104,7 @@ def create_app(data_path=None, bootstrap_token=None):
     demos = {}
     demo_lock = RLock()
     attempts = OrderedDict()
+    attempts_lock = RLock()
 
     def dispose_demo(item):
         item["store"].close()
@@ -195,16 +198,24 @@ def create_app(data_path=None, bootstrap_token=None):
         code = 409 if isinstance(exc, Conflict) else 403 if isinstance(exc, Denied) else 422
         return JSONResponse({"detail": str(exc)}, status_code=code)
 
+    @app.exception_handler(RequestValidationError)
+    async def validation_failed(request, exc):
+        # FastAPI's default validation response includes the submitted values.
+        if request.url.path in (PREFIX + "/setup", PREFIX + "/login"):
+            return JSONResponse({"detail": "Проверьте введённые данные."}, status_code=422)
+        return await request_validation_exception_handler(request, exc)
+
     def throttle(request, bucket="login", limit=10):
-        key = (request.client.host if request.client else "local", bucket)
-        now = time.time()
-        recent = [t for t in attempts.get(key, []) if t > now - 300]
-        if len(recent) >= limit:
-            raise HTTPException(429, "Слишком много попыток. Подождите 5 минут.")
-        attempts[key] = recent + [now]
-        attempts.move_to_end(key)
-        while len(attempts) > 10000:
-            attempts.popitem(last=False)
+        with attempts_lock:
+            key = (request.client.host if request.client else "local", bucket)
+            now = time.time()
+            recent = [t for t in attempts.get(key, []) if t > now - 300]
+            if len(recent) >= limit:
+                raise HTTPException(429, "Слишком много попыток. Подождите 5 минут.")
+            attempts[key] = recent + [now]
+            attempts.move_to_end(key)
+            while len(attempts) > 10000:
+                attempts.popitem(last=False)
 
     def session(request: Request):
         token = request.cookies.get(cookie_name, "")
@@ -288,37 +299,56 @@ def create_app(data_path=None, bootstrap_token=None):
         revision = store.query("SELECT version_num FROM alembic_version")[0]["version_num"]
         return {"status": "ok", "schema": revision, "version": app.version}
 
+    token_path = store.path / ".bootstrap-token"
+
+    def setup_code():
+        if bootstrap_token:
+            return "installer", bootstrap_token
+        code = os.getenv("MASHINA_BOOTSTRAP_TOKEN")
+        if code:
+            if not 16 <= len(code) <= 256 or code.strip() != code or not code.isprintable():
+                return "invalid", None
+            return "installer", code
+        try:
+            code = token_path.read_text(encoding="utf-8").strip()
+        except FileNotFoundError:
+            return "unconfigured", None
+        except (OSError, UnicodeError):
+            return "invalid", None
+        return ("file", code) if 16 <= len(code) <= 256 else ("invalid", None)
+
     @app.get(PREFIX + "/setup")
     def setup_status():
-        return {"required": not bool(store.query("SELECT id FROM users LIMIT 1"))}
+        if store.query("SELECT id FROM users LIMIT 1"):
+            return {"required": False}
+        method, _ = setup_code()
+        return {"required": True, "method": method}
 
     @app.post(PREFIX + "/setup")
     def setup(body: Credentials, request: Request):
         throttle(request, "setup")
-        token_path = store.path / ".bootstrap-token"
-        expected = (
-            bootstrap_token
-            or os.getenv("MASHINA_BOOTSTRAP_TOKEN")
-            or (token_path.read_text().strip() if token_path.exists() else "")
-        )
+        username = body.username.strip()
         with store.transaction() as c:
+            # Serialize the empty-database check with CLI and other server processes.
+            c.exec_driver_sql("BEGIN IMMEDIATE")
             if c.exec_driver_sql("SELECT id FROM users LIMIT 1").first():
-                raise Conflict("Администратор уже создан; открытая регистрация отключена")
-            if not expected or not secrets.compare_digest(body.bootstrap_token, expected):
-                raise Denied("Нужен одноразовый код установки с вашего сервера")
+                raise Conflict("Владелец уже создан. Войдите в гараж.")
+            _, expected = setup_code()
+            if not expected or not secrets.compare_digest(
+                body.bootstrap_token.encode(), expected.encode()
+            ):
+                raise Denied("Проверьте код установки и попробуйте ещё раз.")
+            if len(username) < 3 or not username.isprintable() or body.password == expected:
+                raise ValueError(
+                    "Проверьте имя, пароль и код установки. Пароль должен отличаться от кода."
+                )
             owner = str(uuid.uuid4())
             c.exec_driver_sql(
                 "INSERT INTO users(id,username,password_hash,is_admin,settings) VALUES(?,?,?,1,?)",
-                (
-                    owner,
-                    body.username.strip(),
-                    HASHER.hash(body.password),
-                    dumps({"locale": body.locale}),
-                ),
+                (owner, username, HASHER.hash(body.password), dumps({"locale": body.locale})),
             )
-        if token_path.exists():
-            token_path.unlink()
-        return login_response(owner, body.username)
+        token_path.unlink(missing_ok=True)
+        return login_response(owner, username)
 
     @app.post(PREFIX + "/login")
     def login(body: Credentials, request: Request):

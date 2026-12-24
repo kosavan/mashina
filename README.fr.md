@@ -24,12 +24,14 @@ Installez MASHINA comme PWA. Les données saisies hors ligne se synchronisent à
 
 ## Première installation avec Docker Compose
 
-[1.22.1](https://github.com/kosavan/mashina/releases/tag/v1.22.1) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.22.1/compose.registry.yml)
+[Sur un NAS, définissez un code à usage unique dans le panneau du conteneur et créez le premier compte dans le navigateur.](docs/container-image.md)
+
+[1.23.0](https://github.com/kosavan/mashina/releases/tag/v1.23.0) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.23.0/compose.registry.yml)
 
 Téléchargez le fichier Compose dans un nouveau dossier. Créez le sous-dossier `data` et enregistrez cette ligne dans `.env`.
 
 ```dotenv
-MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.22.1
+MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.23.0
 ```
 
 Exécutez les commandes dans ce dossier. Ouvrez http://localhost:8000 et connectez-vous. Configurez HTTPS pour un accès à distance.

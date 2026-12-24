@@ -16,7 +16,7 @@
   The demo uses fictional data and runs separately from your server.
 </p>
 
-[1.22.1](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
+[1.23.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update an installation](docs/updating.md) · [Roadmap](docs/roadmap.md) · [Hosting guide](docs/self-hosting.md)
 
 ## A record for every car
 
@@ -37,6 +37,8 @@ You can also share a vehicle, track budgets, review bank CSV imports and export 
 ## Install on your own server
 
 Use the [pre-built container](docs/container-image.md) with Docker Engine or Docker Desktop, or [run without Docker](docs/standalone.md) on Linux, macOS or Windows. If you already have a garage, follow the [backup, update and rollback guide](docs/updating.md).
+
+**Installing from a NAS dashboard?** [Set a one-time code and create the first owner in the browser](docs/container-image.md). No terminal is needed for account setup.
 
 ### Build from source on Linux
 

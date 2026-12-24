@@ -2,6 +2,12 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
+## Release 1.23.0
+
+For Linux, macOS and Windows, synchronize all devices and follow the backup steps below before setting `TARGET_TAG=v1.23.0`. Keep the old image, private configuration, a verified full archive and the same data directory. Schema 007, API payloads and offline queues are unchanged. Existing installations **do not need a setup code**. Preserve the current UID/GID, browser origin and port mappings. The [browser setup guide](container-image.md) explains custom installations.
+
+Check version 1.23.0 and schema 007 at `/api/v1/health`. Open the app online, sign in with your existing account and verify history, attachments and pending operations. If asked to create an owner, stop and check the mount. Never clear browser storage with unsynced edits. For rollback, stop writes, preserve new entries separately and restore the old image, matching archive and settings together.
+
 ## Home Assistant
 
 The [Home Assistant component](https://github.com/kosavan/mashina-home-assistant) has its own release cycle. Its version can differ from the server version. The original component can stay installed. If you switch from `kosavan/mashina` to the dedicated repository, use one download source at a time.

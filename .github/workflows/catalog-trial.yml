@@ -5,7 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
+  catalogue-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: kosavan/apps
+          ref: a3c0fd3c7724f65e23b4119d6b3a7e651d32a654
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Validate the published fork against its TrueNAS base
+        run: |
+          set -euo pipefail
+          git branch master 2d894fc8c76c1f20595bb02ce8b4ba302fcc831c
+          docker run --rm -v "$PWD:/workspace" -w /workspace -e FAKE_ENV=1 \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspace \
+            --entrypoint /usr/local/bin/apps_dev_charts_validate ghcr.io/truenas/apps_validation:slim validate --path /workspace
   truenas:
+    if: ${{ !contains(github.event.head_commit.message, '[catalog only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -25,7 +43,7 @@ jobs:
           done
           git diff --exit-code -- ix-dev/community/mashina
   dokploy:
-    if: ${{ !contains(github.event.head_commit.message, '[TrueNAS only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[TrueNAS only]') && !contains(github.event.head_commit.message, '[catalog only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

@@ -10,6 +10,7 @@ test("mobile sale report keeps disclosure explicit and downloads a real PDF", as
   await page.getByRole("heading", { name: "Volvo XC60", exact: true }).click();
   await page.getByRole("button", { name: "Отчёт для продажи" }).click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByText("Настроить состав").click();
   await expect(sheet.getByRole("checkbox")).toHaveCount(8);
   for (const checkbox of await sheet.getByRole("checkbox").all()) {
     await expect(checkbox).not.toBeChecked();

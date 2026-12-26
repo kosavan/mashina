@@ -26,12 +26,12 @@ Telegram 仅用于演示，所有演示记录均为虚构。
 
 [在 NAS 的容器管理面板中设置一次性代码，即可在浏览器中创建首个所有者账户。](docs/container-image.md)
 
-[1.23.0](https://github.com/kosavan/mashina/releases/tag/v1.23.0) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.23.0/compose.registry.yml)
+[1.24.0](https://github.com/kosavan/mashina/releases/tag/v1.24.0) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.24.0/compose.registry.yml)
 
 将 Compose 文件下载到新目录。在该目录下创建 `data` 子目录，并将以下内容写入 `.env` 文件。
 
 ```dotenv
-MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.23.0
+MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.24.0
 ```
 
 在该目录执行以下命令，打开 http://localhost:8000 并登录。远程访问时请配置 HTTPS。

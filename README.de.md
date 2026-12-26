@@ -16,7 +16,7 @@
   Die Demo läuft mit fiktiven Daten und ist von deinem Server getrennt.
 </p>
 
-[1.23.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
+[1.24.0](RELEASES.md) · [Releases](https://github.com/kosavan/mashina/releases) · [Update und Wiederherstellung](docs/updating.de.md) · [Roadmap (EN)](docs/roadmap.md) · [Installation (EN)](docs/self-hosting.md)
 
 ## Für jedes Fahrzeug eine eigene Historie
 

@@ -182,6 +182,8 @@ def report_snapshot(store, actor: str, vehicle_id: str, options: ReportOptions, 
                 "purchase_odometer",
             )
         }
+        if car.get("purchase_odometer_known") is False:
+            public["purchase_odometer"] = None
         public["current_odometer"] = max(car.get("purchase_odometer", 0), maximum or 0)
         if options.include_identifiers:
             public.update({key: car.get(key) for key in ("vin", "plate")})
@@ -440,7 +442,9 @@ def render_report(snapshot: ReportSnapshot):
     )
     mileage_labels = [t("ПОСЛЕДНИЙ ИЗВЕСТНЫЙ ПРОБЕГ"), t("ПРОБЕГ ЗА ПЕРИОД ВЛАДЕНИЯ")]
     mileage_values = [current + dist_suffix, distance + (dist_suffix if snapshot.mileage is not None else "")]
-    if snapshot.vehicle.get("purchase_odometer") or snapshot.vehicle.get("purchase_date"):
+    if snapshot.vehicle.get("purchase_odometer") is not None and (
+        snapshot.vehicle.get("purchase_odometer") or snapshot.vehicle.get("purchase_date")
+    ):
         mileage_labels.insert(0, t("Пробег при покупке").upper())
         mileage_values.insert(0, number(snapshot.vehicle["purchase_odometer"], snapshot.locale) + dist_suffix)
     story.append(

@@ -16,7 +16,7 @@
   Демо с вымышленными данными не связано с вашим сервером.
 </p>
 
-[1.23.0](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
+[1.24.0](RELEASES.md) · [Релизы](https://github.com/kosavan/mashina/releases) · [Обновление и откат](docs/updating.ru.md) · [Планы](docs/roadmap.ru.md) · [Справка](docs/handbook.ru.md)
 
 ## История каждого автомобиля
 

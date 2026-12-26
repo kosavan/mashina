@@ -2,6 +2,12 @@
 
 English · [Russian](roadmap.ru.md) · [Update guide](updating.md)
 
+## 1.24.0 · Everyday records and service
+
+[Release 1.24.0](https://github.com/kosavan/mashina/releases/tag/v1.24.0) adds first-entry vehicle creation, measured mileage, charging sessions, import review and undo, queued event attachments, multi-task service visits, driver invitations, PDF preview and spending explanations. [Features and limits](journeys.md) · [Upgrade and rollback](updating.md#release-1240).
+
+Research remains open on per-source efficiency for split journeys, additional export formats and physical-device validation. These are not scheduled features.
+
 ## 1.23.0 · First owner in the browser
 
 The [1.23.0 release](https://github.com/kosavan/mashina/releases/tag/v1.23.0) targets [setup from a container dashboard](container-image.md). A private installation code authorizes one owner on an empty database. The image supports a configurable listening port and a non-root runtime user who owns the data directory. Schema 007 is unchanged. [Update and rollback](updating.md#release-1230). Inclusion in a NAS catalog requires separate review by its maintainers.

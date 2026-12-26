@@ -388,6 +388,9 @@ class Store:
                 elif action not in {"create", "update"}:
                     raise ValueError("Неизвестное действие")
                 data.pop("current_odometer", None)
+                initial = data.pop("initial_reading", None)
+                if initial is not None and (entity != "vehicle" or action != "create" or not isinstance(initial, dict)):
+                    raise ValueError("Проверьте начальное показание")
                 if entity in {
                     "event",
                     "reminder",
@@ -446,6 +449,7 @@ class Store:
                 elif entity == "event":
                     from backend.service_visits import normalize_service_visit
 
+                    visit_links = data.pop("visit_links", None)
                     data = normalize_event(data)
                     normalize_service_visit(c, record_id, owner, data, before, deleted)
                     if (
@@ -502,7 +506,10 @@ class Store:
                             data["renewal_completed_for"] = cycle
                         else:
                             data["completed_at"] = (before or {}).get("completed_at", "")
+                    from backend.visit_links import retain_history
+
                     data = normalize_reminder(data)
+                    retain_history(data, before, action)
                 elif entity in {"tire_set", "budget", "recurring_cost"}:
                     from backend.ownership import normalize_ownership
 
@@ -552,6 +559,17 @@ class Store:
                         f"INSERT INTO {table} ({cols}) VALUES ({','.join('?' for _ in args)})",
                         tuple(args),
                     )
+                if initial is not None:
+                    # Same transaction and outer replay receipt as the new vehicle.
+                    from uuid import uuid4
+
+                    self.mutate(owner, {
+                        "entity": "event", "action": "create", "id": str(uuid4()),
+                        "operation_id": str(uuid4()),
+                        "data": {"kind": "odometer", "vehicle_id": record_id,
+                                 "occurred_at": initial.get("occurred_at"),
+                                 "odometer": initial.get("odometer")},
+                    }, connection=c)
                 c.exec_driver_sql(
                     "INSERT INTO audit(owner_id,entity_id,action,occurred_at,before_data,after_data) VALUES(?,?,?,?,?,?)",
                     (
@@ -563,6 +581,10 @@ class Store:
                         dumps(data),
                     ),
                 )
+                if entity == "event":
+                    from backend.visit_links import apply_visit_links
+
+                    apply_visit_links(c, owner, data, before, visit_links)
                 if entity == "reminder" and data.get("renewal_schedule"):
                     data = project_renewal(data, renewal_event)
                 response = {"record": {**data, "can_edit": True}}

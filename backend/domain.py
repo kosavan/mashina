@@ -122,6 +122,11 @@ def normalize_vehicle(data):
         if r["year"] < 1886:
             raise ValueError("Год выпуска должен быть не ранее 1886")
     r["purchase_odometer"] = integer(r.get("purchase_odometer", 0))
+    if "purchase_odometer_known" in r:
+        if not isinstance(r["purchase_odometer_known"], bool):
+            raise ValueError("Проверьте пробег при покупке")
+        if r["purchase_odometer"]:
+            r["purchase_odometer_known"] = True
     r["currency"] = currency(r.get("currency"))
     for key in ("purchase", "sale"):
         if key + "_amount" in r:
@@ -168,6 +173,13 @@ def normalize_event(data):
     r = dict(data)
     if r.get("kind") not in KINDS:
         raise ValueError("Неизвестный тип записи")
+    if r.get("charge_kwh") not in (None, ""):
+        energy = decimal(r["charge_kwh"], "кВт·ч", True)
+        if r["kind"] != "expense" or r.get("renewal") or energy > 10000 or energy < Decimal("0.001") or energy != energy.quantize(Decimal("0.001")):
+            raise ValueError("Проверьте объём зарядки")
+        r["charge_kwh"] = str(energy.quantize(Decimal("0.001")))
+    else:
+        r.pop("charge_kwh", None)
     r["occurred_at"] = iso(r.get("occurred_at"))
     if r["occurred_at"][:10] > date.today().isoformat():
         raise ValueError("Будущее событие: используйте напоминание")
@@ -283,6 +295,8 @@ def normalize_event(data):
 
 def normalize_reminder(data):
     r = dict(data)
+    if "assignee" in r:
+        r["assignee"] = text(r.get("assignee"), maximum=100)
     if "estimated_cost" in r:
         raw = r.pop("estimated_cost")
         if raw in (None, ""):
@@ -447,6 +461,19 @@ def fuel_cycles(
 
 
 def observed_mileage(vehicle, events, start="", end=""):
+    if vehicle.get("purchase_odometer_known") is False:
+        # Never charge the current owner's expenses against the previous owner's distance.
+        rows = [e for e in events if e.get("vehicle_id") == vehicle["id"] and not e.get("deleted")
+                and (not end or e["occurred_at"][:10] <= end)]
+        measured = sorted((e["occurred_at"], e["odometer"]) for e in rows if e.get("odometer") is not None)
+        if not measured:
+            return None
+        before_start = [r for r in measured if start and r[0][:10] < start]
+        first_date, baseline = before_start[-1] if before_start else measured[0]
+        if any(e.get("amount_minor") and (not start or e["occurred_at"][:10] >= start)
+               and e["occurred_at"][:10] < first_date[:10] for e in rows):
+            return None
+        return max(v for _, v in measured) - baseline or None
     ownership_start = vehicle.get("purchase_date") or "0001-01-01"
     purchase_odometer = vehicle.get("purchase_odometer", 0)
     readings = [(ownership_start, purchase_odometer)] + [
@@ -593,34 +620,11 @@ def analytics(
         cutoff = month + "-31"
         observed, known = 0, True
         for vehicle in vehicles:
-            readings = [
-                (vehicle.get("purchase_date") or "0001-01-01", vehicle.get("purchase_odometer", 0))
-            ]
-            readings += [
-                (e["occurred_at"][:10], e["odometer"])
-                for e in active
-                if e.get("vehicle_id") == vehicle["id"] and e.get("odometer") is not None
-            ]
-            ownership_start = vehicle.get("purchase_date") or "0001-01-01"
-            baseline_rows = sorted(
-                r
-                for r in readings
-                if r[0] >= ownership_start and (not start or r[0] <= max(start, ownership_start))
-            )
-            end_rows = [
-                r
-                for r in readings
-                if r[0] <= cutoff and r[0] >= (vehicle.get("purchase_date") or "0001-01-01")
-            ]
-            baseline = (
-                baseline_rows[-1][1]
-                if start and baseline_rows
-                else vehicle.get("purchase_odometer", 0)
-            )
-            if (start and not baseline_rows) or not end_rows:
+            traveled = observed_mileage(vehicle, active, start, min(cutoff, end) if end else cutoff)
+            if traveled is None:
                 known = False
             else:
-                observed += max(0, max(r[1] for r in end_rows) - baseline)
+                observed += traveled
         trend.append(
             {
                 "name": month,

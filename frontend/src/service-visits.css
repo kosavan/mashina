@@ -70,3 +70,81 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.visit-picker fieldset {
+  margin: 0.75rem 0 0;
+  display: grid;
+  padding: 0.3rem 0.75rem;
+  gap: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  min-inline-size: 0;
+}
+.visit-picker legend {
+  margin-inline: 0.3rem;
+  padding-inline: 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.record-form .visit-picker .check-field {
+  min-height: 44px;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--text);
+  cursor: pointer;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.record-form .visit-picker .check-field input {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.record-form .visit-picker > summary {
+  font-size: 0.97rem;
+  color: var(--text);
+}
+.record-form .visit-picker[open] {
+  gap: 0.7rem;
+}
+.record-form .visit-picker > * + * {
+  margin-top: 0;
+}
+.workshop-reference,
+.workshop-reference .workshop-proof,
+.workshop-reference section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workshop-reference > summary,
+.visit-picker > summary {
+  cursor: pointer;
+  padding-block: 0.7rem;
+  font-weight: 600;
+  min-height: 44px;
+}
+.workshop-reference {
+  border-top: 1px solid var(--border);
+}
+.workshop-reference section,
+.workshop-reference .workshop-proof,
+.workshop-reference .workshop-search {
+  margin-block: 0.8rem;
+}
+.workshop-reference ul {
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+  margin-block: 0.4rem;
+}
+.workshop-reference li,
+.workshop-reference .workshop-proof p {
+  margin-block: 0.35rem;
+  color: var(--muted);
+}
+.workshop-reference .workshop-search span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.workshop-reference .workshop-proof strong {
+  color: var(--signal);
+}

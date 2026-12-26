@@ -75,6 +75,61 @@ test("an offline receipt photo survives reload and an interrupted confirmation s
   ).toHaveLength(1);
 });
 
+test("a legacy IndexedDB receipt stored as File can still be confirmed after upgrade", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Посмотреть демогараж" }).click();
+  await expect(page.locator(".vehicle-card").first()).toBeVisible();
+  const { id: owner } = await (
+    await page.request.get("/api/v1/session")
+  ).json();
+  const id = await page.evaluate(async (owner: string) => {
+    const bytes = Uint8Array.from(
+      atob(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aYfkAAAAASUVORK5CYII=",
+      ),
+      (c) => c.charCodeAt(0),
+    );
+    const image = new File([bytes], "legacy.png", { type: "image/png" });
+    const id = crypto.randomUUID();
+    return new Promise<string>((resolve, reject) => {
+      const request = indexedDB.open("mashina-private-v1", 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction("cache", "readwrite");
+        tx.objectStore("cache").put(
+          [{ id, image, takenAt: "2025-03-04" }],
+          "receipt-drafts:" + owner,
+        );
+        tx.oncomplete = () => {
+          db.close();
+          resolve(id);
+        };
+        tx.onabort = () => reject(tx.error);
+      };
+    });
+  }, owner);
+  await page.reload();
+  await openMaintenance(page, "Чеки");
+  await expect(page.getByText("legacy.png")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Проверить чек", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Сумма", { exact: true }).fill("9.73");
+  await dialog.getByRole("button", { name: "Подтвердить расход" }).click();
+  await expect(dialog).toHaveCount(0);
+  const state = await (await page.request.get("/api/v1/state")).json();
+  expect(state.events.filter((row: { id: string }) => row.id === id)).toEqual([
+    expect.objectContaining({ amount_minor: 973 }),
+  ]);
+  expect(
+    state.attachments.filter((a: { event_id: string }) => a.event_id === id),
+  ).toEqual([expect.objectContaining({ title: "legacy.png" })]);
+});
+
 test("history and bank import templates round-trip without importing their source files", async ({
   page,
 }) => {

@@ -1,12 +1,24 @@
+import { tr } from "./i18n";
+import { projectVisit } from "./visitLinks";
 import { createUuid } from "./uuid";
 import type { Cached, Mutation, Session, State } from "./types";
 import type { ReceiptDraft } from "./receiptDraft";
+import { serializeFile, restoreFile, type LocalFile } from "./localFile";
 import { currentKm, today } from "./utils";
 import { pendingMoney } from "./calculations";
 import { projectReminder, reminderStatus } from "./reminders";
 import { projectRenewalReminder } from "./renewals";
 import { permissionError, scopeKey } from "./permissions";
 import { api, APIError } from "./api";
+import {
+  filesChanged,
+  pendingFiles,
+  updateFile,
+  uploadPendingFiles,
+  saveFiles,
+  resolveFiles,
+  type EventFile,
+} from "./eventFiles";
 
 export { api, APIError };
 const entityTables = {
@@ -46,12 +58,28 @@ async function read<T>(
 export async function cached(): Promise<Cached | undefined> {
   return read("cache", "current");
 }
+export async function eventFilesFor(owner: string) {
+  return pendingFiles(await db(), owner);
+}
+export async function changeEventFile(
+  owner: string,
+  id: string,
+  retry: boolean,
+) {
+  return updateFile(await db(), owner, id, retry ? "" : undefined);
+}
+type StoredReceipt = Omit<ReceiptDraft, "image"> & { image: LocalFile | File };
+function readReceipts(rows: StoredReceipt[]): ReceiptDraft[] {
+  return rows.map((row) => ({ ...row, image: restoreFile(row.image) }));
+}
 export async function receiptDrafts(owner: string): Promise<ReceiptDraft[]> {
-  return (await read<ReceiptDraft[]>("cache", `receipt-drafts:${owner}`)) || [];
+  return readReceipts(
+    (await read<StoredReceipt[]>("cache", `receipt-drafts:${owner}`)) || [],
+  );
 }
 export async function updateReceiptDrafts(
   owner: string,
-  update: (current: ReceiptDraft[]) => ReceiptDraft[],
+  update: (current: StoredReceipt[]) => StoredReceipt[],
 ) {
   const database = await db();
   return new Promise<ReceiptDraft[]>((resolve, reject) => {
@@ -59,7 +87,7 @@ export async function updateReceiptDrafts(
     const cache = tx.objectStore("cache");
     const key = `receipt-drafts:${owner}`;
     const request = cache.get(key);
-    let drafts: ReceiptDraft[];
+    let drafts: StoredReceipt[];
     let exception: unknown;
     request.onsuccess = () => {
       try {
@@ -70,7 +98,7 @@ export async function updateReceiptDrafts(
         tx.abort();
       }
     };
-    tx.oncomplete = () => resolve(drafts);
+    tx.oncomplete = () => resolve(readReceipts(drafts));
     tx.onabort = () =>
       reject(
         exception ||
@@ -107,12 +135,26 @@ async function commit(
   state: State,
   operation?: Mutation,
   remove?: string,
+  files: EventFile[] = [],
+  resolveDraft = false,
 ) {
+  const stored: EventFile<LocalFile>[] = [];
+  for (const item of files)
+    stored.push({ ...item, file: await serializeFile(item.file) });
   const database = await db();
   return new Promise<void>((resolve, reject) => {
     const tx = database.transaction(["cache", "outbox"], "readwrite");
     tx.objectStore("cache").put({ session, state }, "current");
     tx.objectStore("cache").put({ session, state }, session.id);
+    if (operation && files.length)
+      saveFiles(tx.objectStore("cache"), session.id, operation, stored);
+    if (resolveDraft && remove)
+      resolveFiles(
+        tx.objectStore("cache"),
+        session.id,
+        remove,
+        operation?.operation_id,
+      );
     if (operation) {
       const outbox = tx.objectStore("outbox");
       const prior = outbox.get(remove ?? operation.operation_id);
@@ -126,7 +168,11 @@ async function commit(
         });
     }
     if (remove) tx.objectStore("outbox").delete(remove);
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => {
+      if (files.length || resolveDraft)
+        window.dispatchEvent(new Event(filesChanged));
+      resolve();
+    };
     tx.onerror = () =>
       reject(
         new Error(
@@ -164,6 +210,22 @@ function project(state: State, operation: Mutation): State {
     version: (prior.version || 0) + 1,
     pending: true,
   };
+  if (
+    operation.status === 409 &&
+    operation.entity === "event" &&
+    prior.version &&
+    !prior.pending
+  ) {
+    const { amount, currency, odometer, price, occurred_at, version } = prior;
+    record.serverValues = {
+      amount,
+      currency,
+      odometer,
+      price,
+      occurred_at,
+      version,
+    };
+  }
   if (operation.action === "delete") record.deleted = true;
   if (operation.action === "restore") record.deleted = false;
   const fallbackCurrency =
@@ -233,12 +295,34 @@ function project(state: State, operation: Mutation): State {
       "RUB";
     record.status ||= "active";
   }
-  if (operation.entity === "reminder")
+  if (operation.entity === "reminder") {
     record = projectReminder(record, operation.action, operation.data);
+    if (
+      operation.action === "complete" ||
+      [
+        "due_date",
+        "due_odometer",
+        "repeat_days",
+        "repeat_km",
+        "completed_at",
+      ].some((k) => String(record[k] ?? "") !== String(prior[k] ?? ""))
+    )
+      delete record.visit_history;
+  }
   if (index >= 0) rows[index] = record;
   else rows.push(record);
+  if (
+    operation.entity === "event" &&
+    (record.kind === "maintenance" || prior.kind === "maintenance")
+  ) {
+    delete record.visit_links;
+    projectVisit(result, record, operation.data.visit_links);
+  }
   for (const v of result.vehicles)
-    v.current_odometer = currentKm(v, result.events);
+    v.current_odometer = Math.max(
+      Number(v.initial_reading?.odometer ?? 0),
+      currentKm(v, result.events),
+    );
   for (const reminder of result.reminders) {
     const vehicle = result.vehicles.find((v) => v.id === reminder.vehicle_id);
     Object.assign(reminder, projectRenewalReminder(reminder, result.events));
@@ -279,7 +363,28 @@ function projectQueue(base: State, pending: Mutation[]) {
   return pending.reduce(project, base);
 }
 
-export async function loadState(session: Session) {
+// Persist idempotency keys before the first POST, including on an online page.
+export async function stageWrite(
+  session: Session,
+  operation: Mutation,
+  done = false,
+) {
+  const database = await db();
+  return new Promise<void>((resolve, reject) => {
+    const tx = database.transaction("outbox", "readwrite");
+    const queue = tx.objectStore("outbox");
+    if (done) queue.delete(operation.operation_id);
+    else
+      queue.put({
+        ...operation,
+        owner: session.id,
+        queued_at: Date.now() * 1000 + Math.floor(performance.now() % 1000),
+      });
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+  });
+}
+export async function loadState(session: Session, requireFresh = false) {
   const prior = await read<Cached>("cache", session.id);
   try {
     const base = await fetchState(session, prior);
@@ -287,7 +392,7 @@ export async function loadState(session: Session) {
     await commit(session, state);
     return state;
   } catch (error) {
-    if (error instanceof APIError || !prior) throw error;
+    if (requireFresh || error instanceof APIError || !prior) throw error;
     return prior.state;
   }
 }
@@ -295,11 +400,12 @@ export async function enqueue(
   session: Session,
   state: State,
   operation: Mutation,
+  files: EventFile[] = [],
 ) {
   const denied = permissionError(state, operation);
   if (denied) throw new Error(denied);
   const next = project(state, operation);
-  await commit(session, next, operation);
+  await commit(session, next, operation, undefined, files);
   navigator.storage?.persist?.().catch(() => {});
   return next;
 }
@@ -326,7 +432,7 @@ async function synchronizeOnce(
   try {
     const run = async () => {
       // Refresh authorization before projecting or sending previously queued drafts.
-      const fresh = await loadState(session);
+      const fresh = await loadState(session, true);
       const pending = await queueFor(session.id);
       onChange(fresh, pending);
       const blocked = new Set<string>();
@@ -363,6 +469,8 @@ async function synchronizeOnce(
           if (error.status === 401) break;
         }
       }
+      if (navigator.onLine && (await uploadPendingFiles(await db(), session)))
+        changed = true;
       if (changed) {
         const remaining = await queueFor(session.id);
         onChange(await loadState(session), remaining);
@@ -380,6 +488,7 @@ export async function resolveOperation(
   session: Session,
   operation: Mutation,
   retry: boolean,
+  reviewedVersion?: number,
 ) {
   const base = await fetchState(session, await read("cache", session.id));
   const pending = await queueFor(session.id);
@@ -393,6 +502,11 @@ export async function resolveOperation(
         : base[entityTables[operation.entity]]?.find(
             (r) => r.id === operation.id,
           );
+    if (reviewedVersion != null && row?.version !== reviewedVersion) {
+      throw new Error(
+        tr("Запись снова изменилась. Обновите список перед повтором."),
+      );
+    }
     replacement = {
       ...operation,
       operation_id: createUuid(),
@@ -409,7 +523,7 @@ export async function resolveOperation(
         : [],
   );
   const state = projectQueue(base, remaining);
-  await commit(session, state, replacement, operation.operation_id);
+  await commit(session, state, replacement, operation.operation_id, [], true);
   return state;
 }
 

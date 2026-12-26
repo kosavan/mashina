@@ -45,6 +45,7 @@ import { useApp } from "./context";
 import { cachedAPI } from "./offline";
 import { PageHeading, Metric } from "./Views";
 import "./analytics-polish.css";
+import { CostOutlook } from "./CostOutlook";
 import { Highlights } from "./Highlights";
 type Data = {
   total_minor: number;
@@ -356,6 +357,14 @@ export default function Analytics({ fuel = false }: { fuel?: boolean }) {
                 detail={tr("С учётом длительности периода")}
               />
             </section>
+            {!fuel && (
+              <CostOutlook
+                car={car}
+                category={category}
+                kind={kind}
+                currency={currency}
+              />
+            )}
             <div className="analytics-chart-grid analytics-overview">
               <section className="panel chart-panel chart-main">
                 <div className="panel-heading">

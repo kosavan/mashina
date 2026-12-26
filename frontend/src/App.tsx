@@ -1,3 +1,4 @@
+import { ConflictValues } from "./Journey";
 import { createUuid } from "./uuid";
 import { tr } from "./i18n";
 import {
@@ -54,10 +55,12 @@ import {
   cached,
   loadState,
   enqueue,
+  stageWrite,
   queueFor,
   synchronize,
   clearLocal,
   receiptDrafts,
+  eventFilesFor,
   resolveOperation,
 } from "./offline";
 import { AppContext, type RecordFormOptions } from "./context";
@@ -76,6 +79,7 @@ import {
 import { kindNames } from "./utils";
 import { usePreferences } from "./preferences";
 import ReceiptInbox from "./ReceiptInbox";
+import { QueuedFiles, useQueuedFiles } from "./QueuedFiles";
 import { RecordForm } from "./Forms";
 import { permissionError, scopeKey } from "./permissions";
 import { BrandMark } from "./BrandMark";
@@ -130,6 +134,7 @@ type AuthMode = SetupMethod | "checking" | "offline" | "login";
 
 function Auth({ onSession }: { onSession: (session: Session) => void }) {
   const [mode, setMode] = useState<AuthMode>("checking");
+  const [invited, setInvited] = useState(false);
   const setup = mode === "installer" || mode === "file";
   const showForm = setup || mode === "login";
   const [error, setError] = useState("");
@@ -163,7 +168,7 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
       usernameInput.current?.focus();
       focusForm.current = false;
     }
-  }, [showForm, mode]);
+  }, [showForm, mode, invited]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || !showForm) return;
@@ -175,10 +180,13 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
         locale: getLocale(),
       };
       onSession(
-        await api<Session>(setup ? "/setup" : "/login", {
-          method: "POST",
-          body: JSON.stringify(data),
-        }),
+        await api<Session>(
+          setup ? "/setup" : invited ? "/invitations/join" : "/login",
+          {
+            method: "POST",
+            body: JSON.stringify(data),
+          },
+        ),
       );
     } catch (error) {
       if (!(error instanceof APIError)) {
@@ -257,7 +265,9 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
         <div>
           <span className="eyebrow">{tr("ПЕРСОНАЛЬНЫЙ ЦИФРОВОЙ ГАРАЖ")}</span>
           <h2>
-            {mode === "login" ? tr("С возвращением.") : tr("Добро пожаловать.")}
+            {mode === "login" && !invited
+              ? tr("С возвращением.")
+              : tr("Добро пожаловать.")}
           </h2>
           {showForm && (
             <p className="muted">
@@ -265,13 +275,17 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
                 ? tr(
                     "Создайте аккаунт владельца. Выберите пароль, отличный от кода установки.",
                   )
-                : tr("Ваши автомобили и их истории ждут вас.")}
+                : invited
+                  ? tr(
+                      "Создайте аккаунт водителя. Уже есть аккаунт? Введите код в настройках после входа.",
+                    )
+                  : tr("Ваши автомобили и их истории ждут вас.")}
             </p>
           )}
           <LanguagePicker />
           {showForm ? (
             <form
-              key={mode}
+              key={invited ? "invitation" : mode}
               onSubmit={submit}
               className="form-stack"
               aria-busy={busy}
@@ -293,13 +307,29 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
                 <input
                   name="password"
                   type="password"
-                  autoComplete={setup ? "new-password" : "current-password"}
+                  autoComplete={
+                    setup || invited ? "new-password" : "current-password"
+                  }
                   minLength={12}
                   maxLength={256}
                   required
                   placeholder={tr("Не менее 12 символов")}
                 />
               </label>
+              {invited && (
+                <label>
+                  {tr("Код приглашения")}
+                  <input
+                    name="code"
+                    type="password"
+                    dir="ltr"
+                    autoComplete="off"
+                    required
+                    minLength={32}
+                    maxLength={32}
+                  />
+                </label>
+              )}
               {setup && (
                 <div className="setup-code">
                   <label>
@@ -333,9 +363,27 @@ function Auth({ onSession }: { onSession: (session: Session) => void }) {
                   ? tr("Подождите…")
                   : setup
                     ? tr("Создать мой гараж")
-                    : tr("Войти в гараж")}
+                    : invited
+                      ? tr("Принять приглашение")
+                      : tr("Войти в гараж")}
                 <ArrowRight size={18} />
               </Button>
+              {mode === "login" && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    setError("");
+                    setInvited(!invited);
+                    focusForm.current = true;
+                  }}
+                >
+                  {invited
+                    ? tr("Войти в гараж")
+                    : tr("У меня есть приглашение")}
+                </Button>
+              )}
             </form>
           ) : (
             <div className="form-stack">
@@ -419,6 +467,8 @@ export default function App() {
   const [page, updatePage] = useState<Page>("garage");
   const [selected, setSelected] = useState("");
   const [queue, setQueue] = useState<Mutation[]>([]);
+  const queuedFiles = useQueuedFiles(session?.id);
+  const queueSize = queue.length + queuedFiles.length;
   const [online, setOnline] = useState(navigator.onLine);
   const [syncing, setSyncing] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -459,6 +509,10 @@ export default function App() {
   const [theme, setTheme] = useState(
     localStorage.getItem("mashina-theme") || "dark",
   );
+  const [allVehicles, setAllVehicles] = useState(false);
+  const [focusTask, setFocusTask] = useState("");
+  const [searchReturn, setSearchReturn] = useState("");
+  const [stale, setStale] = useState(false);
   const [modal, setModal] = useState<{
     type: Kind | "vehicle" | "reminder" | "document" | "category" | "quick";
     record?: RecordBase;
@@ -471,6 +525,9 @@ export default function App() {
       if (page === "garage" && next === "vehicle") {
         garageScroll.current = window.scrollY;
       }
+      if (page !== next) setAllVehicles(false);
+      if (next !== "reminders") setFocusTask("");
+      if (next !== "reminders" && next !== "garage") setSearchReturn("");
       updatePage(next);
     },
     [page],
@@ -577,7 +634,11 @@ export default function App() {
   }, [state, session]);
   const refresh = useCallback(async () => {
     if (session) {
-      client.setQueryData(["state", session.id], await loadState(session));
+      client.setQueryData(
+        ["state", session.id],
+        await loadState(session, true),
+      );
+      setStale(false);
       setQueue(await queueFor(session.id));
     }
   }, [session, client]);
@@ -595,16 +656,24 @@ export default function App() {
     }
   }, [session, client]);
   useEffect(() => {
-    if (session) {
-      queueFor(session.id).then(setQueue);
-      sync();
-    }
-  }, [session, sync]);
+    if (!session || !query.isSuccess) return;
+    let active = true;
+    // The state query already refreshes the garage. Only replay locally queued work on boot.
+    Promise.all([queueFor(session.id), eventFilesFor(session.id)]).then(
+      ([pending, files]) => {
+        if (!active) return;
+        setQueue(pending);
+        if (navigator.onLine && (pending.length || files.length)) void sync();
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [session, sync, query.isSuccess]);
   useEffect(() => {
     const on = () => {
       setOnline(true);
-      sync();
-      refresh().catch(() => {});
+      void sync();
     };
     const off = () => setOnline(false);
     const focus = () => {
@@ -616,8 +685,7 @@ export default function App() {
     // Connectivity can change while an offline session is still booting and
     // before this session's listeners replace the initial unauthenticated ones.
     // Reconcile the actual state at subscription time as well as on events.
-    if (navigator.onLine) on();
-    else setOnline(false);
+    setOnline(navigator.onLine);
     return () => {
       window.removeEventListener("online", on);
       window.removeEventListener("offline", off);
@@ -648,7 +716,44 @@ export default function App() {
   useEffect(() => {
     if (!accessScope) return;
     client.removeQueries({ predicate: (q) => q.queryKey[0] !== "state" });
-    setModal(null);
+    // A completed attachment also changes scope. Keep drafts when the
+    // target still exists and is writable. Never keep revoked data open.
+    const formCar =
+      document.querySelector<HTMLFormElement>("form[data-dirty]")?.dataset
+        .vehicleId;
+    setModal((previous) => {
+      if (!previous || !state) return null;
+      const { record, type } = previous;
+      if (
+        type === "category" ||
+        type === "quick" ||
+        (type === "vehicle" && !record)
+      )
+        return previous;
+      const target =
+        type === "vehicle"
+          ? record?.id
+          : record?.vehicle_id ||
+            formCar ||
+            previous.options?.createdVehicleId ||
+            selected;
+      const vehicle = state.vehicles.find((v) => v.id === target);
+      if (target && !vehicle) return null;
+      if (
+        ["vehicle", "document", "reminder"].includes(type) &&
+        vehicle?.can_edit === false
+      )
+        return null;
+      if (!record || type === "vehicle") return previous;
+      const rows =
+        type === "reminder"
+          ? state.reminders
+          : type === "document"
+            ? state.attachments
+            : state.events;
+      const current = rows.find((r) => r.id === record.id);
+      return !current || current.can_edit === false ? null : previous;
+    });
     if (state && !state.vehicles.length) {
       setSelected("");
       setPage("garage");
@@ -659,6 +764,7 @@ export default function App() {
     data: Record<string, any>,
     record?: RecordBase,
     action: Mutation["action"] = record ? "update" : "create",
+    files: import("./eventFiles").EventFile[] = [],
   ) {
     if (!session || !state) throw new Error(tr("Гараж ещё загружается"));
     const operation: Mutation = {
@@ -672,24 +778,59 @@ export default function App() {
     const latest = client.getQueryData<State>(["state", session.id]) || state;
     const denied = permissionError(latest, operation);
     if (denied) throw new Error(denied);
-    if (navigator.onLine && queue.length === 0) {
+    if (navigator.onLine && queue.length === 0 && !files.length) {
+      await stageWrite(session, operation);
       try {
         const result = await api<{ record: RecordBase }>(
           "/mutate",
           { method: "POST", body: JSON.stringify(operation) },
           session.csrf,
         );
-        await refresh();
+        await stageWrite(session, operation, true).catch(() => setStale(true));
+        // A failed read cannot turn an accepted write into another POST.
+        await refresh().catch(() => {
+          setStale(true);
+          if (entity === "vehicle" && action === "create") {
+            client.setQueryData<State>(["state", session.id], (previous) =>
+              !previous ||
+              previous.vehicles.some((v) => v.id === result.record.id)
+                ? previous
+                : {
+                    ...previous,
+                    vehicles: [
+                      ...previous.vehicles,
+                      {
+                        ...result.record,
+                        current_odometer: Number(
+                          data.initial_reading?.odometer ??
+                            result.record.purchase_odometer ??
+                            0,
+                        ),
+                      } as State["vehicles"][number],
+                    ],
+                  },
+            );
+          }
+        });
         return result.record;
       } catch (error) {
-        if (error instanceof APIError) throw error;
+        // A proxy can lose the response after commit. Replay the same ids.
+        if (
+          error instanceof APIError &&
+          error.status < 500 &&
+          error.status !== 408
+        ) {
+          await stageWrite(session, operation, true);
+          throw error;
+        }
       }
     }
-    const next = await enqueue(session, latest, operation);
+    const next = await enqueue(session, latest, operation, files);
     client.setQueryData(["state", session.id], next);
-    setQueue(await queueFor(session.id));
-    notify(tr("Сохранено на устройстве · ожидает синхронизации"));
-    sync();
+    setQueue(await queueFor(session.id).catch(() => [...queue, operation]));
+    if (entity !== "event")
+      notify(tr("Сохранено на устройстве · ожидает синхронизации"));
+    void sync().catch(() => setStale(true));
     return {
       ...data,
       id: operation.id,
@@ -713,13 +854,15 @@ export default function App() {
       { method: "POST", body },
       session!.csrf,
     );
-    await refresh();
+    await refresh().catch(() => setStale(true));
     return result;
   }
   async function logout() {
     const drafts = session ? await receiptDrafts(session.id) : [];
     if (
-      (queue.length || drafts.length) &&
+      (queue.length ||
+        drafts.length ||
+        (session && (await eventFilesFor(session.id)).length)) &&
       !confirm(
         drafts.length
           ? tr(
@@ -757,6 +900,9 @@ export default function App() {
     await clearLocal();
     client.clear();
     setSession(null);
+    setFocusTask("");
+    setSearchReturn("");
+    setStale(false);
     setToasts([]);
     setQueue([]);
     setSelected("");
@@ -776,6 +922,17 @@ export default function App() {
         return;
       }
       if (modal) {
+        const form = document.querySelector<HTMLFormElement>(
+          "form[data-record-form]",
+        );
+        if (
+          form?.getAttribute("aria-busy") === "true" ||
+          (form?.dataset.dirty === "true" &&
+            !confirm(tr("Закрыть форму и потерять несохранённые изменения?")))
+        ) {
+          window.history.pushState({ page, selected, recordForm: true }, "");
+          return;
+        }
         setModal(null);
         return;
       }
@@ -786,7 +943,7 @@ export default function App() {
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [compact, menu, modal, setPage]);
+  }, [compact, menu, modal, setPage, page, selected]);
   useLayoutEffect(() => {
     if (!session) return;
     const current = window.history.state;
@@ -794,6 +951,13 @@ export default function App() {
       window.history.pushState({ page, selected }, "");
     }
   }, [session, page, selected]);
+  useLayoutEffect(() => {
+    if (!session) return;
+    if (modal && !history.state?.recordForm)
+      history.pushState({ page, selected, recordForm: true }, "");
+    if (!modal && history.state?.recordForm)
+      history.replaceState({ page, selected }, "");
+  }, [modal, page, selected, session]);
   useLayoutEffect(() => {
     const previous = lastPage.current;
     lastPage.current = page;
@@ -815,7 +979,7 @@ export default function App() {
       !session ||
       !selected ||
       modal ||
-      !state?.vehicles.some((v) => v.id === selected && v.can_edit !== false)
+      !state?.vehicles.some((v) => v.id === selected && v.status === "active")
     )
       return;
     const type = window.location.hash.slice(1);
@@ -876,7 +1040,41 @@ export default function App() {
       </div>
     );
   }
+  function begin(
+    type: NonNullable<typeof modal>["type"],
+    record?: RecordBase,
+    options?: RecordFormOptions,
+  ) {
+    if (
+      !(client.getQueryData<State>(["state", session!.id]) ?? state)?.vehicles
+        .length &&
+      !options?.createdVehicleId &&
+      !record &&
+      (type === "fuel" ||
+        type === "expense" ||
+        type === "maintenance" ||
+        type === "odometer" ||
+        type === "note")
+    ) {
+      setModal({
+        type: "vehicle",
+        options: { ...options, continueWith: type },
+      });
+      return;
+    }
+    setModal({
+      type,
+      record,
+      options: { chooseCar: allVehicles && !record, ...options },
+    });
+  }
   const model = {
+    focusTask,
+    setFocusTask,
+    searchReturn,
+    setSearchReturn,
+    allVehicles,
+    setAllVehicles,
     layout,
     state,
     session,
@@ -888,7 +1086,7 @@ export default function App() {
       type: Kind | "vehicle" | "reminder" | "document" | "category" | "quick",
       record?: RecordBase,
       options?: RecordFormOptions,
-    ) => setModal({ type, record, options }),
+    ) => begin(type, record, options),
     save,
     refresh,
     notify,
@@ -1056,7 +1254,7 @@ export default function App() {
             </div>
             <div className="topbar-right">
               <button
-                className={`sync-badge ${!online || queue.length ? "pending" : ""}`}
+                className={`sync-badge ${!online || queueSize ? "pending" : ""}`}
                 onClick={sync}
                 title={tr("Синхронизировать")}
               >
@@ -1070,8 +1268,8 @@ export default function App() {
                 <span>
                   {!online
                     ? tr("Офлайн")
-                    : queue.length
-                      ? tr("{0} в очереди", [queue.length])
+                    : queueSize
+                      ? tr("{0} в очереди", [queueSize])
                       : tr("Всё сохранено")}
                 </span>
               </button>
@@ -1082,10 +1280,7 @@ export default function App() {
               >
                 <Bell size={19} />
               </button>
-              <button
-                className="desktop-fab"
-                onClick={() => setModal({ type: "quick" })}
-              >
+              <button className="desktop-fab" onClick={() => begin("quick")}>
                 <Plus size={17} />
                 {tr("Добавить запись")}
               </button>
@@ -1108,12 +1303,27 @@ export default function App() {
               </button>
             </div>
           )}
+          <QueuedFiles items={queuedFiles} />
+          {stale && (
+            <div role="status" className="info-box">
+              {tr("Запись принята. Данные на экране могли устареть.")}
+              <Button
+                size="sm"
+                onClick={() => void refresh().catch(() => setStale(true))}
+              >
+                {tr("Обновить список")}
+              </Button>
+            </div>
+          )}
           {failed.length > 0 && (
             <div className="conflict-box" role="alert">
               {failed.map((o) => (
                 <div key={o.operation_id}>
                   <strong>{tr("Не удалось синхронизировать")}</strong>
                   <p>{tr(o.error || "")}</p>
+                  {o.status === 409 && o.entity === "event" && (
+                    <ConflictValues state={state} operation={o} />
+                  )}
                   <p className="tiny muted">
                     {tr("Сохранённый черновик:")}{" "}
                     {o.data.description ||
@@ -1148,7 +1358,15 @@ export default function App() {
                           setSession(null);
                           return;
                         }
-                        await resolveOperation(session, o, true);
+                        await resolveOperation(
+                          session,
+                          o,
+                          true,
+                          o.status === 409 && o.entity === "event"
+                            ? state.events.find((e) => e.id === o.id)
+                                ?.serverValues?.version
+                            : undefined,
+                        );
                         await refresh();
                         await sync();
                       } catch (error) {
@@ -1256,7 +1474,7 @@ export default function App() {
           <button
             className="quick-add-mobile"
             aria-label={tr("Добавить запись")}
-            onClick={() => setModal({ type: "quick" })}
+            onClick={() => begin("quick")}
           >
             <Plus size={27} />
           </button>
@@ -1280,6 +1498,21 @@ export default function App() {
         </nav>
         {modal?.type === "quick" ? (
           <Sheet open onClose={() => setModal(null)} title={tr("Что запишем?")}>
+            {!state.vehicles.length && (
+              <div className="starter-actions">
+                <Button onClick={() => begin("vehicle")}>
+                  {tr("Добавить автомобиль")}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    begin("vehicle", undefined, { continueWith: "import" })
+                  }
+                >
+                  {tr("Перенести историю")}
+                </Button>
+              </div>
+            )}
             <p className="muted sheet-intro">
               {tr("Каждая деталь становится частью истории.")}
             </p>
@@ -1288,7 +1521,9 @@ export default function App() {
             ) && (
               <button
                 className="text-link"
-                onClick={() => setModal({ type: layout.data.favorite as Kind })}
+                onClick={() =>
+                  begin(layout.data.favorite as Kind, undefined, modal.options)
+                }
               >
                 ★ {tr(kindNames[layout.data.favorite as Kind])}
               </button>
@@ -1328,7 +1563,10 @@ export default function App() {
                   ],
                 ] as const
               ).map(([kind, title, desc, Icon]) => (
-                <button key={kind} onClick={() => setModal({ type: kind })}>
+                <button
+                  key={kind}
+                  onClick={() => begin(kind, undefined, modal.options)}
+                >
                   <span className={`event-icon ${kind}`}>
                     <Icon size={22} />
                   </span>
@@ -1348,6 +1586,7 @@ export default function App() {
         ) : (
           modal && (
             <RecordForm
+              key={modal.type}
               type={modal.type}
               record={modal.record}
               onClose={() => setModal(null)}

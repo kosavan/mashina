@@ -33,6 +33,8 @@ test("damage markers match the visible view and monthly expenses support keyboar
     .click();
   await page.getByRole("button", { name: "Всё время", exact: true }).click();
   const chart = page.getByRole("application", { name: "Расходы по месяцам" });
+  // Focusing scrolls the chart beneath the previous pointer position. Keep hover out of this keyboard test.
+  await page.mouse.move(0, 0);
   await chart.focus();
   const month = page.locator(".chart-main .recharts-tooltip-label");
   await expect(month).toBeVisible();

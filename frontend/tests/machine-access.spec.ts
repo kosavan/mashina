@@ -5,7 +5,7 @@ test("scoped key: 360px copy once, manual fallback, offline and revoke", async (
   page,
   context,
 }) => {
-  const api = await apiRequest.newContext({ baseURL: "http://127.0.0.1:8000" });
+  const api = await apiRequest.newContext({ baseURL: test.info().project.use.baseURL });
   const setup = await (await api.get("/api/v1/setup")).json();
   const login = await api.post(
     setup.required ? "/api/v1/setup" : "/api/v1/login",

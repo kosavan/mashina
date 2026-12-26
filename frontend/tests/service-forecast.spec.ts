@@ -4,7 +4,7 @@ let cookies: any[] = [];
 let csrf = "";
 test.beforeAll(async () => {
   const request = await apiRequest.newContext({
-    baseURL: "http://127.0.0.1:8000",
+    baseURL: test.info().project.use.baseURL,
   });
   const setup = await (await request.get("/api/v1/setup")).json();
   const response = await request.post(

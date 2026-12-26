@@ -3,11 +3,24 @@ import { Copy, Download, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { useApp } from "./context";
 import { tr } from "./i18n";
-import type { Entry } from "./types";
-import { dateLabel, money, today } from "./utils";
+import type { Entry, State, Vehicle } from "./types";
+import {
+  dateLabel,
+  distanceShort,
+  distanceUnit,
+  money,
+  number,
+  today,
+} from "./utils";
+import { Workshop } from "./Workshop";
 import "./service-visits.css";
 
-function visitReport(entry: Entry, vehicle: string, entries: Entry[]) {
+function visitReport(
+  entry: Entry,
+  vehicle: Vehicle,
+  entries: Entry[],
+  state: State,
+) {
   const visit = entry.service_visit;
   const concerns = (visit?.concern_ids ?? []).flatMap((id) => {
     const text =
@@ -15,7 +28,29 @@ function visitReport(entry: Entry, vehicle: string, entries: Entry[]) {
       entries.find((item) => item.id === id)?.description;
     return text ? [text] : [];
   });
-  const sections = [vehicle, dateLabel(entry.occurred_at), entry.vendor || ""];
+  const unit = distanceShort(distanceUnit(state));
+  const sections = [
+    vehicle.name,
+    dateLabel(entry.occurred_at),
+    entry.vendor || "",
+  ];
+  if (entry.odometer != null && String(entry.odometer) !== "")
+    sections.push(
+      tr("Пробег") + " · " + number(Number(entry.odometer)) + " " + unit,
+    );
+  const completed = new Set([
+    ...(vehicle.care?.schedules ?? [])
+      .filter((p) => p.event_ids.includes(entry.id))
+      .map((p) => p.name),
+    ...state.reminders
+      .filter(
+        (r) =>
+          r.vehicle_id === vehicle.id &&
+          !r.deleted &&
+          r.visit_history?.event_ids.includes(entry.id),
+      )
+      .map((r) => r.title),
+  ]);
   if (concerns.length)
     sections.push(
       "",
@@ -24,6 +59,12 @@ function visitReport(entry: Entry, vehicle: string, entries: Entry[]) {
     );
   if (entry.description)
     sections.push("", tr("Что сделали"), entry.description);
+  if (completed.size)
+    sections.push(
+      "",
+      tr("Выполнено за визит"),
+      ...[...completed].map((name) => "• " + name),
+    );
   if (entry.items.length)
     sections.push(
       "",
@@ -60,7 +101,11 @@ export default function ServiceVisits() {
   );
   const visits = records
     .filter((entry) => entry.kind === "maintenance")
-    .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+    .sort(
+      (a, b) =>
+        b.occurred_at.localeCompare(a.occurred_at) ||
+        (b.odometer ?? -1) - (a.odometer ?? -1),
+    );
   const closed = new Set(
     visits.flatMap((entry) => entry.service_visit?.concern_ids ?? []),
   );
@@ -75,7 +120,7 @@ export default function ServiceVisits() {
     (entry) => checkedSet.has(entry.id) && entry.can_edit !== false,
   );
   const report = visits.find((entry) => entry.id === reportId) ?? visits[0];
-  const reportText = report && visitReport(report, vehicle.name, records);
+  const reportText = report && visitReport(report, vehicle, records, state);
 
   async function copy(text: string) {
     try {
@@ -268,6 +313,7 @@ export default function ServiceVisits() {
           </Button>
         </div>
       )}
+      <Workshop vehicle={vehicle} visits={visits} chosen={chosen} copy={copy} />
       {report && reportText && (
         <details>
           <summary>{tr("Отчёт после ремонта")}</summary>

@@ -23,12 +23,16 @@ interface BackupStatus {
   schedule: BackupSchedule;
   last_run: BackupRun | null;
   last_verified?: BackupRun | null;
+  next_run_at?: string | null;
+  due?: boolean;
 }
 
 export function BackupScheduleSettings() {
   const { session, notify } = useApp();
   const [status, setStatus] = useState<BackupStatus>();
   const [busy, setBusy] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const endpoint = "/admin/backup-schedule";
 
@@ -41,6 +45,48 @@ export function BackupScheduleSettings() {
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (!status?.next_run_at || dirty || busy) return;
+    const controller = new AbortController();
+    const delay =
+      Math.max(0, Date.parse(status.next_run_at) - Date.now()) + 65000;
+    const timer = setTimeout(() => {
+      void api<BackupStatus>(endpoint, { signal: controller.signal })
+        .then(setStatus)
+        .catch((err: Error) => {
+          if (!controller.signal.aborted) setError(err.message);
+        });
+    }, delay);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [status, dirty, busy]);
+
+  async function retry() {
+    if (!status?.last_run || status.last_run.verified || dirty || busy) return;
+    setBusy(true);
+    setRetrying(true);
+    setError("");
+    try {
+      const current = await api<BackupStatus>(
+        endpoint + "/retry",
+        {
+          method: "POST",
+          body: JSON.stringify({ failed_at: status.last_run.finished_at }),
+        },
+        session.csrf,
+      );
+      setStatus(current);
+      if (current.last_run?.verified) notify(tr("Резервная копия проверена"));
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+      setRetrying(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,6 +110,7 @@ export function BackupScheduleSettings() {
           session.csrf,
         ),
       );
+      setDirty(false);
       notify(tr("Расписание резервных копий сохранено"));
     } catch (err) {
       setError((err as Error).message);
@@ -81,7 +128,11 @@ export function BackupScheduleSettings() {
       {error && <p role="alert">{tr(error)}</p>}
       {!status && !error && <p>{tr("Загрузка…")}</p>}
       {status && (
-        <form className="record-form backup-schedule-form" onSubmit={submit}>
+        <form
+          className="record-form backup-schedule-form"
+          onSubmit={submit}
+          onChange={() => setDirty(true)}
+        >
           <fieldset disabled={busy}>
             <div className="backup-status">
               <label className="backup-toggle">
@@ -94,6 +145,20 @@ export function BackupScheduleSettings() {
                 />
                 <span className="backup-toggle-track" aria-hidden="true" />
               </label>
+              {!dirty && (
+                <p className="backup-status-line" role="status">
+                  <Clock3 size={16} aria-hidden="true" />
+                  {!status.schedule.enabled
+                    ? tr("Копирование по расписанию выключено")
+                    : status.due
+                      ? tr("Копирование начнётся в ближайшую минуту")
+                      : status.next_run_at
+                        ? tr("Следующая копия по местному времени · {0}", [
+                            format(status.next_run_at),
+                          ])
+                        : tr("Создавать копию ежедневно")}
+                </p>
+              )}
               <p className="backup-status-line" role="status">
                 {status.last_verified ? (
                   <CircleCheck size={16} aria-hidden="true" />
@@ -107,13 +172,28 @@ export function BackupScheduleSettings() {
                   : tr("Проверенных автоматических копий пока нет")}
               </p>
               {status.last_run && !status.last_run.verified && (
-                <p
-                  className="backup-status-line backup-status-failed"
-                  role="status"
-                >
-                  <CircleAlert size={16} aria-hidden="true" />
-                  {tr("Последняя автоматическая копия не прошла проверку")}
-                </p>
+                <>
+                  <p
+                    className="backup-status-line backup-status-failed"
+                    role="alert"
+                  >
+                    <CircleAlert size={16} aria-hidden="true" />
+                    {tr("Не удалось создать или проверить копию · {0}", [
+                      format(status.last_run.finished_at),
+                    ])}
+                  </p>
+                  {status.schedule.enabled && !dirty && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void retry()}
+                    >
+                      {retrying
+                        ? tr("Проверяем копию…")
+                        : tr("Повторить сейчас")}
+                    </Button>
+                  )}
+                </>
               )}
             </div>
             <div className="backup-schedule-fields">
@@ -150,7 +230,7 @@ export function BackupScheduleSettings() {
               </label>
             </div>
             <Button type="submit" variant="outline">
-              {tr(busy ? "Сохраняем…" : "Сохранить")}
+              {tr(busy && !retrying ? "Сохраняем…" : "Сохранить")}
             </Button>
           </fieldset>
         </form>

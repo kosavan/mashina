@@ -6,7 +6,7 @@ MASHINA is distributed through GitHub Container Registry for `linux/amd64` and `
 
 ## Set up the first owner in a NAS or container dashboard
 
-1. Select `ghcr.io/kosavan/mashina:1.23.0`. Mount a **dedicated, local, persistent** directory at `/app/data`. Use the default user `10001:10001` or set the runtime user to your own non-root UID and GID. Give that user ownership of the directory and its contents. The service sets private permissions. For a pre-owned empty Docker named volume, use `volume-nocopy` to preserve its owner on first mount. Bind mounts do not need this option. Use a writable temporary filesystem at `/tmp` if the root filesystem is read-only.
+1. Select `ghcr.io/kosavan/mashina:1.24.0`. Mount a **dedicated, local, persistent** directory at `/app/data`. Use the default user `10001:10001` or set the runtime user to your own non-root UID and GID. Give that user ownership of the directory and its contents. The service sets private permissions. For a pre-owned empty Docker named volume, use `volume-nocopy` to preserve its owner on first mount. Bind mounts do not need this option. Use a writable temporary filesystem at `/tmp` if the root filesystem is read-only.
 2. In the dashboard, set **MASHINA_BOOTSTRAP_TOKEN** to a unique random code from your password manager. Use 32 random letters and digits, or 16–256 printable characters without leading or trailing spaces. Treat the dashboard, environment and exported settings as private. Never reuse an account password here.
 3. Start the container. Use HTTPS through a trusted proxy for network access. Set `MASHINA_ORIGIN` to the exact browser origin, including any nonstandard port, and `MASHINA_SECURE_COOKIES=1` for HTTPS. Open the web interface, choose a language, enter your username, a **different** password of at least 12 characters and the setup code. Submit once to open your garage.
 4. Sign out and check that you can sign in with just the username and password. Remove the code and recreate the container with the **same data mount** where the platform allows. A configured code cannot add or reset an account on an initialized database. Use a fresh code for each new installation.
@@ -17,10 +17,10 @@ The image listens on port 8000 by default. In host networking, choose a free por
 
 ## Install with Docker Compose
 
-1. Download [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.23.0/compose.registry.yml) from the [release](https://github.com/kosavan/mashina/releases/tag/v1.23.0) into a dedicated installation directory. Create a file named `.env` there and add the line below. See [.env.example](https://github.com/kosavan/mashina/blob/v1.23.0/.env.example) for optional settings.
+1. Download [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.24.0/compose.registry.yml) from the [release](https://github.com/kosavan/mashina/releases/tag/v1.24.0) into a dedicated installation directory. Create a file named `.env` there and add the line below. See [.env.example](https://github.com/kosavan/mashina/blob/v1.24.0/.env.example) for optional settings.
 
    ```dotenv
-   MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.23.0
+   MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.24.0
    ```
 
    For a fresh install, also set `MASHINA_BOOTSTRAP_TOKEN` in the private `.env` as described above. Skip the code on upgrades.

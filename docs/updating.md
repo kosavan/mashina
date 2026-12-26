@@ -2,6 +2,14 @@
 
 English · [Russian](updating.ru.md) · [Deutsch](updating.de.md) · [Roadmap](roadmap.md)
 
+## Release 1.24.0
+
+For Linux, macOS and Windows, synchronize all devices and follow the backup steps below before setting `TARGET_TAG=v1.24.0`. Keep the old image, private configuration, a verified full archive and the same data directory. Schema 007, existing API payloads and prior offline queues remain supported. Existing installations **do not need a setup code**. Preserve the current UID/GID, browser origin and port mappings. The [browser setup guide](container-image.md) explains custom installations.
+
+Check version 1.24.0 and schema 007 at `/api/v1/health`. Open the app online, sign in with your existing account and verify history, attachments and pending operations. If asked to create an owner, stop and check the mount. Never clear browser storage with unsynced edits. For rollback, stop writes, preserve new entries separately and restore the old image, matching archive and settings together.
+
+Sync all devices before upgrading. After the upgrade, verify pending attachments on each device. Files that have not yet left the browser are outside server backups. Let the existing notification timer run normally. Its last-check time advances even for an empty queue. Do not schedule a second timer. Review existing zero mileage manually. Recorded zeros are preserved.
+
 ## Release 1.23.0
 
 For Linux, macOS and Windows, synchronize all devices and follow the backup steps below before setting `TARGET_TAG=v1.23.0`. Keep the old image, private configuration, a verified full archive and the same data directory. Schema 007, API payloads and offline queues are unchanged. Existing installations **do not need a setup code**. Preserve the current UID/GID, browser origin and port mappings. The [browser setup guide](container-image.md) explains custom installations.

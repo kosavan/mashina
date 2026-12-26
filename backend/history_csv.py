@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.ownership import CSV_COLUMNS
+from backend.fuelio_csv import fuelio_table
 
 MAX_CSV = 2 * 1024 * 1024
 HEADER_NAMES = {
@@ -35,6 +36,10 @@ KIND_NAMES = {
     "заправка": "fuel",
     "топливо": "fuel",
     "fuel fill up": "fuel",
+    "refueling": "fuel",
+    "refuel": "fuel",
+    "fuelup": "fuel",
+    "repair": "maintenance",
     "fill up": "fuel",
     "расход": "expense",
     "трата": "expense",
@@ -55,6 +60,7 @@ DateFormat = Literal["iso", "dmy", "mdy"]
 class HistoryMapping(BaseModel):
     model_config = ConfigDict(extra="forbid")
     lubelogger: Literal["km_l", "mi_l", "mi_us", "mi_uk", "km_us"] | None = None
+    fuelio: Literal["km_l", "mi_l", "mi_us", "mi_uk", "km_us", "km_uk"] | None = None
     columns: dict[str, Header] = Field(max_length=len(CSV_COLUMNS))
     default_kind: Kind | None = None
     date_format: DateFormat = "iso"
@@ -65,7 +71,7 @@ def _header_name(value: str) -> str:
     return re.sub(r"[\W_]+", " ", value.casefold().replace("ё", "е")).strip()
 
 
-def read_history_csv(blob: bytes) -> tuple[list[str], list[list[str]]]:
+def _history_table(blob: bytes) -> tuple[list[str], list[list[str]], dict]:
     if len(blob) > MAX_CSV:
         raise ValueError("CSV превышает 2 МБ")
     try:
@@ -74,6 +80,9 @@ def read_history_csv(blob: bytes) -> tuple[list[str], list[list[str]]]:
         raise ValueError("Сохраните CSV в UTF-8") from None
     if not content or "\x00" in content:
         raise ValueError("Некорректная структура CSV")
+    fuelio = fuelio_table(content)
+    if fuelio:
+        return fuelio
     choices = []
     for delimiter in (",", ";", "\t"):
         reader = csv.reader(io.StringIO(content, newline=""), delimiter=delimiter, strict=True)
@@ -101,11 +110,16 @@ def read_history_csv(blob: bytes) -> tuple[list[str], list[list[str]]]:
             rows.append(row)
     except csv.Error:
         raise ValueError("Некорректная структура CSV") from None
+    return headers, rows, {}
+
+
+def read_history_csv(blob: bytes) -> tuple[list[str], list[list[str]]]:
+    headers, rows, _ = _history_table(blob)
     return headers, rows
 
 
 def inspect_history_csv(blob: bytes) -> dict:
-    headers, rows = read_history_csv(blob)
+    headers, rows, defaults = _history_table(blob)
     normalized = {header: _header_name(header) for header in headers}
     columns = {}
     for field, aliases in HEADER_NAMES.items():
@@ -124,12 +138,19 @@ def inspect_history_csv(blob: bytes) -> dict:
         "columns": columns,
         "default_kind": "fuel" if "kind" not in columns and "liters" in columns else None,
         "date_format": "dmy" if dates and all(DMY.fullmatch(value) for value in dates) else "iso",
+        **defaults,
     }
 
 
 def mapped_sources(blob: bytes, mapping: HistoryMapping) -> Iterator[dict[str, str]]:
-    headers, rows = read_history_csv(blob)
+    headers, rows, defaults = _history_table(blob)
     columns = mapping.columns
+    if bool(mapping.fuelio) != bool(defaults.get("fuelio")) or (
+        mapping.fuelio and (
+            mapping.lubelogger or columns != {key: key for key in headers} or mapping.default_kind
+        )
+    ):
+        raise ValueError("Проверьте сопоставление колонок CSV")
     selected = list(columns.values())
     if (
         set(columns) - CSV_COLUMNS
@@ -158,7 +179,9 @@ def mapped_sources(blob: bytes, mapping: HistoryMapping) -> Iterator[dict[str, s
                 source["description"] = "\n".join(
                     filter(None, [source.get("description"), row[headers.index("Notes")].strip()])
                 )
-            distance, volume = mapping.lubelogger.split("_")
+        units = mapping.lubelogger or mapping.fuelio
+        if units:
+            distance, volume = units.split("_")
             try:
                 if distance == "mi" and source.get("odometer"):
                     miles = decimal(source["odometer"])

@@ -432,7 +432,7 @@ async function synchronizeOnce(
   try {
     const run = async () => {
       // Refresh authorization before projecting or sending previously queued drafts.
-      const fresh = await loadState(session, true);
+      const fresh = await loadState(session);
       const pending = await queueFor(session.id);
       onChange(fresh, pending);
       const blocked = new Set<string>();

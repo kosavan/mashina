@@ -4,9 +4,11 @@ import base64
 from contextlib import contextmanager
 import hashlib
 import json
+import logging
 import os
 import re
 import secrets
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -22,6 +24,34 @@ from backend.output_locale import translate, user_locale
 
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
+
+
+def record_dispatch(store, timestamp):
+    """Local job heartbeat. Never persist recipients, counts or provider results."""
+    try:
+        with tempfile.NamedTemporaryFile(dir=store.path, delete=False) as output:
+            path = Path(output.name)
+        try:
+            os.utime(path, (timestamp, timestamp))
+            os.replace(path, store.path / ".notification-dispatch-success")
+        finally:
+            path.unlink(missing_ok=True)
+    except OSError:
+        # A diagnostic write must never cause a successful send to be retried.
+        logging.getLogger(__name__).warning("Could not save notification dispatcher timestamp")
+
+
+def last_dispatch(store):
+    path = store.path / ".notification-dispatch-success"
+    try:
+        if path.is_file() and not path.is_symlink():
+            timestamp = path.stat().st_mtime
+            before_restore = store.path / "pre-restore.zip"
+            if not before_restore.exists() or timestamp > before_restore.stat().st_mtime:
+                return int(timestamp)
+    except OSError:
+        pass
+    return None
 
 
 @contextmanager
@@ -130,6 +160,7 @@ def install_notifications(app, session, throttle):
                 "push_configured": bool(identity[0]),
                 "public_key": identity[0],
                 "paused_after_restore": bool(identity[1]),
+                "last_dispatch_at": None if identity[1] else last_dispatch(store),
                 "enabled": bool(pref and pref[0]),
                 "telegram_configured": bool(token),
                 "bot_username": bot,

@@ -45,6 +45,7 @@ from backend.scheduled_backup import ScheduledBackups, install_scheduled_backups
 from backend.vin_lookup import install_vin_lookup
 from backend.demo import seed
 from backend.ownership import ownership_report, csv_rows, import_row, reviewed_rows
+from backend.history_batch import install_history_undo
 from backend.history_csv import MAX_CSV, HistoryMapping, inspect_history_csv, mapped_sources
 from backend.access import vehicle_access, upload_access, attachment_access
 from backend.accounts import install_accounts, require_admin
@@ -201,7 +202,10 @@ def create_app(data_path=None, bootstrap_token=None):
     @app.exception_handler(RequestValidationError)
     async def validation_failed(request, exc):
         # FastAPI's default validation response includes the submitted values.
-        if request.url.path in (PREFIX + "/setup", PREFIX + "/login"):
+        if request.url.path in (
+            PREFIX + "/setup", PREFIX + "/login", PREFIX + "/invitations/join",
+            PREFIX + "/invitations/accept",
+        ):
             return JSONResponse({"detail": "Проверьте введённые данные."}, status_code=422)
         return await request_validation_exception_handler(request, exc)
 
@@ -538,6 +542,7 @@ def create_app(data_path=None, bootstrap_token=None):
         return {"rows": rows}
 
     class ImportCommit(BaseModel):
+        batch_id: uuid.UUID | None = None
         vehicle_id: uuid.UUID
         rows: list[dict] = Field(min_length=1, max_length=1000)
         confirm_odometer: bool = False
@@ -574,6 +579,8 @@ def create_app(data_path=None, bootstrap_token=None):
                             json.loads(receipt)["record"] if receipt else {**data, "can_edit": True}
                         )
                         continue
+                if body.batch_id:
+                    row["data"]["csv_batch_id"] = str(body.batch_id)
                 row["data"]["odometer_confirmed"] = row["data"].get("odometer") is not None
                 payload = {
                     "operation_id": row["operation_id"],
@@ -910,6 +917,7 @@ def create_app(data_path=None, bootstrap_token=None):
     install_renewal_calendar(app, session)
     install_bank(app, session, throttle)
     install_import_profiles(app, session)
+    install_history_undo(app, session)
     install_receipt_inbox(app, session)
     install_machine(app, session)
 

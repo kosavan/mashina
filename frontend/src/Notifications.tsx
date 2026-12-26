@@ -18,6 +18,7 @@ import { Sheet } from "./components/ui/dialog";
 interface NotificationStatus {
   enabled: boolean;
   paused_after_restore: boolean;
+  last_dispatch_at?: number | null;
   push_configured: boolean;
   public_key: string;
   telegram_configured: boolean;
@@ -169,6 +170,20 @@ export default function Notifications() {
                       )}
                     </div>
                   )}
+                  {!data.paused_after_restore &&
+                    data.last_dispatch_at !== undefined && (
+                      <p className="info-box" role="status">
+                        {data.last_dispatch_at
+                          ? tr("Отправитель проверил очередь · {0}", [
+                              new Date(
+                                data.last_dispatch_at * 1000,
+                              ).toLocaleString(intlLocale()),
+                            ])
+                          : tr(
+                              "Запуск отправителя пока не зарегистрирован. Проверьте расписание на сервере.",
+                            )}
+                      </p>
+                    )}
                   <div className="section-heading">
                     <h3>{tr("Ваши каналы")}</h3>
                     <Button

@@ -6,7 +6,7 @@ import time
 
 from backend.domain import reminder_status
 from backend.output_locale import user_locale
-from backend.notifications import digest, telegram_config
+from backend.notifications import digest, record_dispatch, telegram_config
 from backend.renewal_schedule import latest_renewal, project_renewal
 from backend.notification_transport import (
     ProviderResult,
@@ -105,6 +105,7 @@ def provider_transport(channel, destination, identity):
 
 
 def dispatch(store, *, send=False, now=None, transport=provider_transport):
+    simulated_now = now
     now = int(now if now is not None else time.time())
     targets = due_targets(store, now)
     counts = {
@@ -228,6 +229,8 @@ def dispatch(store, *, send=False, now=None, transport=provider_transport):
                 c.exec_driver_sql(
                     "UPDATE push_subscriptions SET active=0 WHERE id=?", (destination_id,)
                 )
+    if not store.query("SELECT paused FROM notification_identity WHERE id=1")[0]["paused"]:
+        record_dispatch(store, now if simulated_now is not None else time.time())
     return counts
 
 

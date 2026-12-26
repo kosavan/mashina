@@ -9,6 +9,7 @@ export type HistoryMapping = {
   columns: Record<string, string>;
   default_kind: string | null;
   date_format: "iso" | "dmy" | "mdy";
+  fuelio?: "km_l" | "mi_l" | "mi_us" | "mi_uk" | "km_us" | "km_uk" | null;
   lubelogger?: "km_l" | "mi_l" | "mi_us" | "mi_uk" | "km_us" | null;
   default_currency: string;
 };

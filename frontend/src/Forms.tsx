@@ -1,3 +1,6 @@
+import { requestOwnershipTab } from "./ownershipDestination";
+import { number, volumeShort } from "./utils";
+import { applyVisitFields, VisitPicker } from "./VisitPicker";
 import { VehicleIdentityFields } from "./VehicleIdentityFields";
 import {
   CURRENCIES,
@@ -101,6 +104,11 @@ export function RecordForm({
   type,
   record,
   onClose,
+  continueWith,
+  chooseCar,
+  charge,
+  oilChange,
+  createdVehicleId,
   expenseDraft,
   serviceVisitDraft,
   renewalType,
@@ -110,7 +118,11 @@ export function RecordForm({
   record?: RecordBase;
   onClose: () => void;
 } & RecordFormOptions) {
-  const { state, selected, save, upload, notify, refresh } = useApp();
+  const { state, selected, save, upload, notify, open, setSelected, setPage } =
+    useApp();
+  const isCharge =
+    type === "expense" && (charge || Boolean(record?.charge_kwh));
+  const submitting = useRef(false);
   const renewal =
     type === "expense"
       ? (record?.renewal as RenewalData | undefined)
@@ -126,11 +138,14 @@ export function RecordForm({
   );
   const [vehicleId, setVehicleId] = useState(
     record?.vehicle_id ||
+      createdVehicleId ||
       expenseDraft?.vehicleId ||
       serviceVisitDraft?.vehicleId ||
-      allowedVehicles.find((v) => v.id === selected)?.id ||
-      allowedVehicles[0]?.id ||
-      "",
+      (chooseCar
+        ? ""
+        : allowedVehicles.find((v) => v.id === selected)?.id ||
+          allowedVehicles[0]?.id ||
+          ""),
   );
   const vehicle = state.vehicles.find((v) => v.id === vehicleId);
   const [busy, setBusy] = useState(false);
@@ -150,22 +165,25 @@ export function RecordForm({
     amount: String(record?.amount ?? ""),
   });
   const form = useRef<HTMLFormElement>(null);
-  const title = renewalKind
-    ? tr(renewalLabels[renewalKind])
-    : type === "vehicle"
-      ? record
-        ? tr("Профиль автомобиля")
-        : tr("Новый автомобиль")
-      : type === "document"
-        ? tr("Добавить документ")
-        : type === "reminder"
-          ? record
-            ? tr("Настроить напоминание")
-            : tr("Новое напоминание")
-          : type === "category"
-            ? tr("Новая категория")
-            : `${record ? tr("Редактировать · ") : ""}${kindNames[type]}`;
+  const title = isCharge
+    ? tr("Зарядка")
+    : renewalKind
+      ? tr(renewalLabels[renewalKind])
+      : type === "vehicle"
+        ? record
+          ? tr("Профиль автомобиля")
+          : tr("Новый автомобиль")
+        : type === "document"
+          ? tr("Добавить документ")
+          : type === "reminder"
+            ? record
+              ? tr("Настроить напоминание")
+              : tr("Новое напоминание")
+            : type === "category"
+              ? tr("Новая категория")
+              : `${record ? tr("Редактировать · ") : ""}${kindNames[type]}`;
   function close() {
+    if (submitting.current) return;
     if (
       dirty &&
       !confirm(tr("Закрыть форму и потерять несохранённые изменения?"))
@@ -190,6 +208,9 @@ export function RecordForm({
   }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    let accepted: RecordBase | undefined;
     setBusy(true);
     setError("");
     try {
@@ -197,6 +218,17 @@ export function RecordForm({
       const fields = new FormData(e.currentTarget);
       const data: Record<string, any> = Object.fromEntries(fields);
       delete data.file;
+      if (type === "vehicle") {
+        data.purchase_odometer_known = data.purchase_odometer !== "";
+        if (!data.purchase_odometer_known) data.purchase_odometer = 0;
+        if (!record && !saved && data.initial_odometer) {
+          data.initial_reading = {
+            odometer: data.initial_odometer,
+            occurred_at: today(),
+          };
+        }
+        delete data.initial_odometer;
+      }
       for (const key of ["full", "gap", "odometer_confirmed", "enabled"])
         if (form.current?.elements.namedItem(key))
           data[key] = (
@@ -222,19 +254,7 @@ export function RecordForm({
           data.items = items;
           if (type === "maintenance") {
             data.maintenance_groups = fields.getAll("maintenance_groups");
-            const concernIds =
-              serviceVisitDraft?.concernIds ??
-              record?.service_visit?.concern_ids ??
-              [];
-            if (concernIds.length || data.service_visit_follow_up.trim()) {
-              data.service_visit = {
-                concern_ids: concernIds,
-                follow_up: data.service_visit_follow_up.trim(),
-              };
-            } else if (record?.service_visit) {
-              data.service_visit = null;
-            }
-            delete data.service_visit_follow_up;
+            applyVisitFields(data, record);
           }
           if (type === "expense" && renewalKind) {
             if (data.renewal_expires_on < data.occurred_at.slice(0, 10))
@@ -268,26 +288,33 @@ export function RecordForm({
               : type === "reminder"
                 ? "reminder"
                 : "event";
-        const reminderId = data.next_reminder;
-        delete data.next_reminder;
-        if (
-          reminderId &&
-          state.reminders.find((r) => r.id === reminderId)?.repeat_km &&
-          (data.odometer === "" || data.odometer == null)
-        )
-          throw new Error(
-            tr(
-              "Для повторения ТО по километрам укажите подтверждённый пробег при выполнении.",
-            ),
-          );
-        const result = await save(entity, data, saved || record);
+        const attachments =
+          entity === "event"
+            ? files.map((file) => ({
+                file,
+                document_type: renewalKind
+                  ? "Прочее"
+                  : type === "maintenance"
+                    ? "Заказ-наряд"
+                    : type === "fuel"
+                      ? "Чек"
+                      : "Фотография",
+              }))
+            : [];
+        const result = await save(
+          entity,
+          data,
+          saved || record,
+          undefined,
+          attachments,
+        );
         if (
           entity === "event" &&
           !record &&
           !saved &&
           !result.pending &&
           !files.length &&
-          !reminderId &&
+          !data.visit_links &&
           !renewalKind &&
           !serviceVisitDraft
         ) {
@@ -297,8 +324,9 @@ export function RecordForm({
             );
           };
         }
+        accepted = result;
         setSaved(result);
-        if (files.length) {
+        if (files.length && entity !== "event") {
           if (result.pending)
             throw new Error(
               tr(
@@ -308,15 +336,9 @@ export function RecordForm({
           for (const file of files) {
             const attachment = await upload(file, {
               vehicle_id: type === "vehicle" ? result.id : vehicleId,
-              event_id: entity === "event" ? result.id : "",
+              event_id: "",
               title: file.name,
-              document_type: renewalKind
-                ? "Прочее"
-                : type === "maintenance"
-                  ? "Заказ-наряд"
-                  : type === "fuel"
-                    ? "Чек"
-                    : "Фотография",
+              document_type: "Фотография",
             });
             if (type === "vehicle")
               await save(
@@ -326,34 +348,75 @@ export function RecordForm({
               );
           }
         }
-        if (reminderId) {
-          const reminder = state.reminders.find((r) => r.id === reminderId);
-          if (reminder)
-            await save(
-              "reminder",
-              {
-                completion_date: data.occurred_at,
-                completion_odometer:
-                  data.odometer === "" ? undefined : data.odometer,
-              },
-              reminder,
-              "complete",
-            );
-        }
       }
       setDirty(false);
-      notify(
-        record
-          ? tr("Изменения сохранены")
-          : tr("Готово. История стала полнее."),
-        undo,
-        Boolean(undo),
-      );
-      await refresh().catch(() => {});
+      const summary =
+        accepted &&
+        !record &&
+        type !== "vehicle" &&
+        type !== "category" &&
+        type !== "reminder"
+          ? [
+              vehicle?.name,
+              type === "fuel"
+                ? number(Number(accepted.liters), 3) + " " + volumeShort(vUnit)
+                : isCharge
+                  ? tr("Зарядка")
+                  : kindNames[type],
+              accepted.amount_minor != null &&
+              ["expense", "fuel", "maintenance"].includes(type)
+                ? money(accepted.amount_minor, accepted.currency)
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : "";
+      if (!(type === "vehicle" && continueWith && !accepted?.pending))
+        notify(
+          accepted?.pending
+            ? [summary, tr("Сохранено на устройстве · ожидает синхронизации")]
+                .filter(Boolean)
+                .join(" · ")
+            : record
+              ? tr("Изменения сохранены")
+              : summary || tr("Готово. История стала полнее."),
+          undo,
+          Boolean(undo),
+        );
       onClose();
+      if (
+        oilChange &&
+        type === "maintenance" &&
+        accepted &&
+        vehicle?.can_edit !== false &&
+        !record
+      ) {
+        setSelected(vehicleId);
+        open("reminder", undefined, {
+          chooseCar: false,
+          reminderDraft: {
+            title: accepted.description || tr("Замена моторного масла"),
+            due_date: "",
+          },
+        });
+      }
+      if (type === "vehicle" && !record && accepted) {
+        if (continueWith || !state.vehicles.length) setSelected(accepted.id);
+        if (continueWith === "import") {
+          requestOwnershipTab("import");
+          setPage("maintenance");
+        } else if (continueWith)
+          open(continueWith, undefined, {
+            charge,
+            oilChange,
+            createdVehicleId: accepted.id,
+            chooseCar: false,
+          });
+      }
     } catch (error) {
       setError((error as Error).message);
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -443,8 +506,16 @@ export function RecordForm({
     <Sheet open onClose={close} title={tr(title)} wide={type === "vehicle"}>
       <form
         ref={form}
+        data-record-form=""
+        data-vehicle-id={vehicleId}
+        data-dirty={dirty}
+        aria-busy={busy}
         className={
-          type === "fuel" ? "record-form record-form--fuel" : "record-form"
+          type === "fuel"
+            ? "record-form record-form--fuel"
+            : type === "vehicle"
+              ? "record-form vehicle-create"
+              : "record-form"
         }
         onSubmit={submit}
         onChange={(e) => {
@@ -467,13 +538,20 @@ export function RecordForm({
             {tr("Автомобиль")}
             <select
               value={vehicleId}
-              disabled={!!serviceVisitDraft || !!reminderRenewalType}
+              disabled={
+                !!record || !!serviceVisitDraft || !!reminderRenewalType
+              }
               onChange={(e) => {
                 setCurrencyInput(undefined);
                 setVehicleId(e.target.value);
               }}
               required
             >
+              {chooseCar && (
+                <option value="" disabled>
+                  {tr("Выберите автомобиль")}
+                </option>
+              )}
               {allowedVehicles.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
@@ -499,130 +577,181 @@ export function RecordForm({
               required
               placeholder={tr("Например, Volvo XC60")}
             />
-            <VehicleIdentityFields
-              record={record}
-              vehicles={state.vehicles}
-              onDirty={() => setDirty(true)}
-            />
+            {continueWith === "import" && (
+              <p className="field-help">
+                {tr("После сохранения выберите CSV для этого автомобиля.")}
+              </p>
+            )}
             <div className="field-grid">
+              {!record && (
+                <Field
+                  label={
+                    tr("Пробег сейчас") +
+                    " · " +
+                    (dUnit === "mi" ? tr(" ми") : tr(" км"))
+                  }
+                  name="initial_odometer"
+                  type="number"
+                  step="1"
+                />
+              )}
               <Field
-                label={tr("Год выпуска")}
-                name="year"
+                label={
+                  dUnit === "mi"
+                    ? tr("Пробег при покупке, ми")
+                    : tr("Пробег при покупке, км")
+                }
+                name="purchase_odometer"
                 type="number"
-                value={record?.year}
-              />
-              <Field
-                label={tr("Госномер")}
-                name="plate"
-                value={record?.plate}
-                placeholder={tr("А777АА 777")}
-              />
-            </div>
-            <Field
-              label={
-                dUnit === "mi"
-                  ? tr("Пробег при покупке, ми")
-                  : tr("Пробег при покупке, км")
-              }
-              name="purchase_odometer"
-              type="number"
-              step="1"
-              value={record?.purchase_odometer || 0}
-              required
-            />
-            <div className="field-grid">
-              <Field
-                label={tr("Дата покупки")}
-                name="purchase_date"
-                type="date"
-                value={record?.purchase_date}
-              />
-              <Field
-                label={purchasePriceLabel}
-                name="purchase_amount"
-                type="number"
-                step="0.01"
+                step="1"
                 value={
-                  record?.purchase_minor ? record.purchase_minor / 100 : ""
+                  record?.purchase_odometer_known === false
+                    ? ""
+                    : (record?.purchase_odometer ?? "")
                 }
               />
             </div>
-            <label className="upload-zone">
-              <Upload size={24} />
-              <strong>
-                {files.length
-                  ? files[0].name
-                  : tr("Фотография вашего автомобиля")}
-              </strong>
-              <span>{tr("JPEG, PNG, WebP · до 20 МБ")}</span>
-              <small>
-                {tr("Обложка будет видна всем участникам этого автомобиля.")}
-              </small>
-              <input
-                name="file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={chooseFiles}
-              />
-            </label>
-            <details open={!!record}>
+            <p className="field-help">
+              {tr(
+                "Не знаете пробег при покупке? Оставьте поле пустым. Ноль означает новую машину.",
+              )}
+            </p>
+            <details
+              className="vehicle-extra"
+              open={!!record || !!state.vehicles.length}
+            >
               <summary>
-                {tr("Характеристики и владение")}
+                {tr("Подробнее")}
                 <ChevronDown size={16} />
               </summary>
-              <div className="field-grid">
-                <Field
-                  label={tr("Поколение")}
-                  name="generation"
-                  value={record?.generation}
+              <div className="form-stack">
+                <VehicleIdentityFields
+                  record={record}
+                  vehicles={state.vehicles}
+                  onDirty={() => setDirty(true)}
                 />
-                <Field
-                  label={tr("Комплектация")}
-                  name="trim"
-                  value={record?.trim}
-                />
-                <Field label="VIN" name="vin" value={record?.vin} />
-                <Field
-                  label={tr("Коробка передач")}
-                  name="transmission"
-                  value={record?.transmission}
-                />
-                <Field
-                  label={tr("Привод")}
-                  name="drive"
-                  value={record?.drive}
-                />
-                <Field label={tr("Топливо")} name="fuel" value={record?.fuel} />
-                <Field
-                  label={tr("Валюта")}
-                  name="currency"
-                  value={record?.currency || defaultCurrency(state)}
-                  list="currency-options"
-                />
+                <div className="field-grid">
+                  <Field
+                    label={tr("Год выпуска")}
+                    name="year"
+                    type="number"
+                    value={record?.year}
+                  />
+                  <Field
+                    label={tr("Госномер")}
+                    name="plate"
+                    value={record?.plate}
+                    placeholder={tr("А777АА 777")}
+                  />
+                </div>
+                <div className="field-grid">
+                  <Field
+                    label={tr("Дата покупки")}
+                    name="purchase_date"
+                    type="date"
+                    value={record?.purchase_date}
+                  />
+                  <Field
+                    label={purchasePriceLabel}
+                    name="purchase_amount"
+                    type="number"
+                    step="0.01"
+                    value={
+                      record?.purchase_minor ? record.purchase_minor / 100 : ""
+                    }
+                  />
+                </div>
+                <label className="upload-zone">
+                  <Upload size={24} />
+                  <strong>
+                    {files.length
+                      ? files[0].name
+                      : tr("Фотография вашего автомобиля")}
+                  </strong>
+                  <span>{tr("JPEG, PNG, WebP · до 20 МБ")}</span>
+                  <small>
+                    {tr(
+                      "Обложка будет видна всем участникам этого автомобиля.",
+                    )}
+                  </small>
+                  <input
+                    name="file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={chooseFiles}
+                  />
+                </label>
+                <details open={!!record}>
+                  <summary>
+                    {tr("Характеристики и владение")}
+                    <ChevronDown size={16} />
+                  </summary>
+                  <div className="field-grid">
+                    <Field
+                      label={tr("Поколение")}
+                      name="generation"
+                      value={record?.generation}
+                    />
+                    <Field
+                      label={tr("Комплектация")}
+                      name="trim"
+                      value={record?.trim}
+                    />
+                    <Field label="VIN" name="vin" value={record?.vin} />
+                    <Field
+                      label={tr("Коробка передач")}
+                      name="transmission"
+                      value={record?.transmission}
+                    />
+                    <Field
+                      label={tr("Привод")}
+                      name="drive"
+                      value={record?.drive}
+                    />
+                    <Field
+                      label={tr("Топливо")}
+                      name="fuel"
+                      value={record?.fuel}
+                    />
+                    <Field
+                      label={tr("Валюта")}
+                      name="currency"
+                      value={record?.currency || defaultCurrency(state)}
+                      list="currency-options"
+                    />
+                  </div>
+                  <Field label={tr("Статус")} name="status">
+                    <select
+                      name="status"
+                      defaultValue={record?.status || "active"}
+                    >
+                      <option value="active">{tr("В гараже")}</option>
+                      <option value="archived">{tr("В архиве")}</option>
+                      <option value="sold">{tr("Продан")}</option>
+                    </select>
+                  </Field>
+                  <div className="field-grid">
+                    <Field
+                      label={tr("Дата продажи")}
+                      name="sale_date"
+                      type="date"
+                      value={record?.sale_date}
+                    />
+                    <Field
+                      label={tr("Цена продажи")}
+                      name="sale_amount"
+                      type="number"
+                      step="0.01"
+                      value={record?.sale_minor ? record.sale_minor / 100 : ""}
+                    />
+                  </div>
+                  <Field
+                    label={tr("Заметки")}
+                    name="notes"
+                    value={record?.notes}
+                  />
+                </details>
               </div>
-              <Field label={tr("Статус")} name="status">
-                <select name="status" defaultValue={record?.status || "active"}>
-                  <option value="active">{tr("В гараже")}</option>
-                  <option value="archived">{tr("В архиве")}</option>
-                  <option value="sold">{tr("Продан")}</option>
-                </select>
-              </Field>
-              <div className="field-grid">
-                <Field
-                  label={tr("Дата продажи")}
-                  name="sale_date"
-                  type="date"
-                  value={record?.sale_date}
-                />
-                <Field
-                  label={tr("Цена продажи")}
-                  name="sale_amount"
-                  type="number"
-                  step="0.01"
-                  value={record?.sale_minor ? record.sale_minor / 100 : ""}
-                />
-              </div>
-              <Field label={tr("Заметки")} name="notes" value={record?.notes} />
             </details>
           </>
         ) : type === "category" ? (
@@ -785,6 +914,11 @@ export function RecordForm({
                 </div>
               </>
             )}
+            <Field
+              name="assignee"
+              label={tr("Ответственный")}
+              value={record?.assignee}
+            />
             <label className="check-field">
               <input
                 type="checkbox"
@@ -847,6 +981,81 @@ export function RecordForm({
                 }}
               />
             )}
+            <div className="field-grid">
+              <Field
+                label={
+                  renewalKind
+                    ? "Дата оплаты"
+                    : type === "fuel"
+                      ? "Дата"
+                      : "Дата и время"
+                }
+                name="occurred_at"
+                type={type === "fuel" ? "date" : "datetime-local"}
+                value={
+                  type === "fuel"
+                    ? record?.occurred_at?.slice(0, 10) || today(openedAt)
+                    : renewalKind && record?.occurred_at?.length === 10
+                      ? record.occurred_at + "T12:00"
+                      : record?.occurred_at?.slice(0, 16) || today() + "T12:00"
+                }
+                required
+              />
+              {renewalKind ? (
+                <Field
+                  label="Действует до"
+                  name="renewal_expires_on"
+                  type="date"
+                  value={renewal?.expires_on}
+                  required
+                />
+              ) : (
+                <Field
+                  key={vehicleId}
+                  label={dUnit === "mi" ? tr("Пробег, ми") : tr("Пробег, км")}
+                  name="odometer"
+                  type="number"
+                  step="1"
+                  value={
+                    (type !== "fuel" || record?.vehicle_id === vehicleId
+                      ? record?.odometer
+                      : undefined) ??
+                    (vehicle?.purchase_odometer_known === false &&
+                    !vehicle.current_odometer
+                      ? undefined
+                      : vehicle?.current_odometer) ??
+                    ""
+                  }
+                  required={type === "fuel" || type === "odometer"}
+                />
+              )}
+            </div>
+            {type === "fuel" && (
+              <div className="quick-flags">
+                {" "}
+                <label className="check-field">
+                  <input
+                    name="full"
+                    type="checkbox"
+                    defaultChecked={record?.full ?? false}
+                  />
+                  {tr("Полный бак")}
+                </label>
+                <label className="check-field">
+                  <input
+                    name="gap"
+                    type="checkbox"
+                    defaultChecked={record?.gap ?? false}
+                  />
+                  {tr("Перед этой записью была пропущенная заправка")}
+                </label>
+                <p className="field-help">
+                  {tr(
+                    "Пропуск прерывает расчёт расхода до следующего полного бака.",
+                  )}
+                </p>
+              </div>
+            )}
             {lastFuel &&
               lastFuel.price > 0 &&
               lastFuel?.currency === activeCurrency &&
@@ -880,52 +1089,23 @@ export function RecordForm({
             {["fuel", "expense", "maintenance", "odometer"].includes(type) && (
               <OcrReview kind={type} vehicleId={vehicleId} onApply={applyOcr} />
             )}
-            <div className="field-grid">
-              <Field
-                label={
-                  renewalKind
-                    ? "Дата оплаты"
-                    : type === "fuel"
-                      ? "Дата"
-                      : "Дата и время"
-                }
-                name="occurred_at"
-                type={type === "fuel" ? "date" : "datetime-local"}
-                value={
-                  type === "fuel"
-                    ? record?.occurred_at?.slice(0, 10) || today(openedAt)
-                    : renewalKind && record?.occurred_at?.length === 10
-                      ? record.occurred_at + "T12:00"
-                      : record?.occurred_at?.slice(0, 16) || today() + "T12:00"
-                }
-                required
-              />
-              {renewalKind ? (
+            {isCharge && (
+              <div className="field-grid">
                 <Field
-                  label="Действует до"
-                  name="renewal_expires_on"
-                  type="date"
-                  value={renewal?.expires_on}
-                  required
-                />
-              ) : (
-                <Field
-                  key={type === "fuel" ? vehicleId : undefined}
-                  label={dUnit === "mi" ? tr("Пробег, ми") : tr("Пробег, км")}
-                  name="odometer"
+                  name="charge_kwh"
                   type="number"
-                  step="1"
-                  value={
-                    (type !== "fuel" || record?.vehicle_id === vehicleId
-                      ? record?.odometer
-                      : undefined) ??
-                    vehicle?.current_odometer ??
-                    ""
-                  }
-                  required={type === "fuel" || type === "odometer"}
+                  step="0.001"
+                  required
+                  label={tr("Энергия, кВт·ч")}
+                  value={record?.charge_kwh}
                 />
-              )}
-            </div>
+                <Field
+                  name="station"
+                  label={tr("Станция зарядки")}
+                  value={record?.station}
+                />
+              </div>
+            )}
             {renewalKind === "registration" && (
               <Field label="Техосмотр" name="renewal_inspection">
                 <select
@@ -986,27 +1166,6 @@ export function RecordForm({
                   events={state.events}
                   onDirty={() => setDirty(true)}
                 />
-                <label className="check-field">
-                  <input
-                    name="full"
-                    type="checkbox"
-                    defaultChecked={record?.full ?? false}
-                  />
-                  {tr("Полный бак")}
-                </label>
-                <label className="check-field">
-                  <input
-                    name="gap"
-                    type="checkbox"
-                    defaultChecked={record?.gap ?? false}
-                  />
-                  {tr("Перед этой записью была пропущенная заправка")}
-                </label>
-                <p className="field-help">
-                  {tr(
-                    "Пропуск прерывает расчёт расхода до следующего полного бака.",
-                  )}
-                </p>
               </>
             ) : type === "expense" || type === "maintenance" ? (
               <>
@@ -1047,13 +1206,15 @@ export function RecordForm({
                       defaultValue={
                         record?.category ||
                         expenseDraft?.category ||
-                        (renewalKind === "insurance"
-                          ? "Страхование"
-                          : renewalKind === "registration"
-                            ? "Налоги"
-                            : type === "maintenance"
-                              ? "Плановое ТО"
-                              : "Прочее")
+                        (isCharge
+                          ? "Топливо"
+                          : renewalKind === "insurance"
+                            ? "Страхование"
+                            : renewalKind === "registration"
+                              ? "Налоги"
+                              : type === "maintenance"
+                                ? "Плановое ТО"
+                                : "Прочее")
                       }
                     >
                       {allCategories.map((c) => (
@@ -1069,7 +1230,16 @@ export function RecordForm({
             <Field
               label={type === "note" ? tr("Ваша заметка") : tr("Описание")}
               name="description"
-              value={record?.description ?? expenseDraft?.description}
+              value={
+                record?.description ??
+                expenseDraft?.description ??
+                (oilChange ? tr("Замена моторного масла") : undefined) ??
+                (serviceVisitDraft?.reminderId
+                  ? state.reminders.find(
+                      (r) => r.id === serviceVisitDraft.reminderId,
+                    )?.title
+                  : undefined)
+              }
               required={type === "note"}
               placeholder={
                 type === "maintenance"
@@ -1079,6 +1249,14 @@ export function RecordForm({
             />
             {type === "maintenance" && (
               <>
+                {vehicle && (
+                  <VisitPicker
+                    key={vehicle.id}
+                    vehicle={vehicle}
+                    record={record}
+                    draft={serviceVisitDraft}
+                  />
+                )}
                 {serviceVisitDraft?.concernIds.length ? (
                   <p className="field-help">
                     {tr(
@@ -1334,29 +1512,6 @@ export function RecordForm({
                   )}
                 </span>
               </label>
-              {type === "maintenance" && vehicle?.can_edit !== false && (
-                <Field
-                  label={tr("Выполнить и обновить напоминание")}
-                  name="next_reminder"
-                >
-                  <select name="next_reminder">
-                    <option value="">{tr("Не изменять")}</option>
-                    {state.reminders
-                      .filter(
-                        (r) =>
-                          r.vehicle_id === vehicleId &&
-                          !r.renewal_schedule &&
-                          r.enabled &&
-                          r.can_edit !== false,
-                      )
-                      .map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.title}
-                        </option>
-                      ))}
-                  </select>
-                </Field>
-              )}
             </details>
             <label className="file-attach">
               <Upload size={17} />

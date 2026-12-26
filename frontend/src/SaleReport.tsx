@@ -1,5 +1,5 @@
 import { tr } from "./i18n";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   FileDown,
   ShieldCheck,
@@ -21,7 +21,16 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [options, setOptions] = useState({
+  const [preview, setPreview] = useState("");
+  const [previewSize, setPreviewSize] = useState(0);
+  const focusPreview = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (preview) focusPreview.current?.focus();
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+  const privateOptions = {
     include_cover: false,
     include_costs: false,
     include_identifiers: false,
@@ -30,7 +39,8 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
     include_workshops: false,
     include_document_markers: false,
     include_report_comments: false,
-  });
+  };
+  const [options, setOptions] = useState(privateOptions);
   const vehicle = state.vehicles.find((v) => v.id === vehicleId);
   const disclosures = [
     [
@@ -106,14 +116,29 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
       <Sheet
         open={open}
         onClose={() => {
-          if (!busy) setOpen(false);
+          if (!busy) {
+            setOpen(false);
+            setPreview("");
+            setOptions(privateOptions);
+          }
         }}
         title={tr("История, которой можно поделиться")}
       >
         <form
           className="record-form report-form"
+          onChange={(e) => {
+            e.currentTarget.dataset.changed = "true";
+            setPreview("");
+          }}
           onSubmit={async (event) => {
             event.preventDefault();
+            if (busy) return;
+            const form = event.currentTarget;
+            delete form.dataset.changed;
+            const show =
+              (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
+                "value",
+              ) === "preview";
             setBusy(true);
             setError("");
             try {
@@ -169,6 +194,13 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
                 );
               const blob = await response.blob();
               const url = URL.createObjectURL(blob);
+              setPreviewSize(blob.size);
+              if (show) {
+                if (!form.isConnected || form.dataset.changed === "true")
+                  URL.revokeObjectURL(url);
+                else setPreview(url);
+                return;
+              }
               const link = document.createElement("a");
               link.href = url;
               link.download = "mashina-sale-report.pdf";
@@ -214,36 +246,59 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
               "Оставьте даты пустыми, чтобы включить всю историю. До 500 работ и 5 000 событий за период.",
             )}
           </small>
-          <h3>{tr("Что раскрыть получателю")}</h3>
-          <div className="report-options">
-            {disclosures.map(([key, label, explanation, Icon]) => (
-              <label className="report-option" key={key}>
-                <Icon size={20} />
-                <span>
-                  <strong>{tr(label)}</strong>
-                  <small>{explanation}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={options[key]}
-                  onChange={(e) =>
-                    setOptions({
-                      ...options,
-                      ...(e.target.checked &&
-                        key === "include_identifiers" && {
-                          include_vin_suffix: false,
-                        }),
-                      ...(e.target.checked &&
-                        key === "include_vin_suffix" && {
-                          include_identifiers: false,
-                        }),
-                      [key]: e.target.checked,
-                    })
-                  }
-                />
-              </label>
-            ))}
+          <div className="report-presets">
+            <Button
+              variant="outline"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setOptions(privateOptions);
+                setPreview("");
+              }}
+            >
+              {tr("Покупателю · скрыть личное")}
+            </Button>
           </div>
+          <details className="report-custom">
+            <summary>{tr("Настроить состав")}</summary>
+            <h3>{tr("Что раскрыть получателю")}</h3>
+            <div className="report-options">
+              {disclosures.map(([key, label, explanation, Icon]) => (
+                <label className="report-option" key={key}>
+                  <Icon size={20} />
+                  <span>
+                    <strong>{tr(label)}</strong>
+                    <small>{explanation}</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={options[key]}
+                    onChange={(e) =>
+                      setOptions({
+                        ...options,
+                        ...(e.target.checked &&
+                          key === "include_identifiers" && {
+                            include_vin_suffix: false,
+                          }),
+                        ...(e.target.checked &&
+                          key === "include_vin_suffix" && {
+                            include_identifiers: false,
+                          }),
+                        [key]: e.target.checked,
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </details>
+          <p aria-live="polite">
+            <b>{tr("В отчёте дополнительно")}</b> ·{" "}
+            {disclosures
+              .filter(([key]) => options[key])
+              .map(([, label]) => label)
+              .join(", ") || tr("Ничего не выбрано")}
+          </p>
           <div className="info-box">
             <ShieldCheck size={17} />
             <div>
@@ -262,10 +317,50 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
               {tr(error)}
             </div>
           )}
-          <Button disabled={busy}>
-            <FileDown size={17} />
-            {busy ? tr("Готовим ваш отчёт…") : tr("Скачать PDF")}
-          </Button>
+          {preview ? (
+            <div className="pdf-preview">
+              <strong>
+                {vehicle.name} · PDF · {Math.ceil(previewSize / 1024)}{" "}
+                {tr("КБ")}
+              </strong>
+              <a
+                href={preview}
+                target="_blank"
+                rel="noreferrer"
+                ref={focusPreview}
+              >
+                {tr("Открыть PDF отдельно")}
+              </a>
+              {navigator.pdfViewerEnabled !== false ? (
+                <iframe title={tr("Предпросмотр PDF")} src={preview} />
+              ) : (
+                <p className="muted">
+                  {tr(
+                    "Встроенный просмотр недоступен. Откройте файл в приложении для PDF и проверьте его перед отправкой.",
+                  )}
+                </p>
+              )}
+              <a href={preview} download="mashina-sale-report.pdf">
+                <FileDown size={17} />
+                {tr("Скачать PDF")}
+              </a>
+            </div>
+          ) : (
+            <>
+              <Button
+                type="submit"
+                variant="outline"
+                value="preview"
+                disabled={busy}
+              >
+                {tr("Предпросмотр PDF")}
+              </Button>
+              <Button disabled={busy}>
+                <FileDown size={17} />
+                {busy ? tr("Готовим ваш отчёт…") : tr("Скачать PDF")}
+              </Button>
+            </>
+          )}
         </form>
       </Sheet>
     </>

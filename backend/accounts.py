@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy.exc import IntegrityError
 
 from backend.access import vehicle_access
+from backend.driver_invitations import install_invitations, invitation_expiry
 from backend.storage import Denied, Conflict, uid, dumps
 from backend.domain import text
 from backend.machine_access import revoke_user
@@ -52,6 +53,8 @@ def install_accounts(app, session, hasher, login_response, throttle):
             "INSERT INTO audit(owner_id,entity_id,action,occurred_at,after_data) VALUES(?,?,?,?,?)",
             (actor, entity, action, datetime.now().isoformat(), dumps(after)),
         )
+
+    install_invitations(app, session, hasher, login_response, throttle, audit, require_admin)
 
     @app.get(prefix + "/users")
     def users(s=Depends(session)):
@@ -164,7 +167,14 @@ def install_accounts(app, session, hasher, login_response, throttle):
                     "SELECT id,username FROM users WHERE disabled=0 ORDER BY username"
                 ).mappings()
             ]
-            return {"original_owner": dict(original), "members": members, "candidates": candidates}
+            return {
+                "original_owner": dict(original),
+                "members": members,
+                "candidates": candidates,
+                "invitation_expires": invitation_expiry(c, car["id"])
+                if not s["demo"] and s.get("is_admin")
+                else None,
+            }
 
     def set_access(vehicle_id, user_id, role, s):
         with s["store"].transaction() as c:

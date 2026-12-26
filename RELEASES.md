@@ -1,3 +1,17 @@
+# MASHINA 1.24.0
+
+- Start a record in an empty garage, add the car and continue. Leave unknown purchase mileage blank. Record electricity in kWh and track fuel and charging costs together by currency.
+- Save attachments offline with their records. Retries keep operation IDs. A failed list refresh after a successful save no longer invites a duplicate payment.
+- Record one workshop bill against several tasks and schedules. Check past parts, prepare for service, assign a reminder and invite a driver with a single-use code.
+- Review Fuelio CSV data before importing, undo an unchanged batch and check the new spending breakdown and 90-day outlook.
+- Preview a sale PDF before downloading the same file. Check backup failures and the most recent notification dispatch run.
+
+Back up first and sync all devices. Keep the same data directory, origin, browser storage and account. Schema 007 and the Home Assistant component at 1.22.1 are unchanged. The iOS package requires signing.
+
+[Feature guide](docs/journeys.md) · [Update and rollback](docs/updating.md#release-1240) · [Что изменилось](docs/journeys.ru.md) · [Обновление и откат](docs/updating.ru.md#релиз-1240)
+
+---
+
 # MASHINA 1.23.0
 
 - Create the first owner in your browser. Set a private, random `MASHINA_BOOTSTRAP_TOKEN` in your container dashboard, then enter it once with your username and a separate password. An empty installation stays locked without a valid code. Existing accounts need no setup.

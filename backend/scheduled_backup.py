@@ -1,7 +1,7 @@
 """Opt-in daily backups stored under one operator-controlled root."""
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import logging
@@ -26,6 +26,28 @@ class BackupSchedule(BaseModel):
     directory: str = Field(default="daily", pattern=r"^[a-zA-Z0-9_-]{1,64}$")
     hour_utc: int = Field(default=3, ge=0, le=23)
     keep: int = Field(default=7, ge=1, le=90)
+
+
+class RetryBackup(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    failed_at: str = Field(min_length=1, max_length=64)
+
+
+def schedule_status(data, now=None):
+    """Derive the next UTC run without changing persisted operator settings."""
+    now = now or datetime.now(timezone.utc)
+    schedule = BackupSchedule.model_validate(data["schedule"])
+    upcoming = None
+    if schedule.enabled:
+        upcoming = now.replace(hour=schedule.hour_utc, minute=0, second=0, microsecond=0)
+        if data["last_run"] and data["last_run"]["date"] == now.date().isoformat():
+            upcoming += timedelta(days=1)
+    return {
+        **data,
+        "next_run_at": upcoming.isoformat() if upcoming else None,
+        "due": bool(upcoming and upcoming <= now),
+    }
 
 
 def verify_scheduled_archive(path):
@@ -98,16 +120,21 @@ class ScheduledBackups:
             self._write(data)
             return data
 
-    def tick(self, now=None):
+    def tick(self, now=None, *, retry_failed_at=None):
         now = now or datetime.now(timezone.utc)
         today = now.date().isoformat()
         with self.lock:
             data = self._read()
             schedule = BackupSchedule.model_validate(data["schedule"])
             last_run = data["last_run"]
-            if not schedule.enabled or now.hour < schedule.hour_utc:
+            if not schedule.enabled:
                 return
-            if last_run and last_run["date"] == today:
+            if retry_failed_at is not None:
+                # Only one request can consume this failed attempt, even if a
+                # retry also fails or its HTTP response never reaches the UI.
+                if not last_run or last_run["verified"] or last_run["finished_at"] != retry_failed_at:
+                    return
+            elif now.hour < schedule.hour_utc or (last_run and last_run["date"] == today):
                 return
             result = {"date": today, "finished_at": now.isoformat(), "verified": False}
             try:
@@ -138,6 +165,7 @@ class ScheduledBackups:
                         logging.getLogger(__name__).warning("Scheduled backup retention could not finish")
                         break
             except (OSError, ValueError, BadZipFile):
+                result["finished_at"] = datetime.now(timezone.utc).isoformat()
                 logging.getLogger(__name__).warning("Scheduled backup did not pass verification")
             data["last_run"] = result
             self._write(data)
@@ -162,9 +190,16 @@ def install_scheduled_backups(app, session, scheduled):
     @app.get("/api/v1/admin/backup-schedule")
     def backup_schedule(s=Depends(session)):
         admin(s)
-        return scheduled.read()
+        return schedule_status(scheduled.read())
 
     @app.put("/api/v1/admin/backup-schedule")
     def update_backup_schedule(body: BackupSchedule, s=Depends(session)):
         admin(s)
-        return scheduled.configure(body)
+        return schedule_status(scheduled.configure(body))
+
+    @app.post("/api/v1/admin/backup-schedule/retry")
+    def retry_backup(body: RetryBackup, s=Depends(session)):
+        with scheduled.lock:
+            admin(s)
+            scheduled.tick(retry_failed_at=body.failed_at)
+            return schedule_status(scheduled.read())

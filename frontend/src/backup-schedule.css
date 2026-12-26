@@ -110,6 +110,12 @@
   color: var(--danger);
 }
 
+.backup-status > .button {
+  margin-block-start: 10px;
+  min-block-size: 44px;
+  justify-self: start;
+}
+
 .backup-schedule-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

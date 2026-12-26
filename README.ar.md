@@ -26,12 +26,12 @@
 
 [على جهاز NAS، عيّن رمزًا لمرة واحدة في لوحة تحكم الحاوية ثم أنشئ حساب المالك الأول في المتصفح.](docs/container-image.md)
 
-[1.23.0](https://github.com/kosavan/mashina/releases/tag/v1.23.0) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.23.0/compose.registry.yml)
+[1.24.0](https://github.com/kosavan/mashina/releases/tag/v1.24.0) · [compose.registry.yml](https://github.com/kosavan/mashina/releases/download/v1.24.0/compose.registry.yml)
 
 نزّل ملف Compose في مجلد جديد وأنشئ فيه مجلدًا فرعيًا باسم `data`. احفظ السطر التالي في ملف `.env`.
 
 ```dotenv
-MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.23.0
+MASHINA_IMAGE=ghcr.io/kosavan/mashina:1.24.0
 ```
 
 نفّذ الأوامر في المجلد نفسه، ثم افتح http://localhost:8000 وسجّل الدخول. اضبط HTTPS للوصول عن بُعد.

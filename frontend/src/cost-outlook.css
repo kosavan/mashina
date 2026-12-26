@@ -1,0 +1,96 @@
+.cost-outlook {
+  margin-bottom: 14px;
+  padding: 2px 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cost-outlook details + details,
+.outlook-category {
+  border-top: 1px solid var(--rim);
+}
+.cost-outlook summary,
+.outlook-line,
+.outlook-category > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cost-outlook summary,
+.outlook-category > button {
+  cursor: pointer;
+  min-height: 50px;
+  padding-block: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  text-align: start;
+}
+.cost-outlook summary::-webkit-details-marker {
+  display: none;
+}
+.cost-outlook svg {
+  flex-shrink: 0;
+}
+.cost-outlook summary > svg:first-child,
+.cost-outlook summary strong {
+  color: var(--signal);
+}
+.cost-outlook details[open] > summary > svg:last-child,
+.outlook-category > button[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.cost-outlook summary span,
+.outlook-category > button > span,
+.outlook-line > :first-child {
+  flex: 1;
+}
+.cost-outlook summary strong,
+.outlook-line b,
+.outlook-category > button b {
+  max-width: 48%;
+}
+.outlook-content,
+.outlook-records,
+.outlook-totals {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.outlook-content {
+  padding-bottom: 14px;
+  font-size: 13px;
+}
+.outlook-content p {
+  margin: 0;
+}
+.outlook-totals {
+  background: var(--glass);
+  border-radius: 14px;
+  padding: 12px;
+}
+.outlook-line {
+  justify-content: space-between;
+  min-height: 26px;
+}
+.outlook-line small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.outlook-category > button {
+  width: 100%;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}
+.outlook-content > button {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
+.outlook-records {
+  padding-bottom: 10px;
+}

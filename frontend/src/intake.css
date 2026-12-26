@@ -180,10 +180,51 @@
 }
 
 .receipt-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.receipt-match,
+.receipt-match > div {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.receipt-review .field-help {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.queued-files.info-box {
+  margin: 12px 16px 0;
+  padding-block: 0;
+  color: var(--text);
+}
+
+.queued-files > summary {
+  min-block-size: 44px;
+  line-height: 1.45;
+  padding-block: 13px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.queued-files p {
+  color: var(--muted);
+}
+
+.queued-files p[role="alert"] {
+  color: var(--danger);
+}
+
+.queued-files .button {
+  min-block-size: 44px;
 }
 
 .receipt-photo {

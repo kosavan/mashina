@@ -1,3 +1,6 @@
+import { requestOwnershipTab } from "./ownershipDestination";
+import { ChargeHistory, urgency, observedDistance } from "./Journey";
+import "./journey.css";
 import { intlLocale } from "./i18n";
 import { categoryLabel, documentTypeLabel } from "./utils";
 import { LanguagePicker } from "./LanguagePicker";
@@ -215,9 +218,17 @@ type GarageStatistics = {
 };
 
 function GarageTools() {
-  const { state, layout, setSelected, setPage } = useApp();
-  const [panel, setPanel] = useState("");
-  const [text, setText] = useState("");
+  const {
+    state,
+    layout,
+    setSelected,
+    setPage,
+    setFocusTask,
+    searchReturn,
+    setSearchReturn,
+  } = useApp();
+  const [panel, setPanel] = useState(searchReturn ? "find" : "");
+  const [text, setText] = useState(searchReturn);
   const [preview, setPreview] = useState<Attachment | null>(null);
   const q = text.toLowerCase().trim();
   const matches = (...values: unknown[]) =>
@@ -270,8 +281,16 @@ function GarageTools() {
         <LayoutSettings size={18} />
       </button>
       {panel === "find" && (
-        <Sheet open title={tr("Поиск по гаражу")} onClose={() => setPanel("")}>
+        <Sheet
+          open
+          title={tr("Поиск по гаражу")}
+          onClose={() => {
+            setPanel("");
+            setSearchReturn("");
+          }}
+        >
           <input
+            className="garage-search-input"
             type="search"
             aria-label={tr("Поиск по гаражу")}
             value={text}
@@ -294,9 +313,25 @@ function GarageTools() {
               {reminders.slice(0, limit).map((r) => (
                 <button
                   key={r.id}
-                  onClick={() => go(r.vehicle_id, "reminders")}
+                  onClick={() => {
+                    setSearchReturn(text);
+                    setFocusTask(r.id);
+                    go(r.vehicle_id, "reminders");
+                  }}
                 >
                   {tr("Напоминания")} · {r.title}
+                  <small>
+                    {state.vehicles.find((v) => v.id === r.vehicle_id)?.name} ·{" "}
+                    {[
+                      r.due_date && dateLabel(r.due_date),
+                      r.due_odometer != null &&
+                        number(r.due_odometer) +
+                          " " +
+                          distanceShort(distanceUnit(state)),
+                    ]
+                      .filter(Boolean)
+                      .join(" / ")}
+                  </small>
                 </button>
               ))}
               {files.slice(0, limit).map((a) => (
@@ -333,7 +368,7 @@ function GarageTools() {
             {(
               [
                 ["spending", "Как меняются расходы"],
-                ["alerts", "На горизонте"],
+                ["alerts", "Ближайшие дела"],
                 ["alertsFirst", "Сначала напоминания"],
                 ["recent", "Последние события"],
                 ["system", "Как на устройстве"],
@@ -406,10 +441,17 @@ function GarageTools() {
 export function Garage() {
   const {
     layout: { data: blocks },
+    setFocusTask,
   } = useApp();
   const { state, open, setPage, setSelected, selected, session, queue } =
     useApp();
   const [tab, setTab] = useState("active");
+  const [skipStarter, setSkipStarter] = useState(false);
+  const firstCar =
+    state.vehicles.length === 1 &&
+    state.vehicles[0].status === "active" &&
+    !state.events.some((e) => !e.deleted && e.kind !== "odometer") &&
+    !state.reminders.some((r) => !r.deleted);
   const dUnit = distanceUnit(state);
   const globalCur = defaultCurrency(state);
   const pendingStatistics = queue.some(
@@ -444,11 +486,7 @@ export function Garage() {
         !r.completed_at &&
         (r.status === "soon" || r.status === "overdue"),
     )
-    .sort(
-      (a, b) =>
-        Number(b.status === "overdue") - Number(a.status === "overdue") ||
-        (a.due_date || "9999").localeCompare(b.due_date || "9999"),
-    );
+    .sort(urgency);
   const months = Array.from({ length: 6 }, (_, i) => {
     const d = new Date();
     d.setMonth(d.getMonth() - 5 + i, 1);
@@ -461,6 +499,7 @@ export function Garage() {
       ),
     };
   });
+  const distances = state.vehicles.map((v) => observedDistance(v, entries));
   const max = Math.max(1, ...months.map((m) => m.value));
   const activeCars = state.vehicles.filter((v) => v.status === "active");
   const previews = activeCars
@@ -479,141 +518,181 @@ export function Garage() {
           title={tr("Мой гараж")}
           description=""
           action={
-            <Button
-              variant="outline"
-              aria-label={tr("Добавить автомобиль")}
-              onClick={() => open("vehicle")}
-            >
-              <Plus size={18} />
-              <span>{tr("Добавить автомобиль")}</span>
-            </Button>
+            !!state.vehicles.length && (
+              <Button
+                variant="outline"
+                aria-label={tr("Добавить автомобиль")}
+                onClick={() => open("vehicle")}
+              >
+                <Plus size={18} />
+                <span>{tr("Добавить автомобиль")}</span>
+                <b className="short-car-label">{tr("Авто")}</b>
+              </Button>
+            )
           }
         />
       </div>
-      <section className="garage-summary">
-        <div>
-          <span className="summary-icon">
-            <CarFront size={22} />
-          </span>
-          <div>
-            <small>{tr("Автомобилей в гараже")}</small>
-            <strong>
-              {activeCars.length}
-              <span>{tr("авто")}</span>
-            </strong>
-            {previews.length > 0 && (
-              <span className="fleet-portraits" aria-hidden="true">
-                {previews.map((src, i) => (
-                  <img
-                    src={src || undefined}
-                    alt=""
-                    key={i}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ))}
-              </span>
-            )}
-          </div>
+      {firstCar && !skipStarter && tab === "active" && (
+        <div className="panel starter-actions">
+          <Button onClick={() => open("fuel", undefined, { chooseCar: false })}>
+            {tr("Добавить заправку")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() =>
+              open("maintenance", undefined, {
+                chooseCar: false,
+                oilChange: true,
+              })
+            }
+          >
+            {tr("Когда меняли масло?")}
+          </Button>
+          <Button variant="ghost" onClick={() => setSkipStarter(true)}>
+            {tr("Пропустить")}
+          </Button>
         </div>
-        <div>
-          <span className="summary-icon">
-            <ArrowUpRight size={22} />
-          </span>
-          <div>
-            <small>{tr("Расходы в этом месяце")}</small>
-            <strong>{money(sumEvents(month, globalCur), globalCur)}</strong>
-            {months.some((m) => m.value > 0) && (
+      )}
+
+      {!!state.vehicles.length && (
+        <>
+          {" "}
+          <section className="garage-summary">
+            <div>
+              <span className="summary-icon">
+                <CarFront size={22} />
+              </span>
+              <div>
+                <small>{tr("Автомобилей в гараже")}</small>
+                <strong>
+                  {activeCars.length}
+                  <span>{tr("авто")}</span>
+                </strong>
+                {previews.length > 0 && (
+                  <span className="fleet-portraits" aria-hidden="true">
+                    {previews.map((src, i) => (
+                      <img
+                        src={src || undefined}
+                        alt=""
+                        key={i}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ))}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div>
+              <span className="summary-icon">
+                <ArrowUpRight size={22} />
+              </span>
+              <div>
+                <small>{tr("Расходы в этом месяце")}</small>
+                <strong>{money(sumEvents(month, globalCur), globalCur)}</strong>
+                {months.some((m) => m.value > 0) && (
+                  <span
+                    className="spend-trace"
+                    role="img"
+                    aria-label={months
+                      .map((m) => m.name + " " + money(m.value, globalCur))
+                      .join(", ")}
+                  >
+                    {months.map((m, i) => (
+                      <i
+                        key={i}
+                        style={{ height: (100 * m.value) / max + "%" }}
+                      />
+                    ))}
+                  </span>
+                )}
+                {months[4].value > 0 && (
+                  <small className="last-month">
+                    {months[4].name} · {money(months[4].value, globalCur)}
+                  </small>
+                )}
+              </div>
+            </div>
+            <div>
+              <span className="summary-icon">
+                <Gauge size={22} />
+              </span>
+              <div>
+                <small>
+                  {state.vehicles.some(
+                    (v) => v.purchase_odometer_known === false,
+                  )
+                    ? tr("Учтённый пробег")
+                    : tr("Пробег за время владения")}
+                </small>
+                <strong>
+                  {distances.includes(null)
+                    ? "—"
+                    : number(
+                        distances.reduce<number>((sum, n) => sum + (n ?? 0), 0),
+                      )}
+                  <span>{distanceShort(dUnit)}</span>
+                </strong>
+                <span className="distance-scale" aria-hidden="true" />
+              </div>
+            </div>
+            <div>
               <span
-                className="spend-trace"
-                role="img"
-                aria-label={months
-                  .map((m) => m.name + " " + money(m.value, globalCur))
-                  .join(", ")}
+                className={`summary-icon ${reminders.length ? "lime" : ""}`}
               >
-                {months.map((m, i) => (
-                  <i key={i} style={{ height: (100 * m.value) / max + "%" }} />
-                ))}
+                <Bell size={21} />
               </span>
-            )}
-            {months[4].value > 0 && (
-              <small className="last-month">
-                {months[4].name} · {money(months[4].value, globalCur)}
-              </small>
-            )}
+              <div>
+                <small>
+                  {reminders.length ? (
+                    <button
+                      className="attention-shortcut"
+                      onClick={() => {
+                        setFocusTask(reminders[0].id);
+                        setSelected(reminders[0].vehicle_id);
+                        setPage("reminders");
+                      }}
+                    >
+                      {tr("Требует внимания")}
+                      <ArrowUpRight aria-hidden="true" size={16} />
+                    </button>
+                  ) : (
+                    tr("Требует внимания")
+                  )}
+                </small>
+                <strong>
+                  {reminders.length}
+                  <span>
+                    {reminders.length ? tr("напоминания") : tr("всё спокойно")}
+                  </span>
+                </strong>
+              </div>
+            </div>
+          </section>
+          <div className="section-heading">
+            <div className="tabs">
+              <button
+                aria-pressed={tab === "active"}
+                className={tab === "active" ? "active" : ""}
+                onClick={() => setTab("active")}
+              >
+                {tr("В гараже")} <span>{activeCars.length}</span>
+              </button>
+              <button
+                aria-pressed={tab === "archive"}
+                className={tab === "archive" ? "active" : ""}
+                onClick={() => setTab("archive")}
+              >
+                {tr("Архив")}{" "}
+                <span>
+                  {state.vehicles.filter((v) => v.status !== "active").length}
+                </span>
+              </button>
+            </div>
+            <GarageTools />
           </div>
-        </div>
-        <div>
-          <span className="summary-icon">
-            <Gauge size={22} />
-          </span>
-          <div>
-            <small>{tr("Пробег за время владения")}</small>
-            <strong>
-              {number(
-                state.vehicles.reduce(
-                  (s, v) =>
-                    s + Math.max(0, v.current_odometer - v.purchase_odometer),
-                  0,
-                ),
-              )}
-              <span>{distanceShort(dUnit)}</span>
-            </strong>
-            <span className="distance-scale" aria-hidden="true" />
-          </div>
-        </div>
-        <div>
-          <span className={`summary-icon ${reminders.length ? "lime" : ""}`}>
-            <Bell size={21} />
-          </span>
-          <div>
-            <small>
-              {reminders.length ? (
-                <button
-                  className="attention-shortcut"
-                  onClick={() => {
-                    setSelected(reminders[0].vehicle_id);
-                    setPage("reminders");
-                  }}
-                >
-                  {tr("Требует внимания")}
-                  <ArrowUpRight aria-hidden="true" size={16} />
-                </button>
-              ) : (
-                tr("Требует внимания")
-              )}
-            </small>
-            <strong>
-              {reminders.length}
-              <span>
-                {reminders.length ? tr("напоминания") : tr("всё спокойно")}
-              </span>
-            </strong>
-          </div>
-        </div>
-      </section>
-      <div className="section-heading">
-        <div className="tabs">
-          <button
-            aria-pressed={tab === "active"}
-            className={tab === "active" ? "active" : ""}
-            onClick={() => setTab("active")}
-          >
-            {tr("В гараже")} <span>{activeCars.length}</span>
-          </button>
-          <button
-            aria-pressed={tab === "archive"}
-            className={tab === "archive" ? "active" : ""}
-            onClick={() => setTab("archive")}
-          >
-            {tr("Архив")}{" "}
-            <span>
-              {state.vehicles.filter((v) => v.status !== "active").length}
-            </span>
-          </button>
-        </div>
-        <GarageTools />
-      </div>
+        </>
+      )}
       {cars.length > 0 && (pendingStatistics || statistics.isError) && (
         <p className="muted tiny garage-statistics-status" role="status">
           {tr(pendingStatistics ? "Ожидает синхронизации" : "Нет данных")}
@@ -631,10 +710,7 @@ export function Garage() {
                 !r.completed_at &&
                 !r.deleted,
             )
-            .sort(
-              (a, b) =>
-                (a.remaining_days ?? 99999) - (b.remaining_days ?? 99999),
-            )[0];
+            .sort(urgency)[0];
           const image = vehicleImage(v, true);
           const report = pendingStatistics ? undefined : statistics.data;
           const stats = report?.vehicles[v.id];
@@ -694,20 +770,29 @@ export function Garage() {
                   >
                     <span className="status-dot" />
                     <span>
-                      {next ? next.title : tr("Всё под контролем")}
+                      {next
+                        ? next.title
+                        : v.care?.schedules?.length
+                          ? tr("Всё под контролем")
+                          : tr("Регламент ещё не задан")}
                       {v.role === "driver" && <em> {tr(" · Водитель")}</em>}
                     </span>
-                    <small>
-                      {next
-                        ? next.remaining_km != null
-                          ? tr(dUnit === "mi" ? "{0} ми" : "{0} км", [
-                              number(next.remaining_km),
-                            ])
-                          : next.due_date
-                            ? dateLabel(next.due_date)
-                            : tr("Запланировано")
-                        : tr("Нет ближайших работ")}
-                    </small>
+                    {(next || !!v.care?.schedules?.length) && (
+                      <small>
+                        {next
+                          ? [
+                              next.remaining_km != null
+                                ? tr(dUnit === "mi" ? "{0} ми" : "{0} км", [
+                                    number(next.remaining_km),
+                                  ])
+                                : "",
+                              next.due_date ? dateLabel(next.due_date) : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" / ") || tr("Запланировано")
+                          : tr("Нет ближайших работ")}
+                      </small>
+                    )}
                   </div>
                   <div className="vehicle-numbers">
                     <div>
@@ -809,10 +894,34 @@ export function Garage() {
               onClick={tab === "active" ? () => open("vehicle") : undefined}
               label={tr("Добавить автомобиль")}
             />
+            {!state.vehicles.length && (
+              <div className="starter-actions">
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    open("vehicle", undefined, { continueWith: "import" })
+                  }
+                >
+                  {tr("Перенести историю")}
+                </Button>
+                {!session.demo && (
+                  <details className="try-demo">
+                    <summary>{tr("Посмотреть демогараж")}</summary>
+                    <p>
+                      {tr(
+                        "Откройте этот адрес в приватном окне и выберите демогараж на экране входа.",
+                      )}{" "}
+                      {tr("Демо полностью изолировано от ваших данных.")}
+                    </p>
+                    <code>{location.origin}</code>
+                  </details>
+                )}
+              </div>
+            )}
           </div>
         )}
       </section>
-      {(blocks.spending || blocks.alerts) && (
+      {!!state.vehicles.length && (blocks.spending || blocks.alerts) && (
         <section
           className="dashboard-bottom"
           style={
@@ -889,7 +998,7 @@ export function Garage() {
               <div className="panel-heading">
                 <div>
                   <span className="eyebrow">{tr("НЕ УПУСТИТЬ ВАЖНОЕ")}</span>
-                  <h3>{tr("На горизонте")}</h3>
+                  <h3>{tr("Ближайшие дела")}</h3>
                 </div>
                 <Bell size={20} />
               </div>
@@ -899,6 +1008,7 @@ export function Garage() {
                     className="attention-row"
                     key={r.id}
                     onClick={() => {
+                      setFocusTask(r.id);
                       setSelected(r.vehicle_id);
                       setPage("reminders");
                     }}
@@ -916,11 +1026,16 @@ export function Garage() {
                             ?.name
                         }{" "}
                         ·{" "}
-                        {r.remaining_km != null
-                          ? tr(dUnit === "mi" ? "{0} ми" : "{0} км", [
-                              number(r.remaining_km),
-                            ])
-                          : dateLabel(r.due_date)}
+                        {[
+                          r.remaining_km != null
+                            ? tr(dUnit === "mi" ? "{0} ми" : "{0} км", [
+                                number(r.remaining_km),
+                              ])
+                            : "",
+                          r.due_date ? dateLabel(r.due_date) : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" / ")}
                       </small>
                     </div>
                     <ChevronRight size={16} />
@@ -951,7 +1066,7 @@ export function Garage() {
           )}
         </section>
       )}
-      {blocks.recent && (
+      {!!state.vehicles.length && blocks.recent && (
         <section className="panel recent-panel">
           <div className="panel-heading">
             <div>
@@ -1026,6 +1141,14 @@ export function EventRow({ entry }: { entry: Entry }) {
   const vehicle = state.vehicles.find((v) => v.id === entry.vehicle_id);
   const attachments = state.attachments.filter((a) => a.event_id === entry.id);
   const title =
+    (entry.charge_kwh
+      ? tr("Зарядка") +
+        " · " +
+        number(Number(entry.charge_kwh), 3) +
+        " " +
+        tr("кВт·ч") +
+        (entry.description ? " · " + entry.description : "")
+      : "") ||
     entry.description ||
     (entry.renewal
       ? tr(renewalLabels[entry.renewal.type])
@@ -1304,9 +1427,7 @@ export function VehiclePage() {
   );
   const upcoming = reminders
     .filter((reminder) => reminder.enabled && !reminder.completed_at)
-    .sort(
-      (a, b) => (a.remaining_days ?? Infinity) - (b.remaining_days ?? Infinity),
-    )[0];
+    .sort(urgency)[0];
   function jumpToVehicleSection(id: string) {
     const section = document.getElementById(id);
     section?.focus({ preventScroll: true });
@@ -1415,8 +1536,10 @@ export function VehiclePage() {
               [tr("Цена покупки"), money(v.purchase_minor || 0, carCur)],
               [
                 tr("Пробег при покупке"),
-                number(v.purchase_odometer) +
-                  (dUnit === "mi" ? tr(" ми") : tr(" км")),
+                v.purchase_odometer_known === false
+                  ? tr("Не указано")
+                  : number(v.purchase_odometer) +
+                    (dUnit === "mi" ? tr(" ми") : tr(" км")),
               ],
             ]
               .filter(([, value]) => value)
@@ -1455,8 +1578,16 @@ export function VehiclePage() {
         <Metric label={tr("В этом месяце")} value={money(month, carCur)} />
         <Metric label={tr("В этом году")} value={money(year, carCur)} />
         <Metric
-          label={tr("Пробег владения")}
-          value={number(Math.max(0, v.current_odometer - v.purchase_odometer))}
+          label={
+            v.purchase_odometer_known === false
+              ? tr("Учтённый пробег")
+              : tr("Пробег владения")
+          }
+          value={
+            observedDistance(v, events) === null
+              ? "—"
+              : number(observedDistance(v, events) ?? 0)
+          }
           unit={distanceShort(dUnit)}
         />
       </section>
@@ -1559,8 +1690,9 @@ export function VehiclePage() {
 }
 
 export function Timeline({ fixedKind }: { fixedKind?: string }) {
-  const { state, selected, open } = useApp();
-  const [car, setCar] = useState(selected);
+  const { state, selected, open, setSelected, allVehicles, setAllVehicles } =
+    useApp();
+  const car = allVehicles ? "" : selected;
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState(fixedKind || "");
   const [category, setCategory] = useState("");
@@ -1603,14 +1735,17 @@ export function Timeline({ fixedKind }: { fixedKind?: string }) {
         />
       )}
       <div className="filters">
-        <VehicleSelect
-          all
-          value={car}
-          onChange={(v) => {
-            setCar(v);
-            setPage(0);
-          }}
-        />
+        {fixedKind !== "fuel" && (
+          <VehicleSelect
+            all
+            value={car}
+            onChange={(v) => {
+              setAllVehicles(!v);
+              if (v) setSelected(v);
+              setPage(0);
+            }}
+          />
+        )}
         <label className="search">
           <Search size={17} />
           <input
@@ -1744,7 +1879,16 @@ export function Timeline({ fixedKind }: { fixedKind?: string }) {
 }
 
 export function FuelPage() {
-  const { open, setPage, state, selected } = useApp();
+  const {
+    open,
+    setPage,
+    state,
+    selected: active,
+    allVehicles,
+    setAllVehicles,
+    setSelected,
+  } = useApp();
+  const selected = allVehicles ? "" : active;
   const vUnit = volumeUnit(state);
   const selectedCar = state.vehicles.find((v) => v.id === selected);
   const cur = defaultCurrency(state, selectedCar);
@@ -1760,21 +1904,48 @@ export function FuelPage() {
         action={
           <Button onClick={() => open("fuel")}>
             <Plus size={17} />
-            {tr("Заправить историю")}
+            {tr("Добавить заправку")}
           </Button>
         }
       />
+      <div className="energy-heading">
+        <VehicleSelect
+          all
+          value={selected}
+          onChange={(v) => {
+            setAllVehicles(!v);
+            if (v) setSelected(v);
+          }}
+        />
+        <Button
+          variant="outline"
+          onClick={() => open("expense", undefined, { charge: true })}
+        >
+          {tr("Зарядка")}
+        </Button>
+      </div>
       <section className="fuel-intro panel">
         <span className="fuel-symbol">
           <Fuel size={34} />
         </span>
         <div>
-          <h3>{tr("От полного бака до полного бака")}</h3>
-          <p>
-            {tr(
-              "Считаем расход только по завершённым циклам, включая частичные заправки. Если была пропущена запись, отметьте это в форме.",
+          <details className="fuel-method">
+            <summary>{tr("Как считается расход")}</summary>
+            <h3>{tr("От полного бака до полного бака")}</h3>
+            <p>
+              {tr(
+                "Считаем расход только по завершённым циклам, включая частичные заправки. Если была пропущена запись, отметьте это в форме.",
+              )}
+            </p>
+          </details>
+          {selected &&
+            events.filter((e) => e.full && e.odometer != null).length < 2 && (
+              <p>
+                {tr(
+                  "Для первого расчёта нужны две заправки до полного бака с пробегом без пропусков.",
+                )}
+              </p>
             )}
-          </p>
         </div>
         <button className="text-link" onClick={() => setPage("fuel-analytics")}>
           {tr("Графики и расход")}
@@ -1788,7 +1959,12 @@ export function FuelPage() {
         />
         <Metric
           label={tr("Потрачено на топливо")}
-          value={money(sumEvents(events, cur), cur)}
+          value={(events.length
+            ? [...new Set(events.map((e) => e.currency))]
+            : [cur]
+          )
+            .map((code) => money(sumEvents(events, code), code))
+            .join(" · ")}
         />
         <Metric
           label={tr("Заправлено")}
@@ -1799,7 +1975,8 @@ export function FuelPage() {
           unit={volumeShort(vUnit)}
         />
       </section>
-      <Timeline fixedKind="fuel" />
+      <ChargeHistory vehicleId={selected} />
+      <Timeline key={selected} fixedKind="fuel" />
     </>
   );
 }
@@ -1827,6 +2004,7 @@ function MaintenanceHistory() {
               r.enabled &&
               !r.completed_at,
           )
+          .sort(urgency)
           .slice(0, 3)
           .map((r) => (
             <ReminderCard key={r.id} reminder={r} />
@@ -1930,8 +2108,33 @@ function ReminderCard({ reminder: r }: { reminder: Reminder }) {
           </span>
         )}
       </div>
+      {r.assignee && (
+        <p className="field-help">
+          {tr("Ответственный")} · {r.assignee}
+        </p>
+      )}
       {r.can_edit !== false && (
         <div className="reminder-actions">
+          {r.enabled &&
+            !r.completed_at &&
+            !r.renewal_schedule &&
+            !r.warranty_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  open("maintenance", undefined, {
+                    serviceVisitDraft: {
+                      vehicleId: r.vehicle_id,
+                      concernIds: [],
+                      reminderId: r.id,
+                    },
+                  })
+                }
+              >
+                {tr("Записать визит")}
+              </Button>
+            )}
           <Button
             variant="outline"
             size="sm"
@@ -2021,14 +2224,19 @@ function ReminderCard({ reminder: r }: { reminder: Reminder }) {
   );
 }
 export function Reminders() {
-  const { state, open } = useApp();
-  const [filter, setFilter] = useState("active");
-  const rows = state.reminders.filter(
-    (r) =>
-      !r.deleted &&
-      (filter === "all" ||
-        (r.enabled && !r.completed_at && r.renewal_active !== false)),
-  );
+  const { state, open, focusTask, setFocusTask, searchReturn, setPage } =
+    useApp();
+  const [filter, setFilter] = useState(focusTask ? "focus" : "active");
+  const rows = state.reminders
+    .filter(
+      (r) =>
+        !r.deleted &&
+        (filter === "focus"
+          ? r.id === focusTask
+          : filter === "all" ||
+            (r.enabled && !r.completed_at && r.renewal_active !== false)),
+    )
+    .sort(urgency);
   return (
     <>
       <PageHeading
@@ -2049,15 +2257,31 @@ export function Reminders() {
       />
       <div className="section-heading">
         <div className="tabs">
+          {searchReturn && (
+            <button
+              onClick={() => {
+                setFocusTask("");
+                setPage("garage");
+              }}
+            >
+              {tr("К поиску")}
+            </button>
+          )}
           <button
             className={filter === "active" ? "active" : ""}
-            onClick={() => setFilter("active")}
+            onClick={() => {
+              setFocusTask("");
+              setFilter("active");
+            }}
           >
             {tr("Активные")}
           </button>
           <button
             className={filter === "all" ? "active" : ""}
-            onClick={() => setFilter("all")}
+            onClick={() => {
+              setFocusTask("");
+              setFilter("all");
+            }}
           >
             {tr("Все напоминания")}
           </button>
@@ -2396,7 +2620,17 @@ export function Documents() {
 }
 
 export function SettingsPage() {
-  const { session, state, save, open, notify, logout, resetDemo } = useApp();
+  const {
+    session,
+    state,
+    save,
+    open,
+    notify,
+    logout,
+    resetDemo,
+    setPage,
+    selected,
+  } = useApp();
   const server = useQuery({
     queryKey: ["server-health"],
     queryFn: ({ signal }) =>
@@ -2547,6 +2781,19 @@ export function SettingsPage() {
             </div>
           </dl>
           <Suspense fallback={null}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (!selected)
+                  open("vehicle", undefined, { continueWith: "import" });
+                else {
+                  requestOwnershipTab("import");
+                  setPage("maintenance");
+                }
+              }}
+            >
+              {tr("Перенести историю")}
+            </Button>
             <Sharing />
             <Notifications />
             <MachineAccess />

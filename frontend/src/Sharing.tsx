@@ -1,4 +1,4 @@
-import { tr } from "./i18n";
+import { intlLocale, tr } from "./i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Users, LockKeyhole, Plus, UserRound, ShieldCheck } from "lucide-react";
@@ -23,20 +23,27 @@ interface Access {
     disabled: boolean;
   }[];
   candidates: { id: string; username: string }[];
+  invitation_expires?: number | null;
 }
 
 export default function Sharing({ vehicleId }: { vehicleId?: string }) {
   const { session, refresh, notify, updateSession } = useApp();
-  const [sheet, setSheet] = useState<"access" | "accounts" | "password" | null>(
-    null,
-  );
+  const [sheet, setSheet] = useState<
+    "access" | "accounts" | "invitation" | "password" | null
+  >(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [invitation, setInvitation] = useState<{
+    code: string;
+    expires: number;
+  }>();
   const [reset, setReset] = useState<Account | null>(null);
   const access = useQuery({
     queryKey: ["access", session.id, vehicleId],
     queryFn: () => api<Access>(`/vehicles/${vehicleId}/access`),
     enabled: sheet === "access" && !!vehicleId,
+    refetchInterval: (query) =>
+      query.state.data?.invitation_expires ? 15000 : false,
     retry: false,
   });
   const accounts = useQuery({
@@ -48,6 +55,7 @@ export default function Sharing({ vehicleId }: { vehicleId?: string }) {
   function open(next: typeof sheet) {
     setError("");
     setReset(null);
+    setInvitation(undefined);
     setSheet(next);
   }
   async function change(path: string, method: string, data?: object) {
@@ -70,6 +78,26 @@ export default function Sharing({ vehicleId }: { vehicleId?: string }) {
       setBusy(false);
     }
   }
+  async function issueCode() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<{ code: string; expires: number }>(
+        `/vehicles/${vehicleId}/invitation`,
+        { method: "POST" },
+        session.csrf,
+      );
+      setInvitation(result);
+      await access.refetch();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const expiry =
+    access.data?.invitation_expires ??
+    (access.isFetching || access.error ? invitation?.expires : null);
   if (session.demo) return null;
   return (
     <>
@@ -83,6 +111,10 @@ export default function Sharing({ vehicleId }: { vehicleId?: string }) {
           <Button variant="outline" onClick={() => open("password")}>
             <LockKeyhole size={16} />
             {tr("Изменить пароль")}
+          </Button>
+          <Button variant="outline" onClick={() => open("invitation")}>
+            <Plus size={16} />
+            {tr("Принять приглашение")}
           </Button>
           {session.is_admin && (
             <Button variant="outline" onClick={() => open("accounts")}>
@@ -100,9 +132,11 @@ export default function Sharing({ vehicleId }: { vehicleId?: string }) {
         title={
           sheet === "access"
             ? tr("Вместе в одном гараже")
-            : sheet === "accounts"
-              ? tr("Близкие и водители")
-              : tr("Новый пароль")
+            : sheet === "invitation"
+              ? tr("Принять приглашение")
+              : sheet === "accounts"
+                ? tr("Близкие и водители")
+                : tr("Новый пароль")
         }
       >
         <div className="sharing-content">
@@ -119,6 +153,35 @@ export default function Sharing({ vehicleId }: { vehicleId?: string }) {
                   .message
               }
             </div>
+          )}
+          {sheet === "invitation" && (
+            <form
+              className="form-stack"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                const code = String(
+                  new FormData(event.currentTarget).get("code") || "",
+                ).trim();
+                if (await change("/invitations/accept", "POST", { code })) {
+                  open(null);
+                  notify(tr("Доступ предоставлен"));
+                }
+              }}
+            >
+              <label>
+                {tr("Код приглашения")}
+                <input
+                  name="code"
+                  dir="ltr"
+                  type="password"
+                  autoComplete="off"
+                  required
+                  minLength={32}
+                  maxLength={32}
+                />
+              </label>
+              <Button disabled={busy}>{tr("Принять приглашение")}</Button>
+            </form>
           )}
           {sheet === "access" && (
             <div className="form-stack">
@@ -196,6 +259,82 @@ export default function Sharing({ vehicleId }: { vehicleId?: string }) {
                       </Button>
                     </div>
                   ))}
+                  {session.is_admin && (
+                    <section className="form-stack">
+                      <h3>{tr("Пригласить водителя")}</h3>
+                      <p className="muted">
+                        {tr(
+                          "Передайте код лично. Он действует один раз в течение 24 часов и открывает доступ только к этой машине.",
+                        )}
+                      </p>
+                      {invitation && invitation.expires === expiry && (
+                        <>
+                          <label>
+                            {tr("Код приглашения")}
+                            <input
+                              dir="ltr"
+                              readOnly
+                              value={invitation.code}
+                              onFocus={(event) => event.currentTarget.select()}
+                            />
+                          </label>
+                          <Button
+                            variant="outline"
+                            disabled={busy}
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(
+                                  invitation.code,
+                                );
+                                notify(tr("Скопировано"));
+                              } catch {
+                                notify(
+                                  tr(
+                                    "Выделите текст и скопируйте его вручную.",
+                                  ),
+                                );
+                              }
+                            }}
+                          >
+                            {tr("Скопировать")}
+                          </Button>
+                        </>
+                      )}
+                      {expiry ? (
+                        <>
+                          <small>
+                            {tr("Действует до")}{" "}
+                            {new Date(expiry * 1000).toLocaleString(
+                              intlLocale(),
+                              { dateStyle: "short", timeStyle: "short" },
+                            )}
+                          </small>
+                          <Button
+                            variant="outline"
+                            disabled={busy}
+                            onClick={async () => {
+                              if (
+                                await change(
+                                  `/vehicles/${vehicleId}/invitation`,
+                                  "DELETE",
+                                )
+                              )
+                                setInvitation(undefined);
+                            }}
+                          >
+                            {tr("Отозвать код")}
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          disabled={busy}
+                          onClick={() => void issueCode()}
+                        >
+                          {tr("Создать одноразовый код")}
+                        </Button>
+                      )}
+                    </section>
+                  )}
                   <form
                     className="form-stack"
                     onSubmit={async (e) => {

@@ -1,3 +1,5 @@
+import { ImportReview, ImportBatch, PastImports } from "./ImportReview";
+import { useOwnershipTab } from "./ownershipDestination";
 import { createUuid } from "./uuid";
 import { getLocale, tr } from "./i18n";
 import { lazy, Suspense, useState, type ReactNode } from "react";
@@ -26,7 +28,7 @@ import {
   today,
   volumeShort,
 } from "./utils";
-import type { RecordBase, Mutation } from "./types";
+import type { RecordBase, Mutation, Entry } from "./types";
 import { Button } from "./components/ui/button";
 import { Sheet } from "./components/ui/dialog";
 import { Empty, EventRow, PageHeading } from "./Views";
@@ -62,7 +64,8 @@ type ImportRow = {
   line: number;
   id?: string;
   source: Record<string, string>;
-  data?: Record<string, any>;
+  data?: Entry;
+  possibleMatch?: boolean;
   duplicate?: boolean;
   error?: string;
 };
@@ -567,8 +570,16 @@ const historyKinds = {
   odometer: "Пробег",
   note: "Заметка",
 };
+function compareKey(e: Entry) {
+  return [e.kind, e.occurred_at.slice(0, 10), e.amount_minor, e.currency].join(
+    "|",
+  );
+}
 function CSVImport() {
-  const { selected, session, refresh, notify } = useApp();
+  const { selected, session, refresh, notify, state } = useApp();
+  const [batchId, setBatchId] = useState(createUuid);
+  const [committed, setCommitted] = useState<Entry[]>([]);
+  const [reviewPage, setReviewPage] = useState(0);
   const [file, setFile] = useState<File>();
   const [headers, setHeaders] = useState<string[]>([]);
   const [mapping, setMapping] = useState<HistoryMapping>();
@@ -586,6 +597,7 @@ function CSVImport() {
     (row) => row.data?.odometer !== null && row.data?.odometer !== undefined,
   );
   function clearReview() {
+    setReviewPage(0);
     setRows([]);
     setChecked(new Set());
     setConfirmed(false);
@@ -609,12 +621,30 @@ function CSVImport() {
       { method: "POST", body },
       session.csrf,
     );
-    setRows(result.rows);
+    const existing = new Set(
+      state.events
+        .filter(
+          (e) => !e.deleted && e.vehicle_id === selected && e.amount_minor > 0,
+        )
+        .map(compareKey),
+    );
+    const review = result.rows.map((row) =>
+      row.data &&
+      !row.duplicate &&
+      !row.error &&
+      existing.has(compareKey(row.data))
+        ? { ...row, possibleMatch: true }
+        : row,
+    );
+    setRows(review);
+    setBatchId(createUuid());
     setReviewedCurrency(currency);
     setChecked(
       new Set(
-        result.rows.flatMap((row) =>
-          row.id && !row.error && !row.duplicate ? [row.id] : [],
+        review.flatMap((row) =>
+          row.id && !row.error && !row.duplicate && !row.possibleMatch
+            ? [row.id]
+            : [],
         ),
       ),
     );
@@ -650,6 +680,7 @@ function CSVImport() {
               setError("");
               clearReview();
               setFile(undefined);
+              setCommitted([]);
               setHeaders([]);
               setMapping(undefined);
               try {
@@ -673,6 +704,7 @@ function CSVImport() {
                 setHeaders(headers);
                 setMapping(options);
                 if (
+                  !options.fuelio &&
                   options.columns.occurred_at &&
                   options.columns.kind &&
                   headers.every((header) =>
@@ -690,6 +722,7 @@ function CSVImport() {
             }}
           />
         </label>
+        <p className="muted">Fuelio · LubeLogger · CSV</p>
         <details className="csv-format">
           <summary>
             {tr("Документированный формат")}
@@ -731,48 +764,61 @@ function CSVImport() {
           >
             <h3>{tr("Сопоставление колонок")}</h3>
             <p className="muted">{file.name}</p>
-            {headers.includes("Date") && headers.includes("Cost") && (
+            {(mapping.fuelio ||
+              (headers.includes("Date") && headers.includes("Cost"))) && (
               <fieldset className="field-grid csv-mapping" disabled={busy}>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    const fuel = headers.includes("FuelConsumed");
-                    const fields = {
-                      occurred_at: "Date",
-                      amount: "Cost",
-                      odometer: "Odometer",
-                      description: fuel ? "Notes" : "Description",
-                      tags: "Tags",
-                      liters: "FuelConsumed",
-                      full: "IsFillToFull",
-                      gap: "MissedFuelUp",
-                    };
-                    updateMapping({
-                      ...mapping,
-                      columns: Object.fromEntries(
-                        Object.entries(fields).filter(([, h]) =>
-                          headers.includes(h),
+                {mapping.fuelio ? (
+                  <strong>{tr("Fuelio · заправки и расходы")}</strong>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      const fuel = headers.includes("FuelConsumed");
+                      const fields = {
+                        occurred_at: "Date",
+                        amount: "Cost",
+                        odometer: "Odometer",
+                        description: fuel ? "Notes" : "Description",
+                        tags: "Tags",
+                        liters: "FuelConsumed",
+                        full: "IsFillToFull",
+                        gap: "MissedFuelUp",
+                      };
+                      updateMapping({
+                        ...mapping,
+                        columns: Object.fromEntries(
+                          Object.entries(fields).filter(([, h]) =>
+                            headers.includes(h),
+                          ),
                         ),
-                      ),
-                      default_kind: fuel ? "fuel" : null,
-                      lubelogger: "km_l",
-                    });
-                  }}
-                >
-                  {tr("Импорт из LubeLogger")}
-                </Button>
-                {mapping.lubelogger && (
+                        default_kind: fuel ? "fuel" : null,
+                        lubelogger: "km_l",
+                      });
+                    }}
+                  >
+                    {tr("Импорт из LubeLogger")}
+                  </Button>
+                )}
+                {(mapping.lubelogger || mapping.fuelio) && (
                   <>
                     <label className="field">
                       <span>{tr("Единицы в файле")}</span>
                       <select
-                        value={mapping.lubelogger}
+                        value={mapping.lubelogger || mapping.fuelio || ""}
                         onChange={(e) =>
-                          updateMapping({
-                            ...mapping,
-                            lubelogger: e.target
-                              .value as HistoryMapping["lubelogger"],
-                          })
+                          updateMapping(
+                            mapping.fuelio
+                              ? {
+                                  ...mapping,
+                                  fuelio: e.target
+                                    .value as HistoryMapping["fuelio"],
+                                }
+                              : {
+                                  ...mapping,
+                                  lubelogger: e.target
+                                    .value as HistoryMapping["lubelogger"],
+                                },
+                          )
                         }
                       >
                         <option value="km_l">
@@ -790,6 +836,11 @@ function CSVImport() {
                         <option value="km_us">
                           {distanceShort("km")} · {tr("гал США")}
                         </option>
+                        {mapping.fuelio && (
+                          <option value="km_uk">
+                            {distanceShort("km")} · {tr("гал Великобритании")}
+                          </option>
+                        )}
                       </select>
                     </label>
                     <p className="muted">
@@ -801,75 +852,84 @@ function CSVImport() {
                 )}
               </fieldset>
             )}
-            <ImportProfiles
-              kind="history"
-              current={
-                mapping.columns.occurred_at &&
-                (mapping.columns.kind || mapping.default_kind) &&
-                /^[A-Z]{3}$/.test(mapping.default_currency)
-                  ? { kind: "history", mapping }
-                  : undefined
-              }
-              disabled={busy}
-              accepts={(profile) =>
-                profile.kind === "history" &&
-                Object.values(profile.mapping.columns).every((header) =>
-                  headers.includes(header),
-                )
-              }
-              onApply={(profile) => {
-                if (profile.kind === "history") updateMapping(profile.mapping);
-              }}
-            />
+            {!mapping.fuelio && (
+              <ImportProfiles
+                kind="history"
+                current={
+                  mapping.columns.occurred_at &&
+                  (mapping.columns.kind || mapping.default_kind) &&
+                  /^[A-Z]{3}$/.test(mapping.default_currency)
+                    ? { kind: "history", mapping }
+                    : undefined
+                }
+                disabled={busy}
+                accepts={(profile) =>
+                  profile.kind === "history" &&
+                  !profile.mapping.fuelio &&
+                  Object.values(profile.mapping.columns).every((header) =>
+                    headers.includes(header),
+                  )
+                }
+                onApply={(profile) => {
+                  if (profile.kind === "history")
+                    updateMapping(profile.mapping);
+                }}
+              />
+            )}
             <fieldset className="field-grid csv-mapping" disabled={busy}>
-              {Object.entries(historyFields).map(([key, label]) => (
-                <label className="field" key={key}>
-                  <span>{tr(label)}</span>
-                  <select
-                    aria-label={tr(label)}
-                    value={mapping.columns[key] || ""}
-                    onChange={(event) => {
-                      const columns = { ...mapping.columns };
-                      if (event.target.value) columns[key] = event.target.value;
-                      else delete columns[key];
-                      updateMapping({ ...mapping, columns });
-                    }}
-                  >
-                    <option value="">{tr("Без колонки")}</option>
-                    {headers.map((header) => (
-                      <option
-                        key={header}
-                        value={header}
-                        disabled={Object.entries(mapping.columns).some(
-                          ([field, column]) =>
-                            field !== key && column === header,
-                        )}
+              {!mapping.fuelio && (
+                <>
+                  {Object.entries(historyFields).map(([key, label]) => (
+                    <label className="field" key={key}>
+                      <span>{tr(label)}</span>
+                      <select
+                        aria-label={tr(label)}
+                        value={mapping.columns[key] || ""}
+                        onChange={(event) => {
+                          const columns = { ...mapping.columns };
+                          if (event.target.value)
+                            columns[key] = event.target.value;
+                          else delete columns[key];
+                          updateMapping({ ...mapping, columns });
+                        }}
                       >
-                        {header}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              <label className="field">
-                <span>{tr("Тип записи по умолчанию")}</span>
-                <select
-                  value={mapping.default_kind || ""}
-                  onChange={(event) =>
-                    updateMapping({
-                      ...mapping,
-                      default_kind: event.target.value || null,
-                    })
-                  }
-                >
-                  <option value="">{tr("Из колонки")}</option>
-                  {Object.entries(historyKinds).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {tr(label)}
-                    </option>
+                        <option value="">{tr("Без колонки")}</option>
+                        {headers.map((header) => (
+                          <option
+                            key={header}
+                            value={header}
+                            disabled={Object.entries(mapping.columns).some(
+                              ([field, column]) =>
+                                field !== key && column === header,
+                            )}
+                          >
+                            {header}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   ))}
-                </select>
-              </label>
+                  <label className="field">
+                    <span>{tr("Тип записи по умолчанию")}</span>
+                    <select
+                      value={mapping.default_kind || ""}
+                      onChange={(event) =>
+                        updateMapping({
+                          ...mapping,
+                          default_kind: event.target.value || null,
+                        })
+                      }
+                    >
+                      <option value="">{tr("Из колонки")}</option>
+                      {Object.entries(historyKinds).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {tr(label)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
               <label className="field">
                 <span>{tr("Формат даты в файле")}</span>
                 <select
@@ -927,6 +987,9 @@ function CSVImport() {
           </p>
         )}
       </section>
+      {committed.length > 0 && (
+        <ImportBatch key={committed[0].csv_batch_id} entries={committed} />
+      )}
       {rows.length > 0 && (
         <section className="panel ownership-import">
           <div className="section-heading">
@@ -937,11 +1000,38 @@ function CSVImport() {
               {rows.filter((row) => row.duplicate).length} {tr(" повторов")}
             </span>
           </div>
-          <div className="csv-rows">
-            {rows.map((row, index) => (
+          <ImportReview
+            title={tr("К импорту")}
+            rows={selectedRows.map((row) => row.data!)}
+          />
+          {rows.length > 50 && (
+            <div className="import-review-nav">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!reviewPage}
+                onClick={() => setReviewPage((page) => page - 1)}
+              >
+                {tr("Назад")}
+              </Button>
+              <span>
+                {reviewPage + 1} / {Math.ceil(rows.length / 50)}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={(reviewPage + 1) * 50 >= rows.length}
+                onClick={() => setReviewPage((page) => page + 1)}
+              >
+                {tr("Далее")}
+              </Button>
+            </div>
+          )}
+          <div className="csv-rows" key={reviewPage}>
+            {rows.slice(reviewPage * 50, reviewPage * 50 + 50).map((row) => (
               <label
                 className={`csv-row ${row.error ? "invalid" : ""}`}
-                key={index}
+                key={row.line}
               >
                 <input
                   type="checkbox"
@@ -978,8 +1068,8 @@ function CSVImport() {
                     {(row.error && tr(row.error)) ||
                       (row.duplicate
                         ? tr("Уже импортирована / повтор в файле")
-                        : `${row.data?.occurred_at?.slice(0, 10)} · ${money(row.data?.amount_minor, row.data?.currency)}`)}
-                    {mapping?.lubelogger &&
+                        : `${row.data?.occurred_at?.slice(0, 10)} · ${money(row.data?.amount_minor ?? 0, row.data?.currency)}`)}
+                    {(mapping?.lubelogger || mapping?.fuelio) &&
                       row.data &&
                       [
                         row.data.odometer != null
@@ -992,6 +1082,13 @@ function CSVImport() {
                         .filter(Boolean)
                         .map((value) => <span key={value}> · {value}</span>)}
                   </small>
+                  {row.possibleMatch && !row.duplicate && (
+                    <small>
+                      {tr(
+                        "Такая дата, сумма и тип уже есть в истории. Проверьте совпадение.",
+                      )}
+                    </small>
+                  )}
                 </span>
               </label>
             ))}
@@ -1014,12 +1111,13 @@ function CSVImport() {
               setBusy(true);
               setError("");
               try {
-                await api(
+                const result = await api<{ records: Entry[] }>(
                   "/import/csv/commit",
                   {
                     method: "POST",
                     body: JSON.stringify({
                       vehicle_id: selected,
+                      batch_id: batchId,
                       rows: selectedRows.map((row) => row.source),
                       confirm_odometer: confirmed,
                       default_currency: reviewedCurrency,
@@ -1027,7 +1125,11 @@ function CSVImport() {
                   },
                   session.csrf,
                 );
-                await refresh();
+                setCommitted(
+                  result.records.filter((e) => e.csv_batch_id === batchId),
+                );
+                setBatchId(createUuid());
+                setConfirmed(false);
                 setRows((prior) =>
                   prior.map((row) =>
                     row.id && checked.has(row.id)
@@ -1036,6 +1138,9 @@ function CSVImport() {
                   ),
                 );
                 setChecked(new Set());
+                await refresh().catch(() =>
+                  setError(tr("Список не обновился. Обновите страницу.")),
+                );
                 notify(
                   tr(
                     "История импортирована. Повторные операции защищены от дублирования.",
@@ -1053,6 +1158,7 @@ function CSVImport() {
           </Button>
         </section>
       )}
+      <PastImports exclude={committed[0]?.csv_batch_id} />
     </>
   );
 }
@@ -1075,7 +1181,7 @@ export default function OwnershipTools({
     queue,
     open,
   } = useApp();
-  const [tab, setTab] = useState("work");
+  const [tab, setTab] = useOwnershipTab(tiresOnly);
   const activeCar = state.vehicles.find((v) => v.id === selected);
   const availableTabs = ownershipTabs.filter(
     ([key]) =>

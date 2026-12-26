@@ -22,6 +22,7 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState("");
+  const [previewSize, setPreviewSize] = useState(0);
   const focusPreview = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     if (preview) focusPreview.current?.focus();
@@ -193,6 +194,7 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
                 );
               const blob = await response.blob();
               const url = URL.createObjectURL(blob);
+              setPreviewSize(blob.size);
               if (show) {
                 if (!form.isConnected || form.dataset.changed === "true")
                   URL.revokeObjectURL(url);
@@ -317,6 +319,10 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
           )}
           {preview ? (
             <div className="pdf-preview">
+              <strong>
+                {vehicle.name} · PDF · {Math.ceil(previewSize / 1024)}{" "}
+                {tr("КБ")}
+              </strong>
               <a
                 href={preview}
                 target="_blank"
@@ -325,7 +331,15 @@ export default function SaleReport({ vehicleId }: { vehicleId: string }) {
               >
                 {tr("Открыть PDF отдельно")}
               </a>
-              <iframe title={tr("Предпросмотр PDF")} src={preview} />
+              {navigator.pdfViewerEnabled !== false ? (
+                <iframe title={tr("Предпросмотр PDF")} src={preview} />
+              ) : (
+                <p className="muted">
+                  {tr(
+                    "Встроенный просмотр недоступен. Откройте файл в приложении для PDF и проверьте его перед отправкой.",
+                  )}
+                </p>
+              )}
               <a href={preview} download="mashina-sale-report.pdf">
                 <FileDown size={17} />
                 {tr("Скачать PDF")}

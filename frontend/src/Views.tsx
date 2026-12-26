@@ -290,6 +290,7 @@ function GarageTools() {
           }}
         >
           <input
+            className="garage-search-input"
             type="search"
             aria-label={tr("Поиск по гаражу")}
             value={text}
@@ -2112,29 +2113,28 @@ function ReminderCard({ reminder: r }: { reminder: Reminder }) {
           {tr("Ответственный")} · {r.assignee}
         </p>
       )}
-      {r.can_edit !== false &&
-        r.enabled &&
-        !r.completed_at &&
-        !r.renewal_schedule &&
-        !r.warranty_id && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              open("maintenance", undefined, {
-                serviceVisitDraft: {
-                  vehicleId: r.vehicle_id,
-                  concernIds: [],
-                  reminderId: r.id,
-                },
-              })
-            }
-          >
-            {tr("Записать визит")}
-          </Button>
-        )}
       {r.can_edit !== false && (
         <div className="reminder-actions">
+          {r.enabled &&
+            !r.completed_at &&
+            !r.renewal_schedule &&
+            !r.warranty_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  open("maintenance", undefined, {
+                    serviceVisitDraft: {
+                      vehicleId: r.vehicle_id,
+                      concernIds: [],
+                      reminderId: r.id,
+                    },
+                  })
+                }
+              >
+                {tr("Записать визит")}
+              </Button>
+            )}
           <Button
             variant="outline"
             size="sm"

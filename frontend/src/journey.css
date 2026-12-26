@@ -212,3 +212,33 @@
     line-height: 1.35;
   }
 }
+
+input.garage-search-input {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 16px;
+}
+.garage-results > .muted {
+  margin: 0 16px 6px;
+}
+.garage-results > button {
+  padding: 12px 16px;
+  line-height: 1.35;
+}
+.garage-results > button:focus-visible {
+  outline-offset: -3px;
+}
+.reminder-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pdf-preview {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.pdf-preview .muted {
+  line-height: 1.5;
+  font-size: 13px;
+}

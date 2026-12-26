@@ -2001,5 +2001,6 @@
   "У меня есть приглашение": "I have an invitation",
   "К поиску": "Back to search",
   "Откройте этот адрес в приватном окне и выберите демогараж на экране входа.": "Open this address in a private window and choose the demo garage on the sign-in screen.",
-  "Авто": "Car"
+  "Авто": "Car",
+  "Встроенный просмотр недоступен. Откройте файл в приложении для PDF и проверьте его перед отправкой.": "Inline preview is unavailable. Open the file in a PDF viewer and review it before sharing."
 }

@@ -117,9 +117,20 @@ test("sale report previews the same bytes and discards stale disclosures", async
   await sheet.getByRole("button", { name: "Предпросмотр PDF" }).click();
   const link = sheet.getByRole("link", { name: "Скачать PDF" });
   await expect(link).toBeVisible();
-  expect(await link.getAttribute("href")).toBe(
-    await sheet.locator("iframe").getAttribute("src"),
-  );
+  const sameFile = await link.getAttribute("href");
+  expect(sameFile).toMatch(/^blob:/);
+  expect(
+    await sheet
+      .getByRole("link", { name: "Открыть PDF отдельно" })
+      .getAttribute("href"),
+  ).toBe(sameFile);
+  if (await page.evaluate(() => navigator.pdfViewerEnabled === false)) {
+    await expect(sheet.locator("iframe")).toHaveCount(0);
+    await expect(
+      sheet.getByText(/Встроенный просмотр недоступен/),
+    ).toBeVisible();
+  } else
+    expect(await sheet.locator("iframe").getAttribute("src")).toBe(sameFile);
   expect(requests).toBe(1);
   await sheet.getByText("Настроить состав").click();
   await sheet.getByRole("checkbox", { name: /^Финансовые суммы/ }).check();
